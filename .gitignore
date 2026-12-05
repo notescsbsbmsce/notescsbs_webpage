@@ -11,9 +11,25 @@ node_modules
 dist
 dist-ssr
 *.local
+# Environment & Secret files
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+*secret*
+*credentials*
+serviceAccountKey.json
+supabase/.temp/
+supabase/.branches/
+
+# Local scripts and markdown notes (keep README.md)
+script.txt
+*.md
+!README.md
 
 # Editor directories and files
 .vscode/*

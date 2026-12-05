@@ -1,5 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { BookOpen, FileText, GraduationCap, Library, TrendingUp, Database } from "lucide-react";
+import { BookOpen, FileText, GraduationCap, Library, TrendingUp, Database } from "@/components/icons";
 
 interface Resource {
   type: string;

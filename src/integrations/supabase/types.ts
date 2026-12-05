@@ -223,18 +223,21 @@ export type Database = {
       user_roles: {
         Row: {
           created_at: string
+          full_name: string | null
           id: string
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         Insert: {
           created_at?: string
+          full_name?: string | null
           id?: string
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         Update: {
           created_at?: string
+          full_name?: string | null
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
@@ -276,6 +279,7 @@ export type Database = {
         Returns: {
           created_at: string
           email: string
+          full_name: string | null
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }[]
@@ -289,6 +293,14 @@ export type Database = {
       set_teacher_subjects: {
         Args: {
           _subject_ids: number[]
+          _target_user_id: string
+        }
+        Returns: undefined
+      }
+      update_admin_profile: {
+        Args: {
+          _full_name: string
+          _role?: Database["public"]["Enums"]["app_role"] | null
           _target_user_id: string
         }
         Returns: undefined

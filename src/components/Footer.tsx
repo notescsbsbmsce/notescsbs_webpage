@@ -1,4 +1,4 @@
-import { Mail, Heart } from "lucide-react";
+import { Mail, Heart } from "@/components/icons";
 import { Link as RouterLink } from "react-router-dom";
 
 export function Footer() {

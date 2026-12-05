@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Bell, X } from "lucide-react";
+import { Bell, X } from "@/components/icons";
 
 interface LiveNotification {
   id: number;

@@ -151,7 +151,7 @@ export function useAddResource(subjectId: string, semesterNumber: number) {
     },
     onSuccess: () => {
       toast({
-        title: "✅ Resource Added!",
+        title: "Resource Added",
         description: "Students can now access this resource.",
       });
       queryClient.invalidateQueries({ queryKey: ["resources", subjectId] });
@@ -159,7 +159,7 @@ export function useAddResource(subjectId: string, semesterNumber: number) {
     },
     onError: (error: Error) => {
       toast({
-        title: "❌ Error",
+        title: "Error",
         description: error.message || "Failed to add resource",
         variant: "destructive",
       });
@@ -188,7 +188,7 @@ export function useDeleteResource(subjectId: string, semesterNumber: number) {
     },
     onSuccess: () => {
       toast({
-        title: "🗑️ Deleted",
+        title: "Deleted",
         description: "Resource removed successfully",
       });
       queryClient.invalidateQueries({ queryKey: ["resources", subjectId] });
@@ -231,7 +231,7 @@ export function useUpdateResource(subjectId: string, semesterNumber: number) {
     },
     onSuccess: () => {
       toast({
-        title: "✅ Updated",
+        title: "Updated",
         description: "Resource updated successfully",
       });
       queryClient.invalidateQueries({ queryKey: ["resources", subjectId] });

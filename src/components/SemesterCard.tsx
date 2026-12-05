@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/icons";
 import { useViewTransition } from "@/hooks/useViewTransition";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -51,6 +51,8 @@ export function SemesterCard({ id, name, order }: SemesterCardProps) {
     <button
       onClick={() => navigate(`/semester/${id}`)}
       onMouseEnter={handleMouseEnter}
+      onFocus={handleMouseEnter}
+      onTouchStart={handleMouseEnter}
       className="group relative flex items-center justify-between p-4 sm:p-6 rounded-xl border border-border bg-card hover:bg-gradient-to-r hover:from-primary/5 hover:to-purple-500/5 hover:border-primary/40 hover:shadow-soft-lg hover:scale-[1.02] transition-all duration-300 w-full text-left"
     >
       <div className="flex-1">

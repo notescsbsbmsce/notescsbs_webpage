@@ -1,11 +1,11 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { LucideIcon } from "lucide-react";
+import { SvgIcon } from "@/components/icons";
 
 interface AnalyticsMetricCardProps {
   title: string;
   value: string | number;
-  icon: LucideIcon;
+  icon: SvgIcon;
   isLoading?: boolean;
   description?: string;
 }

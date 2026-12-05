@@ -10,6 +10,7 @@ import {
   type Subject,
 } from "@/lib/admin-utils";
 import { Header } from "@/components/Header";
+import { SEOHead } from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -25,8 +26,10 @@ import {
   Library,
   Loader2,
   LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
   Shield,
-} from "lucide-react";
+} from "@/components/icons";
 
 const Admin = () => {
   const { data: authData, isLoading: isAuthLoading } = usePortalAuth();
@@ -37,6 +40,24 @@ const Admin = () => {
   const [activeView, setActiveView] = useState<"upload" | "library" | "subjects">("upload");
   const [selectedSemester, setSelectedSemester] = useState<string>("");
   const [selectedSubject, setSelectedSubject] = useState<string>("");
+  const [isSidebarCompact, setIsSidebarCompact] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("notescsbs_sidebar_compact") === "true";
+    } catch {
+      return false;
+    }
+  });
+  const toggleSidebarCompact = () => {
+    setIsSidebarCompact((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("notescsbs_sidebar_compact", String(next));
+      } catch {
+        // ignore storage error
+      }
+      return next;
+    });
+  };
 
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -123,21 +144,51 @@ const Admin = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground font-sans selection:bg-primary/10 selection:text-primary">
+      <SEOHead
+        title="Teacher Portal - Notes CSBS"
+        description="Restricted teacher workspace for Notes CSBS."
+        canonicalPath="/admin"
+        noindex={true}
+      />
       <Header />
 
       <div className="flex flex-col lg:flex-row min-h-[calc(100vh-80px)]">
-        <aside className="w-full lg:w-72 bg-card border-b lg:border-b-0 lg:border-r border-border p-4 sm:p-6 lg:p-8 flex flex-col lg:justify-between shadow-sm lg:sticky lg:top-20 h-fit lg:h-[calc(100vh-80px)]">
+        <aside
+          className={`w-full bg-card border-b lg:border-b-0 lg:border-r border-border flex flex-col lg:justify-between shadow-sm lg:sticky lg:top-20 h-fit lg:h-[calc(100vh-80px)] transition-all duration-300 ${
+            isSidebarCompact ? "lg:w-20 p-4 lg:px-3 lg:py-6" : "lg:w-72 p-4 sm:p-6 lg:p-8"
+          }`}
+        >
           <div className="space-y-6">
             <div className="flex items-center justify-between gap-2">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <Shield className="h-3.5 w-3.5 text-primary" />
-                  <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary opacity-80">
-                    Teacher Portal
-                  </h2>
+              {!isSidebarCompact && (
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <Shield className="h-3.5 w-3.5 text-primary shrink-0" />
+                    <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary opacity-80 truncate">
+                      Teacher Portal
+                    </h2>
+                  </div>
+                  <p className="text-xl font-bold tracking-tight truncate">Subject Workspace</p>
                 </div>
-                <p className="text-xl font-bold tracking-tight">Subject Workspace</p>
-              </div>
+              )}
+
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={toggleSidebarCompact}
+                className={`hidden lg:flex rounded-xl h-9 w-9 shrink-0 text-muted-foreground hover:text-foreground ${
+                  isSidebarCompact ? "mx-auto" : ""
+                }`}
+                title={isSidebarCompact ? "Expand sidebar" : "Collapse sidebar"}
+              >
+                {isSidebarCompact ? (
+                  <PanelLeftOpen className="h-4 w-4" />
+                ) : (
+                  <PanelLeftClose className="h-4 w-4" />
+                )}
+              </Button>
+
               <div className="flex lg:hidden items-center gap-2">
                 {isSuperAdmin && (
                   <Button
@@ -157,18 +208,21 @@ const Admin = () => {
 
             <nav className="flex lg:flex-col gap-1 overflow-x-auto pb-2 lg:pb-0 -mx-2 px-2 lg:mx-0 lg:px-0">
               <SidebarItem
+                compact={isSidebarCompact}
                 active={activeView === "upload"}
                 icon={FilePlus}
                 label="Upload Material"
                 onClick={() => setActiveView("upload")}
               />
               <SidebarItem
+                compact={isSidebarCompact}
                 active={activeView === "library"}
                 icon={Library}
                 label="Manage Uploads"
                 onClick={() => setActiveView("library")}
               />
               <SidebarItem
+                compact={isSidebarCompact}
                 active={activeView === "subjects"}
                 icon={BookOpen}
                 label="My Subjects"
@@ -179,37 +233,70 @@ const Admin = () => {
 
           <div className="hidden lg:block space-y-3 pt-6">
             <Separator className="bg-border" />
-            <div className="flex items-center gap-3 p-3 rounded-2xl bg-muted/30 border border-border">
-              <div className="w-10 h-10 rounded-full bg-background flex items-center justify-center border border-border text-primary font-bold text-xs uppercase shadow-sm">
-                {user?.email?.charAt(0)}
+            {isSidebarCompact ? (
+              <div className="flex flex-col items-center gap-2">
+                <div
+                  title={user?.email || ""}
+                  className="w-10 h-10 rounded-full bg-background flex items-center justify-center border border-border text-primary font-bold text-xs uppercase shadow-sm"
+                >
+                  {user?.email?.charAt(0)}
+                </div>
+                {isSuperAdmin && (
+                  <Button
+                    onClick={() => navigate("/super-admin")}
+                    variant="outline"
+                    size="icon"
+                    className="w-10 h-10 rounded-xl border-amber-500/30 text-amber-500 hover:bg-amber-500/10"
+                    title="Open Super Admin (/super-admin)"
+                  >
+                    <Crown className="h-4 w-4" />
+                  </Button>
+                )}
+                <Button
+                  onClick={handleSignOut}
+                  variant="ghost"
+                  size="icon"
+                  className="w-10 h-10 rounded-xl text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                  title="Terminate Session"
+                >
+                  <LogOut className="h-4 w-4" />
+                </Button>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest leading-none mb-1">
-                  {isSuperAdmin ? "Super Admin (Preview)" : "Teacher Admin"}
-                </p>
-                <p className="text-xs font-bold text-foreground/80 truncate">{user?.email}</p>
-              </div>
-            </div>
+            ) : (
+              <>
+                <div className="flex items-center gap-3 p-3 rounded-2xl bg-muted/30 border border-border">
+                  <div className="w-10 h-10 rounded-full bg-background flex items-center justify-center border border-border text-primary font-bold text-xs uppercase shadow-sm shrink-0">
+                    {user?.email?.charAt(0)}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest leading-none mb-1">
+                      {isSuperAdmin ? "Super Admin (Preview)" : "Teacher Admin"}
+                    </p>
+                    <p className="text-xs font-bold text-foreground/80 truncate">{user?.email}</p>
+                  </div>
+                </div>
 
-            {isSuperAdmin && (
-              <Button
-                onClick={() => navigate("/super-admin")}
-                variant="outline"
-                size="sm"
-                className="w-full justify-start rounded-xl gap-2 text-xs font-bold border-amber-500/30 text-amber-500 hover:bg-amber-500/10"
-              >
-                <Crown className="h-3.5 w-3.5" />
-                Open Super Admin (/super-admin)
-              </Button>
+                {isSuperAdmin && (
+                  <Button
+                    onClick={() => navigate("/super-admin")}
+                    variant="outline"
+                    size="sm"
+                    className="w-full justify-start rounded-xl gap-2 text-xs font-bold border-amber-500/30 text-amber-500 hover:bg-amber-500/10 overflow-hidden"
+                  >
+                    <Crown className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">Super Admin Portal</span>
+                  </Button>
+                )}
+
+                <Button
+                  onClick={handleSignOut}
+                  variant="ghost"
+                  className="w-full justify-start rounded-xl gap-3 text-xs font-bold text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                >
+                  <LogOut className="h-4 w-4" /> <span>Terminate Session</span>
+                </Button>
+              </>
             )}
-
-            <Button
-              onClick={handleSignOut}
-              variant="ghost"
-              className="w-full justify-start rounded-xl gap-3 text-xs font-bold text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-            >
-              <LogOut className="h-4 w-4" /> <span>Terminate Session</span>
-            </Button>
           </div>
         </aside>
 
@@ -301,25 +388,29 @@ const Admin = () => {
 
 interface SidebarItemProps {
   active: boolean;
+  compact?: boolean;
   icon: React.ElementType;
   label: string;
   onClick: () => void;
 }
 
-const SidebarItem = ({ active, icon: Icon, label, onClick }: SidebarItemProps) => (
+const SidebarItem = ({ active, compact = false, icon: Icon, label, onClick }: SidebarItemProps) => (
   <button
     onClick={onClick}
-    className={`w-full flex items-center justify-between px-4 sm:px-5 py-3 rounded-xl sm:rounded-2xl transition-all group shrink-0 ${
+    title={compact ? label : undefined}
+    className={`w-full flex items-center rounded-xl sm:rounded-2xl transition-all group shrink-0 ${
+      compact ? "lg:justify-center lg:px-2 px-4 py-3" : "justify-between px-4 sm:px-5 py-3"
+    } ${
       active
         ? "bg-muted/40 border border-border text-primary font-black shadow-sm"
         : "hover:bg-muted/20 text-muted-foreground font-bold hover:text-foreground"
     }`}
   >
     <div className="flex items-center gap-3">
-      <Icon className={`h-4 w-4 ${active ? "text-primary" : "opacity-40 group-hover:opacity-100"}`} />
-      <span className="text-[11px] uppercase tracking-widest">{label}</span>
+      <Icon className={`h-4 w-4 shrink-0 ${active ? "text-primary" : "opacity-40 group-hover:opacity-100"}`} />
+      <span className={`text-[11px] uppercase tracking-widest ${compact ? "lg:hidden" : ""}`}>{label}</span>
     </div>
-    {active && <ChevronRight className="h-3 w-3" />}
+    {active && !compact && <ChevronRight className="h-3 w-3 shrink-0" />}
   </button>
 );
 

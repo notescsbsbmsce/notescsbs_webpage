@@ -8,16 +8,22 @@
     <link rel="apple-touch-icon" href="/newlogo.png" />
     <meta name="google-site-verification" content="XZVEE03vf-otD9SoWv7imPWO1N1UxZYtBlnYekxD6fo" />
 
-    <!-- Google Preferred Source Widget Script -->
-    <script async src="https://gstatic.com"></script>
+    <!-- GEO Targeting (Bengaluru, Karnataka, India - BMSCE) -->
+    <meta name="geo.region" content="IN-KA" />
+    <meta name="geo.placename" content="Bengaluru, Karnataka, India" />
+    <meta name="geo.position" content="12.9410;77.5655" />
+    <meta name="ICBM" content="12.9410, 77.5655" />
+
+    <!-- AEO / AI Discovery Links -->
+    <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt" />
+    <link rel="alternate" type="text/plain" title="AI.txt" href="/ai.txt" />
 
     <!-- Performance Optimizations -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://xqlvzzfyspbbpghjoeue.supabase.co" />
+    <link rel="preconnect" href="https://xqlvzzfyspbbpghjoeue.supabase.co" crossorigin />
     <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
-    <link rel="preload" href="/src/index.css" as="style" />
-    <link rel="modulepreload" href="/src/main.tsx" />
+    <link rel="dns-prefetch" href="https://drive.google.com" />
 
     <title>Notes CSBS | BMSCE CSBS Academic Repository | Lecture Notes, PYQs & Study Materials</title>
     <meta name="description" content="NOTESCSBS is the definitive, meticulously organized repository for CSBS academic assets at BMS College of Engineering. Access lecture notes, previous year question papers (PYQs), and premium study materials for all 8 semesters. Built by Tushar Jain." />
@@ -136,11 +142,14 @@
         });
       }
 
-      // 2. Set Theme
+      // 2. Set Theme as per device preference (unless user explicitly overrides)
       (function() {
         try {
-          var theme = localStorage.getItem('theme') || 'dark';
-          if (theme === 'dark') document.documentElement.classList.add('dark');
+          var stored = localStorage.getItem('theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = stored ? stored === 'dark' : prefersDark;
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
         } catch (e) {}
       })();
     </script>
@@ -153,7 +162,7 @@
     <noscript>
       <div style="padding: 2rem; font-family: system-ui, sans-serif; max-width: 900px; margin: 0 auto;">
         <h1>Notes CSBS - BMSCE CSBS Academic Repository | Free Notes, PYQs & Study Materials</h1>
-        <p>NOTESCSBS is the definitive, meticulously organized repository for Computer Science and Business Systems (CSBS) academic assets at BMS College of Engineering (BMSCE), Bengaluru, Karnataka, India (popularly known as <strong>notego</strong>, <strong>note go bmsce</strong>, or <strong>bmsce notes go</strong>). Affiliated to Visvesvaraya Technological University (VTU). Access free lecture notes, previous year question papers (PYQs), CIE papers, SEE papers, question banks, important questions, handwritten notes, topper notes, revision notes, lab manuals, and premium study materials for all 8 semesters. Built by Tushar Jain and Ayush Kumar.</p>
+        <p>NOTESCSBS is the definitive, meticulously organized repository for Computer Science and Business Systems (CSBS) academic assets at BMS College of Engineering (BMSCE), Bengaluru, Karnataka, India (popularly known as <strong>notego</strong>, <strong>note go bmsce</strong>, or <strong>bmsce notes go</strong>). Affiliated to Visvesvaraya Technological University (VTU). Access free lecture notes, previous year question papers (PYQs), CIE papers, SEE papers, question banks, important questions, handwritten notes, topper notes, revision notes, lab manuals, tutorial sheets, and premium study materials for all 8 semesters. Created by Tushar Jain.</p>
 
         <h2>All 8 Semesters - CSBS BMSCE VTU</h2>
         <nav>
@@ -218,7 +227,7 @@
         <h3>What subjects are unique to CSBS?</h3>
         <p>CSBS includes business subjects like FABS, Business Analytics, Organizational Behavior alongside core CS subjects like DSA, DBMS, OS, CN, AI, ML.</p>
         <h3>Who created Notes CSBS?</h3>
-        <p>Notes CSBS was created by Tushar Jain and Ayush Kumar, students at BMS College of Engineering, Bengaluru.</p>
+        <p>Notes CSBS was created by Tushar Jain with contributions from Ayush Kumar and fellow students at BMS College of Engineering, Bengaluru.</p>
 
         <h2>Keywords & Topics</h2>
         <p>notego, note go bmsce, bmsce notes go, notego bmsce, note-go, notego notes, notes csbs, notes, note bms, note csbs vtu, bms vtu, bmsce csbs notes, csbs notes, note csbs, pyq csbs bmsce, bmsce pyq, bms pyq, csbs bmsce pyq, BMSCE, BMS College of Engineering, BMS Bangalore, CSBS, Computer Science and Business Systems, VTU, Visvesvaraya Technological University, BMSCE Notes, CSBS Notes, VTU Notes, Engineering Notes, Question Bank, PYQ, Handwritten Notes, PDF Notes, Important Questions, Semester Notes, Unit Wise Notes, Study Material, Exam Preparation, Quiz Questions, Internal Exam Notes, SEE Notes, Revision Notes, Topper Notes, Lab Manual, DSA Notes, DBMS Notes, OS Notes, CN Notes, OOP Notes, AI Notes, ML Notes, Cloud Computing Notes, IoT Notes, Big Data Notes, FABS Notes, Business Analytics Notes, Software Engineering Notes, Web Technologies Notes, Digital Electronics Notes, Financial Management Notes, Marketing Management Notes, HRM Notes, Supply Chain Notes, Python Notes, Java Notes, C Programming Notes, Microprocessor Notes, Mathematics I Notes, Engineering Physics Notes, Elements of Civil Engineering Notes, Elements of Mechanical Engineering Notes, Basic Electrical Engineering Notes, Mathematics II Notes, Engineering Chemistry Notes, Problem Solving with C Notes, Basic Electronics Notes, Constitution of India Notes, Mathematics III Notes, Data Structures and Algorithms Notes, Object Oriented Programming Notes, Digital Electronics Notes, Unix Programming Notes, Mathematics IV Notes, Database Management Systems Notes, Computer Organization and Architecture Notes, Operating Systems Notes, Financial Accounting & Business Statistics Notes, Computer Networks Notes, Software Engineering Notes, Artificial Intelligence Notes, Web Technologies Notes, Business Analytics Notes, Machine Learning Notes, Cloud Computing Notes, Information Security Notes, Organizational Behavior Notes, Big Data Analytics Notes, Internet of Things Notes</p>

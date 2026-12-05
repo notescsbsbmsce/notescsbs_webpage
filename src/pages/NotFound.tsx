@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Home, ChevronLeft, Search, Compass, BookOpen, Bell, Shield, Users, ArrowRight } from "lucide-react";
+import { Home, ChevronLeft, Search, Compass, BookOpen, Bell, Shield, Users, ArrowRight } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";

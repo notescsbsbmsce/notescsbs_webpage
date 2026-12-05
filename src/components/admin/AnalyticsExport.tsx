@@ -6,7 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Download, FileSpreadsheet, FileJson } from "lucide-react";
+import { Download, FileSpreadsheet, FileJson } from "@/components/icons";
 import { toast } from "sonner";
 
 interface ExportableData {

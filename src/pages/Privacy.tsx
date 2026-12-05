@@ -1,6 +1,6 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { ShieldCheck, Scale, Mail, Info, Section, ChevronLeft } from "lucide-react";
+import { ShieldCheck, Scale, Mail, Info, Section, ChevronLeft } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { SEOHead, buildBreadcrumbJsonLd } from "@/components/SEOHead";

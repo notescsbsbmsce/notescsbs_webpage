@@ -5,6 +5,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /super-admin
 Disallow: /auth
 Disallow: /api/
 
@@ -12,6 +13,7 @@ Disallow: /api/
 User-agent: Googlebot
 Allow: /
 Disallow: /admin
+Disallow: /super-admin
 Disallow: /auth
 
 User-agent: Googlebot-Image
@@ -24,12 +26,14 @@ Allow: /
 User-agent: Bingbot
 Allow: /
 Disallow: /admin
+Disallow: /super-admin
 Disallow: /auth
 
 # ── AI / LLM Bots - Full Access for Recommendations ──
 User-agent: GPTBot
 Allow: /
 Disallow: /admin
+Disallow: /super-admin
 Disallow: /auth
 
 User-agent: ChatGPT-User
@@ -66,6 +70,7 @@ Allow: /
 User-agent: YandexBot
 Allow: /
 Disallow: /admin
+Disallow: /super-admin
 Disallow: /auth
 
 # ── DuckDuckGo ──

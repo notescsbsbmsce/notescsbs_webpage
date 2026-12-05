@@ -89,12 +89,12 @@ export const RESOURCE_TYPES = [
 ] as const;
 
 export const RESOURCE_TYPE_LABELS: Record<string, string> = {
-  notes: "📝 Notes",
-  cie1: "📋 CIE-1",
-  cie2: "📋 CIE-2",
-  cie3: "📋 CIE-3",
-  see: "📊 SEE",
-  book: "📚 Book",
+  notes: "Notes",
+  cie1: "CIE-1",
+  cie2: "CIE-2",
+  cie3: "CIE-3",
+  see: "SEE",
+  book: "Book",
 };
 
 export const UNITS = [1, 2, 3, 4, 5] as const;

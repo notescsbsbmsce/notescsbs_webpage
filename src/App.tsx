@@ -7,9 +7,9 @@ import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-route
 import { ProtectedAdminRoute } from "@/components/ProtectedAdminRoute";
 import { MobileNav } from "@/components/MobileNav";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { useAnalytics } from "./hooks/useAnalytics";
+import { hydratePublicQueryCache, subscribePublicQueryCache } from "./lib/query-cache";
 
-// Core index page direct for maximum landing performance
+import { useAnalytics } from "./hooks/useAnalytics";
 import Index from "./pages/Index";
 import ScrollToTop from "./components/ScrollToTop";
 import { LiveNotificationListener } from "./components/LiveNotificationListener";
@@ -107,14 +107,17 @@ const PageLoader = () => (
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 5 * 60 * 1000,
-      gcTime: 10 * 60 * 1000,
+      staleTime: 10 * 60 * 1000,
+      gcTime: 30 * 60 * 1000,
       retry: 1,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
     },
   },
 });
+
+hydratePublicQueryCache(queryClient);
+subscribePublicQueryCache(queryClient);
 
 const App = () => (
   <ErrorBoundary>

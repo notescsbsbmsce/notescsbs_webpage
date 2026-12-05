@@ -54,12 +54,16 @@ export function SEOHead({
       el.setAttribute("content", content);
     };
 
-    // === Standard Meta ===
+    // === Standard & GEO Meta ===
     setMeta("name", "description", description);
     if (keywords) {
       setMeta("name", "keywords", keywords);
     }
     setMeta("name", "robots", noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
+    setMeta("name", "geo.region", "IN-KA");
+    setMeta("name", "geo.placename", "Bengaluru, Karnataka, India");
+    setMeta("name", "geo.position", "12.9410;77.5655");
+    setMeta("name", "ICBM", "12.9410, 77.5655");
 
     // === Canonical URL ===
     const canonicalUrl = `${BASE_URL}${canonicalPath}`;

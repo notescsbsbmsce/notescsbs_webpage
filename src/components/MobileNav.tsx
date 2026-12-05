@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Home, Users, Mail, Bell } from "lucide-react";
+import { Home, Users, Mail, Bell } from "@/components/icons";
 
 export function MobileNav() {
   const location = useLocation();

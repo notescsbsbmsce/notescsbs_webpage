@@ -120,28 +120,63 @@ export function extractDriveFileId(url: string): string | null {
 }
 
 /**
- * Converts any Google Drive URL to the optimal preview format
+ * Extract clean lowercase file extension from URL (ignoring query params & hash)
+ */
+export function getCleanFileExtension(url: string): string {
+  if (!url) return "";
+  try {
+    const pathname = new URL(url.trim()).pathname;
+    const lastSeg = pathname.split("/").pop() || "";
+    if (!lastSeg.includes(".")) return "";
+    return (lastSeg.split(".").pop() || "").toLowerCase();
+  } catch {
+    const clean = url.split("?")[0].split("#")[0];
+    const lastSeg = clean.split("/").pop() || "";
+    if (!lastSeg.includes(".")) return "";
+    return (lastSeg.split(".").pop() || "").toLowerCase();
+  }
+}
+
+/**
+ * Converts any Google Drive / Docs / Slides / Sheets URL to the optimal embed/preview format
  */
 export function optimizeDriveUrl(url: string): string {
   const trimmed = url.trim();
   const fileId = extractDriveFileId(trimmed);
 
-  if (fileId) {
-    return `https://drive.google.com/file/d/${fileId}/preview`;
+  if (!fileId) return trimmed;
+
+  if (trimmed.includes("docs.google.com/presentation")) {
+    return `https://docs.google.com/presentation/d/${fileId}/embed?start=false&loop=false&delayms=3000`;
+  }
+  if (trimmed.includes("docs.google.com/document")) {
+    return `https://docs.google.com/document/d/${fileId}/preview`;
+  }
+  if (trimmed.includes("docs.google.com/spreadsheets")) {
+    return `https://docs.google.com/spreadsheets/d/${fileId}/preview`;
   }
 
-  return trimmed;
+  return `https://drive.google.com/file/d/${fileId}/preview`;
 }
 
 /**
- * Converts a Drive preview URL to a direct download URL
+ * Converts a Google Drive / Docs / Slides URL to a direct download URL
  */
 export function getDriveDownloadUrl(url: string): string {
-  const fileId = extractDriveFileId(url);
-  if (fileId) {
-    return `https://drive.google.com/uc?export=download&id=${fileId}`;
+  const trimmed = url.trim();
+  const fileId = extractDriveFileId(trimmed);
+  if (!fileId) return url;
+
+  if (trimmed.includes("docs.google.com/presentation")) {
+    return `https://docs.google.com/presentation/d/${fileId}/export/pptx`;
   }
-  return url;
+  if (trimmed.includes("docs.google.com/document")) {
+    return `https://docs.google.com/document/d/${fileId}/export?format=pdf`;
+  }
+  if (trimmed.includes("docs.google.com/spreadsheets")) {
+    return `https://docs.google.com/spreadsheets/d/${fileId}/export?format=xlsx`;
+  }
+  return `https://drive.google.com/uc?export=download&id=${fileId}`;
 }
 
 /**

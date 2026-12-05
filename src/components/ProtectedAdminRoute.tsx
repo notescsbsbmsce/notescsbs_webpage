@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/icons";
 import { usePortalAuth } from "@/hooks/usePortalAuth";
 import type { AdminRole } from "@/lib/admin-utils";
 

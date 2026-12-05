@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ThemeToggle } from "./ThemeToggle";
-import { Users, Mail, Home, Bell } from "lucide-react";
+import { Users, Mail, Home, Bell } from "@/components/icons";
 
 const navItems = [
   { label: "Home", href: "/", icon: Home, isExternal: false },

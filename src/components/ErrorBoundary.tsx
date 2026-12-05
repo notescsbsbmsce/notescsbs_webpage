@@ -1,5 +1,5 @@
 import React, { Component, ErrorInfo, ReactNode } from "react";
-import { AlertTriangle, RefreshCw, Home, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
+import { AlertTriangle, RefreshCw, Home, ChevronDown, ChevronUp, Trash2 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";

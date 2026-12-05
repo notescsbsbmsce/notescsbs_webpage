@@ -37,6 +37,8 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   BookOpen,
+  ChevronDown,
+  ChevronUp,
   FlaskConical,
   GraduationCap,
   Loader2,
@@ -44,7 +46,7 @@ import {
   Plus,
   Search,
   Trash2,
-} from "lucide-react";
+} from "@/components/icons";
 
 interface SubjectManagerProps {
   semesters: Semester[];
@@ -64,6 +66,7 @@ export function SubjectManager({
   const [searchQuery, setSearchQuery] = useState("");
 
   // Add subject state (Super Admin)
+  const [isAddOpen, setIsAddOpen] = useState(true);
   const [newSemId, setNewSemId] = useState<string>(semesters[0]?.id.toString() || "");
   const [newCode, setNewCode] = useState("");
   const [newName, setNewName] = useState("");
@@ -287,16 +290,25 @@ export function SubjectManager({
       </div>
 
       {isSuperAdmin && (
-        <Card className="rounded-[32px] border border-border bg-card shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-xl font-bold flex items-center gap-2">
-              <Plus className="h-5 w-5 text-primary" />
-              Add New Subject
-            </CardTitle>
-            <CardDescription>
-              Create a new subject under any semester and choose its type.
-            </CardDescription>
+        <Card className="rounded-[32px] border border-border bg-card shadow-sm overflow-hidden">
+          <CardHeader
+            className="cursor-pointer select-none flex flex-row items-center justify-between space-y-0"
+            onClick={() => setIsAddOpen((prev) => !prev)}
+          >
+            <div>
+              <CardTitle className="text-xl font-bold flex items-center gap-2">
+                <Plus className="h-5 w-5 text-primary" />
+                Add New Subject
+              </CardTitle>
+              <CardDescription>
+                Create a new subject under any semester and choose its type.
+              </CardDescription>
+            </div>
+            <Button type="button" variant="ghost" size="icon" className="rounded-xl shrink-0">
+              {isAddOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            </Button>
           </CardHeader>
+          {isAddOpen && (
           <CardContent>
             <form onSubmit={handleAddSubmit} className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
               <div className="md:col-span-3 space-y-2">
@@ -367,6 +379,7 @@ export function SubjectManager({
               </div>
             </form>
           </CardContent>
+          )}
         </Card>
       )}
 

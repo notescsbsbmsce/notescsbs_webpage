@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FileText, Download, ExternalLink, Calendar } from "lucide-react";
+import { FileText, Download, ExternalLink, Calendar } from "@/components/icons";
 import { ResourcePreviewDialog } from "./ResourcePreviewDialog";
 
 interface ResourceCardProps {

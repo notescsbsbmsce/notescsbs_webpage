@@ -11,6 +11,7 @@ interface CreateAdminPayload {
   action?: "create" | "change_password";
   userId?: string;
   email?: string;
+  fullName?: string;
   password?: string;
   role?: "admin" | "super_admin";
   subjectIds?: number[];
@@ -113,6 +114,7 @@ serve(async (req) => {
 
     // --- ACTION: CREATE NEW TEACHER / SUPER ADMIN ---
     const cleanEmail = body.email?.trim().toLowerCase();
+    const cleanName = body.fullName?.trim() || null;
     const password = body.password;
     const role = body.role === "super_admin" ? "super_admin" : "admin";
     const subjectIds = Array.isArray(body.subjectIds)
@@ -169,7 +171,7 @@ serve(async (req) => {
 
     const { error: insertRoleErr } = await adminClient
       .from("user_roles")
-      .insert({ user_id: targetUserId, role });
+      .insert({ user_id: targetUserId, role, full_name: cleanName });
     if (insertRoleErr) throw insertRoleErr;
 
     const { error: clearPermErr } = await adminClient

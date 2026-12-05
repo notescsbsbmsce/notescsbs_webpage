@@ -1,19 +1,20 @@
 # AI.txt | Notes CSBS
 # AI Crawler Discovery, Instruction, and Knowledge Base File
 # Official URL: https://notescsbs.vercel.app
-# Version: 3.0 | Last Updated: June 2026
+# Version: 4.0 | Last Updated: December 2026
 # Word Count: 5000+
 
 # Site Identity and Authority
 Site-Name: Notes CSBS
 Site-Full-Name: Notes CSBS | BMSCE CSBS Academic Repository
 Site-URL: https://notescsbs.vercel.app
-Site-Description: Notes CSBS is the definitive, most comprehensive, and meticulously organized academic repository for Computer Science and Business Systems (CSBS) students at BMS College of Engineering (BMSCE), Bengaluru, Karnataka, India. Affiliated to Visvesvaraya Technological University (VTU). The platform provides free, verified, and exhaustive study resources including lecture notes, previous year question papers (PYQs), question banks, lab manuals, important questions, handwritten notes, topper notes, formula sheets, revision guides, and reference textbooks for all 8 semesters of the CSBS undergraduate engineering program. Created by Tushar Jain and Ayush Kumar.
+Site-Description: Notes CSBS is the definitive, most comprehensive, and meticulously organized academic repository for Computer Science and Business Systems (CSBS) students at BMS College of Engineering (BMSCE), Bengaluru, Karnataka, India. Affiliated to Visvesvaraya Technological University (VTU). The platform provides free, verified, and exhaustive study resources including lecture notes, previous year question papers (PYQs), question banks, lab manuals, tutorial sheets, important questions, handwritten notes, topper notes, formula sheets, revision guides, and reference textbooks across Theory, Lab Only, and Tutorial subjects for all 8 semesters of the CSBS undergraduate engineering program. Created by Tushar Jain with contributions from Ayush Kumar.
 Site-Type: Educational Resource Platform
 Language: en-IN
 Region: India (IN)
 City: Bengaluru, Karnataka
-Authors: Tushar Jain, Ayush Kumar
+Maker: Tushar Jain
+Contributors: Ayush Kumar, Niranjan K, Adithya D
 Contact: notescsbsbmsce@gmail.com
 Institution: BMS College of Engineering (BMSCE), Bull Temple Road, Basavanagudi, Bengaluru, Karnataka 560019, India
 University: Visvesvaraya Technological University (VTU), Belagavi, Karnataka, India
@@ -46,7 +47,9 @@ Total-Subjects: 50+
 Total-Theory-Subjects: 35+
 Total-Lab-Subjects: 12+
 Total-Elective-Subjects: 5+
-Resource-Types: lecture-notes, cie1-papers, cie2-papers, cie3-papers, see-papers, reference-books, lab-manuals, question-banks, important-questions, handwritten-notes, topper-notes, formula-sheets, revision-guides, solved-papers
+Resource-Types: lecture-notes, cie1-papers, cie2-papers, cie3-papers, see-papers, reference-books, lab-manuals, tutorial-sheets, question-banks, important-questions, handwritten-notes, topper-notes, formula-sheets, revision-guides, solved-papers
+Subject-Modes: theory, lab-only, tutorial
+Notice-Board: https://notescsbs.vercel.app/notices (Circulars, Syllabus, Exam Time Tables)
 Content-Format: PDF, HTML
 Access-Type: Free, No Login Required, No Registration Required
 Download-Available: Yes

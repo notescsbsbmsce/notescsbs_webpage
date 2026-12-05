@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Save, Pencil } from "lucide-react";
+import { BookOpen, Database, FileText, Globe, Loader2, Pencil, Save } from "@/components/icons";
 import type { ResourceType } from "@/components/admin/ResourceCard";
 import { isSafeHttpUrl } from "@/lib/admin-utils";
 
@@ -121,12 +121,12 @@ export function EditResourceModal({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="notes">📝 Notes</SelectItem>
-                <SelectItem value="cie1">📋 CIE-1</SelectItem>
-                <SelectItem value="cie2">📋 CIE-2</SelectItem>
-                <SelectItem value="cie3">📋 CIE-3</SelectItem>
-                <SelectItem value="see">📊 SEE</SelectItem>
-                <SelectItem value="book">📚 Book</SelectItem>
+                <SelectItem value="notes">Notes</SelectItem>
+                <SelectItem value="cie1">CIE-1</SelectItem>
+                <SelectItem value="cie2">CIE-2</SelectItem>
+                <SelectItem value="cie3">CIE-3</SelectItem>
+                <SelectItem value="see">SEE</SelectItem>
+                <SelectItem value="book">Book</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -162,8 +162,23 @@ export function EditResourceModal({
           {/* Storage type indicator */}
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <span>Storage:</span>
-            <Badge variant="outline" className="text-[10px]">
-              {fileUrl.includes("drive.google.com") ? "☁️ Google Drive" : "💾 Supabase Storage"}
+            <Badge variant="outline" className="text-[10px] gap-1.5 inline-flex items-center">
+              {fileUrl.includes("drive.google.com") || fileUrl.includes("docs.google.com") ? (
+                <>
+                  <Globe className="h-3 w-3 text-primary" />
+                  Google Cloud
+                </>
+              ) : fileUrl.includes("supabase.co") ? (
+                <>
+                  <Database className="h-3 w-3 text-primary" />
+                  Supabase Storage
+                </>
+              ) : (
+                <>
+                  <BookOpen className="h-3 w-3 text-primary" />
+                  External Link
+                </>
+              )}
             </Badge>
           </div>
         </div>

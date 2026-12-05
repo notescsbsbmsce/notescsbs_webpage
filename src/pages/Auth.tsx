@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useToast } from "@/hooks/use-toast";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { SEOHead } from "@/components/SEOHead";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -23,7 +24,7 @@ import {
   Mail,
   ShieldAlert,
   ShieldCheck,
-} from "lucide-react";
+} from "@/components/icons";
 
 type AuthViewMode = "login" | "forgot" | "reset" | "mfa";
 
@@ -326,6 +327,12 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      <SEOHead
+        title="Admin & Teacher Login - Notes CSBS"
+        description="Restricted login portal for Notes CSBS teachers and administrators."
+        canonicalPath="/auth"
+        noindex={true}
+      />
       <Header />
 
       <main className="container mx-auto px-4 py-16 flex items-center justify-center flex-1">

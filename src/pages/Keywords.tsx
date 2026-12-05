@@ -1,7 +1,7 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
-import { Search, Book, GraduationCap, School, FileText, HelpCircle, User } from "lucide-react";
+import { Search, Book, GraduationCap, School, FileText, HelpCircle, User } from "@/components/icons";
 
 const Keywords = () => {
   const sections = [

@@ -1,4 +1,4 @@
-import { ChevronRight, Home } from "lucide-react";
+import { ChevronRight, Home } from "@/components/icons";
 import { Link } from "react-router-dom";
 
 interface BreadcrumbItem {

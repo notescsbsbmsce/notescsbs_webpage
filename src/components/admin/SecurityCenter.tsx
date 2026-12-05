@@ -18,7 +18,7 @@ import {
   ShieldCheck,
   Smartphone,
   Trash2,
-} from "lucide-react";
+} from "@/components/icons";
 
 interface SecurityCenterProps {
   userEmail: string;

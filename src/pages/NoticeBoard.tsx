@@ -7,7 +7,7 @@ import { SEOHead } from "@/components/SEOHead";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Calendar, Bell, Download, FileText, Pin, ExternalLink } from "lucide-react";
+import { Calendar, Bell, Download, FileText, Pin, ExternalLink } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { isSafeHttpUrl } from "@/lib/admin-utils";
 

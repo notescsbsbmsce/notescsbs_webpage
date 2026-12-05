@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { BookOpen, FileText, GraduationCap, Library, ExternalLink, Copy, Trash2, Pencil } from "lucide-react";
+import { BookOpen, FileText, GraduationCap, Library, ExternalLink, Copy, Trash2, Pencil } from "@/components/icons";
 import { useToast } from "@/hooks/use-toast";
 import { isSafeHttpUrl } from "@/lib/admin-utils";
 
@@ -58,7 +58,7 @@ export function ResourceCard({ id, title, type, unit, year, file_url, onEdit, on
 
   const copyLink = () => {
     navigator.clipboard.writeText(file_url);
-    toast({ title: "📋 Copied!", description: "Link copied to clipboard" });
+    toast({ title: "Copied", description: "Link copied to clipboard" });
   };
 
   return (

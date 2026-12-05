@@ -1,6 +1,6 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { Linkedin, Users, ChevronLeft, Github, Globe } from "lucide-react";
+import { Linkedin, Users, ChevronLeft, Github, Globe } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { SEOHead, buildBreadcrumbJsonLd } from "@/components/SEOHead";

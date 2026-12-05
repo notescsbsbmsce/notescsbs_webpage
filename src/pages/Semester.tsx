@@ -24,7 +24,7 @@ import {
   ChevronRight,
   ChevronLeft,
   GraduationCap
-} from "lucide-react";
+} from "@/components/icons";
 
 // Helper to get icons for subjects based on name/code
 const getSubjectIcon = (name: string, isLab: boolean) => {

@@ -34,7 +34,7 @@ import {
   Sparkles,
   Trash2,
   Upload,
-} from "lucide-react";
+} from "@/components/icons";
 
 interface Resource {
   id: number;

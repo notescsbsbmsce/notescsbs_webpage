@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { format, subDays } from "date-fns";
-import { Users, Eye, Clock, TrendingDown, RefreshCw, Activity } from "lucide-react";
+import { Users, Eye, Clock, TrendingDown, RefreshCw, Activity } from "@/components/icons";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -211,8 +211,9 @@ export function AnalyticsDashboard() {
 
       <Card className="bg-muted/50 border-dashed">
         <CardContent className="py-3">
-          <p className="text-sm text-muted-foreground">
-            📊 Institutional Intelligence: Tracking student engagement across all academic modules in real-time.
+          <p className="text-sm text-muted-foreground flex items-center gap-2">
+            <Activity className="h-4 w-4 text-primary shrink-0" />
+            <span>Institutional Intelligence: Tracking student engagement across all academic modules in real-time.</span>
           </p>
         </CardContent>
       </Card>

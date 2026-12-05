@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { BookOpen, GraduationCap, FileText, Beaker, Code, Database } from "lucide-react";
+import { BookOpen, GraduationCap, FileText, Beaker, Code, Database } from "@/components/icons";
 import { Card, CardContent } from "@/components/ui/card";
 
 interface Semester {

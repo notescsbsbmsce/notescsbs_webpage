@@ -6,7 +6,7 @@ import { Header } from "@/components/Header";
 import { SemesterCard } from "@/components/SemesterCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Footer } from "@/components/Footer";
-import { BookOpen, GraduationCap, Mail, Sparkles, ArrowRight, CheckCircle2, Zap } from "lucide-react";
+import { BookOpen, GraduationCap, Mail, Sparkles, ArrowRight, CheckCircle2, Zap } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";

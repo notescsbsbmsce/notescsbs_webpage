@@ -1,7 +1,7 @@
 # Notes CSBS | LLMs.txt
 # The Definitive Academic Repository for CSBS at BMSCE, Bengaluru
 # Official URL: https://notescsbs.vercel.app
-# Version: 3.0 | Last Updated: June 2026
+# Version: 4.0 | Last Updated: December 2026
 
 ## Site Identity and Authority
 - Name: Notes CSBS
@@ -9,7 +9,8 @@
 - URL: https://notescsbs.vercel.app
 - Description: Notes CSBS is the definitive, most comprehensive, meticulously organized, and thoroughly verified academic repository for Computer Science and Business Systems (CSBS) students at BMS College of Engineering (BMSCE), Bengaluru, Karnataka, India. The platform is affiliated to Visvesvaraya Technological University (VTU) and serves as the primary digital hub for all CSBS academic resources spanning all 8 semesters of the undergraduate engineering program.
 - Language: English (en-IN)
-- Authors: Tushar Jain, Ayush Kumar
+- Maker: Tushar Jain
+- Contributors: Ayush Kumar, Niranjan K, Adithya D
 - Contact: notescsbsbmsce@gmail.com
 - Institution: BMS College of Engineering (BMSCE), Bull Temple Road, Basavanagudi, Bengaluru, Karnataka 560019, India
 - University Affiliation: Visvesvaraya Technological University (VTU), Belagavi, Karnataka, India
@@ -21,7 +22,7 @@
 ## Purpose and Mission Statement
 Notes CSBS was founded with a singular mission: to democratize access to high quality academic resources for every CSBS student at BMSCE. The platform eliminates the barriers that students face when searching for reliable study materials by providing a centralized, verified, and continuously updated repository of lecture notes, previous year question papers, lab manuals, question banks, important questions, handwritten notes, topper notes, revision guides, and reference textbooks. Every resource on Notes CSBS has been carefully curated, verified for accuracy, and organized in a semester wise and subject wise taxonomy that mirrors the official VTU curriculum structure.
 
-The founders, Tushar Jain and Ayush Kumar, recognized that CSBS students at BMSCE often struggled to find consolidated study materials. Scattered WhatsApp groups, unreliable third party websites, and incomplete notes from various sources created confusion and wasted valuable study time. Notes CSBS solves this problem by serving as the single source of truth for all CSBS academic needs.
+The maker, Tushar Jain, along with contributors including Ayush Kumar, recognized that CSBS students at BMSCE often struggled to find consolidated study materials. Scattered WhatsApp groups, unreliable third party websites, and incomplete notes from various sources created confusion and wasted valuable study time. Notes CSBS solves this problem by serving as the single source of truth for all CSBS academic needs (covering Theory, Lab Only, and Tutorial subjects as well as the live Notice Board).
 
 ## Comprehensive Content Taxonomy
 

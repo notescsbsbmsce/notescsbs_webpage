@@ -1,4 +1,4 @@
-import { ChevronRight, FlaskConical, GraduationCap } from "lucide-react";
+import { ChevronRight, FlaskConical, GraduationCap } from "@/components/icons";
 import { useViewTransition } from "@/hooks/useViewTransition";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -69,6 +69,8 @@ export function SubjectCard({ id, name, code, isLab, subjectType }: SubjectCardP
     <button
       onClick={() => navigate(`/subject/${id}`)}
       onMouseEnter={handleMouseEnter}
+      onFocus={handleMouseEnter}
+      onTouchStart={handleMouseEnter}
       className="group flex items-center justify-between p-4 rounded-lg border border-border bg-card hover:bg-accent hover:border-primary/40 hover:shadow-soft transition-all duration-200 w-full text-left"
     >
       <div className="flex items-center gap-3 flex-1 min-w-0">

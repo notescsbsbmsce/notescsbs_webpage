@@ -17,7 +17,7 @@ export default defineConfig({
     },
   },
   build: {
-    target: "es2015", // Better compatibility for slightly older devices
+    target: "es2020",
     minify: "terser",
     cssMinify: true,
     sourcemap: false,
@@ -26,7 +26,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-          'vendor-ui': ['lucide-react', '@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu', '@radix-ui/react-toast', '@radix-ui/react-tooltip'],
+          'vendor-ui': ['@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu', '@radix-ui/react-toast', '@radix-ui/react-tooltip'],
           'vendor-utils': ['@tanstack/react-query', 'clsx', 'tailwind-merge'],
           'vendor-supabase': ['@supabase/supabase-js'],
         },

@@ -20,7 +20,7 @@ import {
   Layers,
   Eye,
   Presentation
-} from "lucide-react";
+} from "@/components/icons";
 import {
   Dialog,
   DialogContent,
@@ -31,7 +31,8 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { optimizeDriveUrl, fetchSubjectById, normalizeSubjectMode, getSubjectModeLabel, isSafeHttpUrl } from "@/lib/admin-utils";
+import { UniversalFileViewer } from "@/components/UniversalFileViewer";
+import { fetchSubjectById, getCleanFileExtension, getDriveDownloadUrl, getSubjectModeLabel, isSafeHttpUrl, normalizeSubjectMode } from "@/lib/admin-utils";
 
 // Types for Supabase response compatibility
 interface Resource {
@@ -55,11 +56,13 @@ interface SubjectData {
 }
 
 const getFileExtension = (url: string) => {
-  if (url.includes('drive.google.com')) return 'DRIVE';
-  const parts = url.split('.');
-  if (parts.length <= 1) return 'FILE';
-  const ext = parts.pop()?.toUpperCase() || 'FILE';
-  return ext.length > 5 ? 'FILE' : ext;
+  const lower = url.toLowerCase();
+  if (lower.includes('docs.google.com/presentation')) return 'SLIDES';
+  if (lower.includes('docs.google.com/document')) return 'DOCS';
+  if (lower.includes('docs.google.com/spreadsheets')) return 'SHEETS';
+  if (lower.includes('drive.google.com')) return 'DRIVE';
+  const ext = getCleanFileExtension(url).toUpperCase();
+  return ext && ext.length <= 5 ? ext : 'FILE';
 };
 
 export default function Subject() {
@@ -520,7 +523,7 @@ export default function Subject() {
       </main>
       {/* Institutional Asset Preview Portal - 'The Immersive Reader' */}
       <Dialog open={!!previewFile} onOpenChange={() => setPreviewFile(null)}>
-        <DialogContent className="max-w-[100vw] w-screen h-screen p-0 m-0 bg-background/95 backdrop-blur-2xl border-none rounded-none overflow-hidden flex flex-col gap-0 shadow-none animate-in fade-in zoom-in-100 duration-500 z-[100]">
+        <DialogContent className="max-w-[100vw] w-screen h-[100dvh] p-0 m-0 bg-background/95 backdrop-blur-2xl border-none rounded-none overflow-hidden flex flex-col gap-0 shadow-none animate-in fade-in zoom-in-100 duration-300 z-[100]">
           
           {/* Reader Header - 'Tactile Navigation' */}
           <header className="px-4 sm:px-8 h-16 sm:h-24 border-b border-border/40 flex items-center justify-between shrink-0 bg-card/60 relative z-[110]">
@@ -566,7 +569,7 @@ export default function Subject() {
                   variant="default" 
                   size="sm" 
                   className="rounded-xl h-10 px-6 text-[11px] font-black uppercase tracking-widest shadow-xl shadow-primary/20 transition-all hover:scale-105 active:scale-95"
-                  onClick={() => previewFile?.url && isSafeHttpUrl(previewFile.url) && window.open(previewFile.url, '_blank', 'noopener,noreferrer')}
+                  onClick={() => previewFile?.url && isSafeHttpUrl(previewFile.url) && window.open(getDriveDownloadUrl(previewFile.url), '_blank', 'noopener,noreferrer')}
                 >
                   <Download className="h-4 w-4 mr-2" />
                   Download
@@ -593,37 +596,25 @@ export default function Subject() {
                </div>
             </div>
 
-            <div className="relative z-10 w-full h-full max-w-[1400px] shadow-[0_40px_100px_rgba(0,0,0,0.1)] border-x border-border/50 flex flex-col bg-white overflow-hidden">
-               {previewFile && isSafeHttpUrl(previewFile.url) && (
-                 <iframe 
-                   key={previewFile.url}
-                   src={
-                     previewFile.url.toLowerCase().includes('drive.google.com') 
-                       ? optimizeDriveUrl(previewFile.url) 
-                       : (previewFile.url.toLowerCase().endsWith('.pdf')
-                           ? `https://docs.google.com/viewer?url=${encodeURIComponent(previewFile.url)}&embedded=true`
-                           : `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(previewFile.url)}`)
-                   } 
-                   className="w-full h-full border-none transition-opacity animate-in fade-in duration-1000 delay-300"
-                   title="Institutional Asset Viewer"
-                   loading="lazy"
-                 />
+            <div className="relative z-10 w-full flex-1 min-h-0 max-w-[1400px] shadow-[0_40px_100px_rgba(0,0,0,0.1)] border-x border-border/50 flex flex-col bg-background overflow-hidden">
+               {previewFile && (
+                 <UniversalFileViewer url={previewFile.url} title={previewFile.title} />
                )}
             </div>
 
             {/* Context Footer (Mobile Only Sync) */}
-            <div className="md:hidden w-full p-6 bg-card border-t border-border/40 flex items-center justify-between gap-4 z-[110]">
+            <div className="md:hidden w-full p-3 sm:p-4 bg-card border-t border-border/40 flex items-center justify-between gap-3 shrink-0 z-[110]">
                 <Button 
                   variant="outline" 
-                  className="flex-1 h-12 rounded-2xl bg-muted/20 border-border text-[10px] font-black uppercase tracking-widest"
+                  className="flex-1 h-11 rounded-2xl bg-muted/20 border-border text-[10px] font-black uppercase tracking-widest"
                   onClick={() => previewFile?.url && isSafeHttpUrl(previewFile.url) && window.open(previewFile.url, '_blank', 'noopener,noreferrer')}
                 >
                   <ExternalLink className="h-4 w-4 mr-2 text-primary" />
                   View Original
                 </Button>
                 <Button 
-                  className="flex-1 h-12 rounded-2xl shadow-xl shadow-primary/20 text-[10px] font-black uppercase tracking-widest"
-                  onClick={() => previewFile?.url && isSafeHttpUrl(previewFile.url) && window.open(previewFile.url, '_blank', 'noopener,noreferrer')}
+                  className="flex-1 h-11 rounded-2xl shadow-xl shadow-primary/20 text-[10px] font-black uppercase tracking-widest"
+                  onClick={() => previewFile?.url && isSafeHttpUrl(previewFile.url) && window.open(getDriveDownloadUrl(previewFile.url), '_blank', 'noopener,noreferrer')}
                 >
                   <Download className="h-4 w-4 mr-2" />
                   Save Locally
