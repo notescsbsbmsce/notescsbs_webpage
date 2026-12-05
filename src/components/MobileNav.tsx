@@ -4,6 +4,13 @@ import { Home, Users, Mail, Bell } from "lucide-react";
 export function MobileNav() {
   const location = useLocation();
 
+  if (
+    location.pathname.startsWith("/admin") ||
+    location.pathname.startsWith("/super-admin")
+  ) {
+    return null;
+  }
+
   const navItems = [
     { label: "Home", href: "/", icon: <Home className="h-5 w-5" /> },
     { label: "Notices", href: "/notices", icon: <Bell className="h-5 w-5" /> },

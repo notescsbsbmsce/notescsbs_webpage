@@ -2,6 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { BookOpen, FileText, GraduationCap, Library, ExternalLink, Copy, Trash2, Pencil } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { isSafeHttpUrl } from "@/lib/admin-utils";
 
 type ResourceType = "notes" | "cie1" | "cie2" | "cie3" | "see" | "book";
 
@@ -102,7 +103,11 @@ export function ResourceCard({ id, title, type, unit, year, file_url, onEdit, on
               variant="ghost"
               size="icon"
               className="h-10 w-10 rounded-xl bg-muted/30 text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all border border-border"
-              onClick={() => window.open(file_url, "_blank")}
+              onClick={() => {
+                if (isSafeHttpUrl(file_url)) {
+                  window.open(file_url, "_blank", "noopener,noreferrer");
+                }
+              }}
               title="Open Resource"
             >
               <ExternalLink className="h-4 w-4" />

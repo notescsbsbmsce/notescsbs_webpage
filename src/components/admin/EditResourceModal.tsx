@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, Save, Pencil } from "lucide-react";
 import type { ResourceType } from "@/components/admin/ResourceCard";
+import { isSafeHttpUrl } from "@/lib/admin-utils";
 
 interface EditResource {
   id: number;
@@ -58,12 +59,19 @@ export function EditResourceModal({
 
   const handleSave = () => {
     if (!resource) return;
+    if (!title.trim() || !isSafeHttpUrl(fileUrl.trim())) return;
+    const parsedUnit = unit ? parseInt(unit) : NaN;
+    const validUnit =
+      type === "notes" && Number.isFinite(parsedUnit) && parsedUnit >= 1 && parsedUnit <= 5
+        ? `Unit ${parsedUnit}`
+        : null;
+    const parsedYear = year ? parseInt(year) : NaN;
     onSave(resource.id, {
       title: title.trim(),
       file_url: fileUrl.trim(),
       type,
-      unit: unit ? `Unit ${unit}` : null,
-      year: year ? parseInt(year) : null,
+      unit: validUnit,
+      year: Number.isFinite(parsedYear) ? parsedYear : null,
     });
   };
 
@@ -166,7 +174,7 @@ export function EditResourceModal({
           </Button>
           <Button
             onClick={handleSave}
-            disabled={isUpdating || !title.trim() || !fileUrl.trim()}
+            disabled={isUpdating || !title.trim() || !isSafeHttpUrl(fileUrl.trim())}
             className="gap-2"
           >
             {isUpdating ? (

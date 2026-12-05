@@ -33,7 +33,9 @@ const authConfig = {
 export const supabaseOld = createClient<Database>(SUPABASE_URL, SUPABASE_KEY, authConfig);
 
 // Only create a second instance if a distinct URL is provided
-export const supabaseNew = (SUPABASE_URL_NEW && SUPABASE_URL_NEW !== SUPABASE_URL) 
+export const hasSplitDatabase = Boolean(SUPABASE_URL_NEW && SUPABASE_URL_NEW !== SUPABASE_URL);
+
+export const supabaseNew = hasSplitDatabase
   ? createClient<Database>(SUPABASE_URL_NEW, SUPABASE_KEY_NEW, authConfig)
   : supabaseOld;
 

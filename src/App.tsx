@@ -16,6 +16,7 @@ import { LiveNotificationListener } from "./components/LiveNotificationListener"
 
 // Remaining pages lazy loaded
 const Admin = lazy(() => import("./pages/Admin"));
+const SuperAdmin = lazy(() => import("./pages/SuperAdmin"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Semester = lazy(() => import("./pages/Semester"));
 const Subject = lazy(() => import("./pages/Subject"));
@@ -28,7 +29,7 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 // Helper to determine if a pathname matches an SEO keyword route
 const isSeoPath = (pathname: string): boolean => {
   const p = pathname.toLowerCase();
-  const standardRoutes = ["/auth", "/admin", "/semester", "/subject", "/contributors", "/privacy", "/keywords", "/notices"];
+  const standardRoutes = ["/auth", "/admin", "/super-admin", "/semester", "/subject", "/contributors", "/privacy", "/keywords", "/notices"];
   if (standardRoutes.some(route => p === route || p.startsWith(route + "/"))) {
     return false;
   }
@@ -132,7 +133,8 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/auth" element={<Suspense fallback={<PageLoader />}><Auth /></Suspense>} />
-              <Route path="/admin" element={<ProtectedAdminRoute><Suspense fallback={<PageLoader />}><Admin /></Suspense></ProtectedAdminRoute>} />
+              <Route path="/admin" element={<ProtectedAdminRoute requiredRole="admin"><Suspense fallback={<PageLoader />}><Admin /></Suspense></ProtectedAdminRoute>} />
+              <Route path="/super-admin" element={<ProtectedAdminRoute requiredRole="super_admin"><Suspense fallback={<PageLoader />}><SuperAdmin /></Suspense></ProtectedAdminRoute>} />
               
               {/* Lazy loaded routes wrapped in Suspense */}
               <Route path="/semester/:id" element={<Suspense fallback={<PageLoader />}><Semester /></Suspense>} />

@@ -2,3 +2,6 @@ project_id = "xqlvzzfyspbbpghjoeue"
 
 [functions.get-analytics]
 verify_jwt = false
+
+[functions.create-admin-user]
+verify_jwt = false

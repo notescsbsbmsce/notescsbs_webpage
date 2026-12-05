@@ -31,7 +31,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { optimizeDriveUrl, fetchSubjectById } from "@/lib/admin-utils";
+import { optimizeDriveUrl, fetchSubjectById, normalizeSubjectMode, getSubjectModeLabel, isSafeHttpUrl } from "@/lib/admin-utils";
 
 // Types for Supabase response compatibility
 interface Resource {
@@ -49,6 +49,8 @@ interface SubjectData {
   name: string;
   code: string;
   semester_id: number;
+  is_lab?: boolean;
+  subject_type?: string;
   resources: Resource[];
 }
 
@@ -78,6 +80,9 @@ export default function Subject() {
   });
 
   const seoData = subject ? SUBJECT_SEO[subject.code.toUpperCase()] : undefined;
+  const subjectMode = subject
+    ? normalizeSubjectMode({ is_lab: !!subject.is_lab, subject_type: subject.subject_type })
+    : "theory";
 
   const resources: Resource[] = subject?.resources || [];
   const noteResources = resources.filter(r => r.type === 'notes').sort((a, b) => (a.unit || '').localeCompare(b.unit || ''));
@@ -211,6 +216,16 @@ export default function Subject() {
               {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-64 rounded-[40px] bg-white/5" />)}
             </div>
           </div>
+        ) : !subject ? (
+          <div className="py-24 text-center rounded-[40px] border border-dashed border-border bg-card/40 space-y-4">
+            <h1 className="text-2xl font-black">Subject Not Found</h1>
+            <p className="text-sm text-muted-foreground max-w-md mx-auto">
+              This subject may have been removed or the link is no longer valid.
+            </p>
+            <Button onClick={() => navigate("/")} className="rounded-xl">
+              Return Home
+            </Button>
+          </div>
         ) : (
           <div className="space-y-16">
             {/* Subject Hero */}
@@ -219,14 +234,25 @@ export default function Subject() {
               <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-purple-accent/5 rounded-full blur-[80px] pointer-events-none"></div>
               
               <div className="relative z-10">
-                <span className="inline-block px-4 py-1.5 rounded-full bg-primary/10 text-[11px] font-black uppercase tracking-widest text-primary mb-6 shadow-sm border border-primary/20">
-                  {subject?.code || 'CSBS-CORE'}
-                </span>
+                <div className="flex flex-wrap items-center gap-2 mb-6">
+                  <span className="inline-block px-4 py-1.5 rounded-full bg-primary/10 text-[11px] font-black uppercase tracking-widest text-primary shadow-sm border border-primary/20">
+                    {subject?.code || 'CSBS-CORE'}
+                  </span>
+                  {subjectMode !== "theory" && (
+                    <span className="inline-block px-4 py-1.5 rounded-full bg-amber-500/10 text-[11px] font-black uppercase tracking-widest text-amber-500 shadow-sm border border-amber-500/20">
+                      {getSubjectModeLabel(subjectMode)}
+                    </span>
+                  )}
+                </div>
                 <h1 className="text-3xl sm:text-5xl md:text-8xl font-black mb-6 sm:mb-8 tracking-tighter italic font-serif text-foreground leading-[0.9]">
                   {subject?.name}
                 </h1>
                 <p className="text-lg text-muted-foreground max-w-3xl leading-relaxed font-medium">
-                  Centralized access to all academic modules, verified question papers, and textbook references for {subject?.name}.
+                  {subjectMode === "lab"
+                    ? `Centralized lab manuals, experimental procedures, and viva preparation resources for ${subject?.name}.`
+                    : subjectMode === "tutorial"
+                      ? `Centralized tutorial sheets, problem sets, and guided practice notes for ${subject?.name}.`
+                      : `Centralized access to all academic modules, verified question papers, and textbook references for ${subject?.name}.`}
                 </p>
               </div>
             </header>
@@ -531,7 +557,7 @@ export default function Subject() {
                   variant="ghost" 
                   size="sm" 
                   className="rounded-xl h-10 px-5 text-[11px] font-black uppercase tracking-widest text-foreground/70 hover:text-primary hover:bg-primary/5 border border-transparent hover:border-primary/10"
-                  onClick={() => window.open(previewFile?.url, '_blank')}
+                  onClick={() => previewFile?.url && isSafeHttpUrl(previewFile.url) && window.open(previewFile.url, '_blank', 'noopener,noreferrer')}
                 >
                   <ExternalLink className="h-4 w-4 mr-2" />
                   Source
@@ -540,7 +566,7 @@ export default function Subject() {
                   variant="default" 
                   size="sm" 
                   className="rounded-xl h-10 px-6 text-[11px] font-black uppercase tracking-widest shadow-xl shadow-primary/20 transition-all hover:scale-105 active:scale-95"
-                  onClick={() => window.open(previewFile?.url, '_blank')}
+                  onClick={() => previewFile?.url && isSafeHttpUrl(previewFile.url) && window.open(previewFile.url, '_blank', 'noopener,noreferrer')}
                 >
                   <Download className="h-4 w-4 mr-2" />
                   Download
@@ -568,7 +594,7 @@ export default function Subject() {
             </div>
 
             <div className="relative z-10 w-full h-full max-w-[1400px] shadow-[0_40px_100px_rgba(0,0,0,0.1)] border-x border-border/50 flex flex-col bg-white overflow-hidden">
-               {previewFile && (
+               {previewFile && isSafeHttpUrl(previewFile.url) && (
                  <iframe 
                    key={previewFile.url}
                    src={
@@ -590,14 +616,14 @@ export default function Subject() {
                 <Button 
                   variant="outline" 
                   className="flex-1 h-12 rounded-2xl bg-muted/20 border-border text-[10px] font-black uppercase tracking-widest"
-                  onClick={() => window.open(previewFile?.url, '_blank')}
+                  onClick={() => previewFile?.url && isSafeHttpUrl(previewFile.url) && window.open(previewFile.url, '_blank', 'noopener,noreferrer')}
                 >
                   <ExternalLink className="h-4 w-4 mr-2 text-primary" />
                   View Original
                 </Button>
                 <Button 
                   className="flex-1 h-12 rounded-2xl shadow-xl shadow-primary/20 text-[10px] font-black uppercase tracking-widest"
-                  onClick={() => window.open(previewFile?.url, '_blank')}
+                  onClick={() => previewFile?.url && isSafeHttpUrl(previewFile.url) && window.open(previewFile.url, '_blank', 'noopener,noreferrer')}
                 >
                   <Download className="h-4 w-4 mr-2" />
                   Save Locally

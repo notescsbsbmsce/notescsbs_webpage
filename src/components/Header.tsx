@@ -10,9 +10,13 @@ const navItems = [
   { label: "Feedback", href: "mailto:notescsbsbmsce@gmail.com", icon: Mail, isExternal: true },
 ];
 
-export function Header() {
+export function Header({ hideNav = false }: { hideNav?: boolean }) {
   const location = useLocation();
   const navRef = useRef<HTMLElement>(null);
+  const isPortalRoute =
+    hideNav ||
+    location.pathname.startsWith("/admin") ||
+    location.pathname.startsWith("/super-admin");
 
   // Drag-to-scroll logic
   const isDragging = useRef(false);
@@ -54,53 +58,54 @@ export function Header() {
         </Link>
 
         <div className="flex items-center gap-4 sm:gap-6 overflow-hidden">
-          {/* Sliding nav bar — scrollable + draggable + clickable */}
-          <nav
-            ref={navRef}
-            className="flex items-center gap-1.5 sm:gap-2 p-1 bg-muted/40 rounded-2xl border border-border/50 overflow-x-auto scrollbar-hide cursor-grab select-none max-w-[45vw] sm:max-w-none"
-            onMouseDown={handleMouseDown}
-            onMouseUp={handleMouseUp}
-            onMouseLeave={handleMouseUp}
-            onMouseMove={handleMouseMove}
-            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-          >
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = location.pathname === item.href;
+          {!isPortalRoute && (
+            <nav
+              ref={navRef}
+              className="flex items-center gap-1.5 sm:gap-2 p-1 bg-muted/40 rounded-2xl border border-border/50 overflow-x-auto scrollbar-hide cursor-grab select-none max-w-[45vw] sm:max-w-none"
+              onMouseDown={handleMouseDown}
+              onMouseUp={handleMouseUp}
+              onMouseLeave={handleMouseUp}
+              onMouseMove={handleMouseMove}
+              style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+            >
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = location.pathname === item.href;
 
-              if (item.isExternal) {
+                if (item.isExternal) {
+                  return (
+                    <a
+                      key={item.label}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 px-3 sm:px-4 py-2 text-[10px] sm:text-[11px] font-black uppercase tracking-widest rounded-xl transition-all whitespace-nowrap text-muted-foreground hover:text-foreground hover:bg-background/50 shrink-0"
+                    >
+                      <Icon className="h-3.5 w-3.5 shrink-0" />
+                      <span>{item.label}</span>
+                    </a>
+                  );
+                }
+
                 return (
-                  <a
+                  <Link
                     key={item.label}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 px-3 sm:px-4 py-2 text-[10px] sm:text-[11px] font-black uppercase tracking-widest rounded-xl transition-all whitespace-nowrap text-muted-foreground hover:text-foreground hover:bg-background/50 shrink-0"
+                    to={item.href}
+                    className={`flex items-center gap-2 px-3 sm:px-4 py-2 text-[10px] sm:text-[11px] font-black uppercase tracking-widest rounded-xl transition-all whitespace-nowrap shrink-0 ${
+                      isActive
+                        ? "bg-background shadow-sm text-primary"
+                        : "text-muted-foreground hover:text-foreground hover:bg-background/50"
+                    }`}
                   >
                     <Icon className="h-3.5 w-3.5 shrink-0" />
                     <span>{item.label}</span>
-                  </a>
+                  </Link>
                 );
-              }
+              })}
+            </nav>
+          )}
 
-              return (
-                <Link
-                  key={item.label}
-                  to={item.href}
-                  className={`flex items-center gap-2 px-3 sm:px-4 py-2 text-[10px] sm:text-[11px] font-black uppercase tracking-widest rounded-xl transition-all whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? "bg-background shadow-sm text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-background/50"
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5 shrink-0" />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0 pl-2 sm:pl-4 border-l border-border">
+          <div className={`flex items-center gap-2 sm:gap-3 shrink-0 ${isPortalRoute ? "" : "pl-2 sm:pl-4 border-l border-border"}`}>
             <ThemeToggle />
           </div>
         </div>

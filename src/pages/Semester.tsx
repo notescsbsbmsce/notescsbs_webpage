@@ -4,7 +4,7 @@ import { HiddenSemesterSEO } from "@/components/seo/HiddenSemesterSEO";
 import { buildCollectionPageSchema, buildFAQSchema } from "@/config/seo-schemas";
 import { SEMESTER_SEO, getSubjectsBySemester } from "@/config/seo-data";
 import { useQuery } from "@tanstack/react-query";
-import { fetchSemesterById, fetchSubjectsBySemester } from "@/lib/admin-utils";
+import { fetchSemesterById, fetchSubjectsBySemester, normalizeSubjectMode } from "@/lib/admin-utils";
 import { Header } from "@/components/Header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Footer } from "@/components/Footer";
@@ -22,7 +22,8 @@ import {
   Leaf,
   ShieldCheck,
   ChevronRight,
-  ChevronLeft
+  ChevronLeft,
+  GraduationCap
 } from "lucide-react";
 
 // Helper to get icons for subjects based on name/code
@@ -63,8 +64,9 @@ const Semester = () => {
   });
 
   const isLoading = semesterLoading || subjectsLoading;
-  const theorySubjects = subjects?.filter(s => !s.is_lab) || [];
-  const labSubjects = subjects?.filter(s => s.is_lab) || [];
+  const theorySubjects = subjects?.filter((s) => normalizeSubjectMode(s) === "theory") || [];
+  const tutorialSubjects = subjects?.filter((s) => normalizeSubjectMode(s) === "tutorial") || [];
+  const labSubjects = subjects?.filter((s) => normalizeSubjectMode(s) === "lab") || [];
 
   // Extract semester number for display
   const semNumber = semester?.name.match(/\d+/)?.[0] || "";
@@ -136,7 +138,15 @@ const Semester = () => {
           </div>
         ) : (
           <div className="space-y-24">
+            {(!subjects || subjects.length === 0) && (
+              <div className="py-24 text-center rounded-[40px] border border-dashed border-border bg-card/40">
+                <p className="text-lg font-bold text-foreground">No subjects found for this semester yet.</p>
+                <p className="text-sm text-muted-foreground mt-2">Check back later or return to the homepage.</p>
+              </div>
+            )}
+
             {/* Theory Subjects */}
+            {theorySubjects.length > 0 && (
             <section>
               <div className="flex items-center justify-between mb-10 border-b border-primary/20 pb-4">
                 <h2 className="text-2xl md:text-3xl font-black text-foreground">Theory Subjects</h2>
@@ -173,7 +183,45 @@ const Semester = () => {
                 ))}
               </div>
             </section>
+            )}
 
+            {tutorialSubjects.length > 0 && (
+              <section>
+                <div className="flex items-center justify-between mb-10 border-b border-amber-500/20 pb-4">
+                  <h2 className="text-2xl md:text-3xl font-black italic font-serif text-amber-500">Tutorial Subjects</h2>
+                  <span className="text-[10px] font-black tracking-[0.2em] text-muted-foreground uppercase">{tutorialSubjects.length} Tutorial Units</span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                  {tutorialSubjects.map((subject) => (
+                    <RouterLink
+                      key={subject.id}
+                      to={`/subject/${subject.id}`}
+                      className="group relative p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-card border-l-4 border-l-amber-500 border border-border hover:border-amber-500/40 hover:shadow-2xl transition-all flex flex-col justify-between overflow-hidden"
+                    >
+                      <div className="relative z-10">
+                        <div className="flex items-center justify-between mb-6">
+                          <span className="text-[10px] font-bold text-amber-500 tracking-widest uppercase">{subject.code}</span>
+                          <div className="text-amber-500/70 group-hover:text-amber-500 transition-colors">
+                            <GraduationCap className="h-5 w-5" />
+                          </div>
+                        </div>
+                        <h3 className="text-xl md:text-2xl font-bold leading-tight mb-8 group-hover:text-amber-500 transition-colors text-foreground">
+                          {subject.name}
+                        </h3>
+                      </div>
+
+                      <div className="relative z-10 flex flex-wrap gap-2">
+                        <span className="px-3 py-1 rounded-full bg-amber-500/10 text-[9px] font-bold text-amber-500 uppercase tracking-widest">Tutorial</span>
+                        <span className="px-3 py-1 rounded-full bg-muted text-[9px] font-black text-muted-foreground uppercase tracking-widest font-sans">Problem Sets</span>
+                      </div>
+                    </RouterLink>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {labSubjects.length > 0 && (
             <section>
               <div className="flex items-center justify-between mb-10 border-b border-pink-500/20 pb-4">
                 <h2 className="text-2xl md:text-3xl font-black italic font-serif text-pink-accent">Practical Laboratories</h2>
@@ -201,6 +249,7 @@ const Semester = () => {
                 ))}
               </div>
             </section>
+            )}
 
             {/* Bottom Promo Grid */}
             <section className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-8 pb-12">

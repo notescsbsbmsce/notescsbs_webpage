@@ -1,17 +1,20 @@
-import { ChevronRight, FlaskConical } from "lucide-react";
+import { ChevronRight, FlaskConical, GraduationCap } from "lucide-react";
 import { useViewTransition } from "@/hooks/useViewTransition";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { getSubjectModeLabel, normalizeSubjectMode } from "@/lib/admin-utils";
 
 interface SubjectCardProps {
   id: number;
   name: string;
   code: string;
   isLab: boolean;
+  subjectType?: string;
   index?: number;
 }
 
-export function SubjectCard({ id, name, code, isLab }: SubjectCardProps) {
+export function SubjectCard({ id, name, code, isLab, subjectType }: SubjectCardProps) {
+  const mode = normalizeSubjectMode({ is_lab: isLab, subject_type: subjectType });
   const navigate = useViewTransition();
   const queryClient = useQueryClient();
   
@@ -70,8 +73,10 @@ export function SubjectCard({ id, name, code, isLab }: SubjectCardProps) {
     >
       <div className="flex items-center gap-3 flex-1 min-w-0">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-all">
-          {isLab ? (
+          {mode === "lab" ? (
             <FlaskConical className="h-4 w-4" />
+          ) : mode === "tutorial" ? (
+            <GraduationCap className="h-4 w-4" />
           ) : (
             <span className="text-sm font-semibold">
               {code.charAt(0)}
@@ -79,7 +84,14 @@ export function SubjectCard({ id, name, code, isLab }: SubjectCardProps) {
           )}
         </div>
         <div className="flex-1 min-w-0">
-          <div className="font-mono text-xs text-muted-foreground mb-0.5">{code}</div>
+          <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground mb-0.5">
+            <span>{code}</span>
+            {mode !== "theory" && (
+              <span className="text-[10px] font-sans font-semibold uppercase text-primary">
+                • {getSubjectModeLabel(mode)}
+              </span>
+            )}
+          </div>
           <div className="font-medium text-sm text-foreground group-hover:text-primary transition-colors truncate">
             {name}
           </div>

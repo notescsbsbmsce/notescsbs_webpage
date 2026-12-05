@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Skeleton } from "@/components/ui/skeleton";
 import { Calendar, Bell, Download, FileText, Pin, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { isSafeHttpUrl } from "@/lib/admin-utils";
 
 interface Notice {
   id: number;
@@ -213,10 +214,10 @@ const NoticeBoard = () => {
                     </div>
                   )}
 
-                  {selectedNotice.file_url && (
+                  {selectedNotice.file_url && isSafeHttpUrl(selectedNotice.file_url) && (
                     <div className="mt-10 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center gap-4">
                       <Button 
-                        onClick={() => window.open(selectedNotice.file_url || '', '_blank')}
+                        onClick={() => window.open(selectedNotice.file_url || '', '_blank', 'noopener,noreferrer')}
                         className="w-full sm:w-auto h-14 px-8 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold shadow-xl shadow-primary/20 gap-3 text-sm transition-all hover:scale-105"
                       >
                         <ExternalLink className="h-4 w-4" /> Open Attachment

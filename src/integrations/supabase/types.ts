@@ -111,6 +111,7 @@ export type Database = {
           is_lab: boolean
           name: string
           semester_id: number
+          subject_type: string
         }
         Insert: {
           code: string
@@ -119,6 +120,7 @@ export type Database = {
           is_lab?: boolean
           name: string
           semester_id: number
+          subject_type?: string
         }
         Update: {
           code?: string
@@ -127,6 +129,7 @@ export type Database = {
           is_lab?: boolean
           name?: string
           semester_id?: number
+          subject_type?: string
         }
         Relationships: [
           {
@@ -134,6 +137,53 @@ export type Database = {
             columns: ["semester_id"]
             isOneToOne: false
             referencedRelation: "semesters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      subscribers: {
+        Row: {
+          created_at: string | null
+          email: string
+          id: string
+        }
+        Insert: {
+          created_at?: string | null
+          email: string
+          id?: string
+        }
+        Update: {
+          created_at?: string | null
+          email?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      admin_subject_permissions: {
+        Row: {
+          created_at: string
+          id: string
+          subject_id: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          subject_id: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          subject_id?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_subject_permissions_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
             referencedColumns: ["id"]
           },
         ]
@@ -196,6 +246,24 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      assign_role_by_email: {
+        Args: {
+          _email: string
+          _role: Database["public"]["Enums"]["app_role"]
+        }
+        Returns: undefined
+      }
+      can_manage_subject: {
+        Args: {
+          _subject_id: number
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      get_my_role: {
+        Args: Record<PropertyKey, never>
+        Returns: string | null
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -203,9 +271,38 @@ export type Database = {
         }
         Returns: boolean
       }
+      list_admins: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          email: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }[]
+      }
+      remove_admin_role: {
+        Args: {
+          _target_user_id: string
+        }
+        Returns: undefined
+      }
+      set_teacher_subjects: {
+        Args: {
+          _subject_ids: number[]
+          _target_user_id: string
+        }
+        Returns: undefined
+      }
+      update_subject_type: {
+        Args: {
+          _subject_id: number
+          _subject_type: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
-      app_role: "admin" | "user"
+      app_role: "super_admin" | "admin" | "user"
       resource_type: "notes" | "cie1" | "cie2" | "cie3" | "see" | "book"
     }
     CompositeTypes: {
@@ -334,7 +431,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
+      app_role: ["super_admin", "admin", "user"],
       resource_type: ["notes", "cie1", "cie2", "cie3", "see", "book"],
     },
   },

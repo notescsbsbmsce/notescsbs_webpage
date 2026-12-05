@@ -3,7 +3,7 @@
  * Centralized helpers for the admin panel
  */
 
-import { supabase, getSupabaseClient } from "@/integrations/supabase/client";
+import { supabase, getSupabaseClient, hasSplitDatabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 
 // ============================================================
@@ -11,6 +11,8 @@ import type { Database } from "@/integrations/supabase/types";
 // ============================================================
 
 export type ResourceType = Database["public"]["Enums"]["resource_type"];
+export type SubjectMode = "theory" | "lab" | "tutorial";
+export type AdminRole = "super_admin" | "admin";
 
 export interface Resource {
   id: number;
@@ -29,6 +31,25 @@ export interface Subject {
   code: string;
   semester_id: number;
   is_lab: boolean;
+  subject_type?: SubjectMode | string;
+}
+
+export function normalizeSubjectMode(subject: Pick<Subject, "is_lab" | "subject_type">): SubjectMode {
+  if (subject.subject_type === "lab" || subject.subject_type === "tutorial" || subject.subject_type === "theory") {
+    return subject.subject_type;
+  }
+  return subject.is_lab ? "lab" : "theory";
+}
+
+export function getSubjectModeLabel(mode: SubjectMode): string {
+  switch (mode) {
+    case "lab":
+      return "Lab Only";
+    case "tutorial":
+      return "Tutorial";
+    default:
+      return "Theory";
+  }
 }
 
 export interface Semester {
@@ -144,6 +165,98 @@ export interface ValidationResult {
 }
 
 /**
+ * Validate that a URL is an http(s) URL (blocks javascript:, data:, etc.)
+ */
+export function isSafeHttpUrl(url: string): boolean {
+  if (!url || typeof url !== "string") return false;
+  try {
+    const parsed = new URL(url.trim());
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Extract the object path inside the 'resources' Supabase Storage bucket from a public/signed URL
+ */
+export function extractStoragePathFromUrl(fileUrl: string): string | null {
+  if (!fileUrl) return null;
+  const markers = [
+    "/storage/v1/object/public/resources/",
+    "/storage/v1/object/sign/resources/",
+    "/storage/v1/object/authenticated/resources/",
+  ];
+  for (const marker of markers) {
+    const idx = fileUrl.indexOf(marker);
+    if (idx !== -1) {
+      const pathPart = fileUrl.slice(idx + marker.length).split("?")[0];
+      return decodeURIComponent(pathPart);
+    }
+  }
+  return null;
+}
+
+/**
+ * Delete a single file from Supabase Storage 'resources' bucket if the URL belongs to it
+ */
+export async function deleteStorageFileByUrl(fileUrl: string, semesterNumber = 1): Promise<void> {
+  const path = extractStoragePathFromUrl(fileUrl);
+  if (!path) return;
+  const client = getSupabaseClient(semesterNumber);
+  const { error } = await client.storage.from("resources").remove([path]);
+  if (error) {
+    console.warn("Storage cleanup warning (single file):", error.message);
+  }
+}
+
+/**
+ * Delete ALL Supabase Storage files associated with a subject (both by resource URLs and folder listing)
+ */
+export async function deleteSubjectStorageFiles(subjectId: number, semesterNumber = 1): Promise<void> {
+  const client = getSupabaseClient(semesterNumber);
+  const pathsToDelete = new Set<string>();
+
+  // 1. Collect paths referenced by resources table rows
+  const { data: resRows } = await client
+    .from("resources")
+    .select("file_url")
+    .eq("subject_id", subjectId);
+
+  (resRows || []).forEach((row) => {
+    const path = extractStoragePathFromUrl(row.file_url);
+    if (path) pathsToDelete.add(path);
+  });
+
+  // 2. Also list files directly inside the `${subjectId}/` storage folder
+  const collectFolderFiles = async (prefix: string) => {
+    const { data: items, error } = await client.storage
+      .from("resources")
+      .list(prefix, { limit: 1000 });
+    if (error || !items) return;
+    for (const item of items) {
+      const fullPath = `${prefix}/${item.name}`;
+      if (item.id) {
+        pathsToDelete.add(fullPath);
+      } else {
+        await collectFolderFiles(fullPath);
+      }
+    }
+  };
+
+  await collectFolderFiles(`${subjectId}`);
+
+  const allPaths = Array.from(pathsToDelete);
+  for (let i = 0; i < allPaths.length; i += 100) {
+    const chunk = allPaths.slice(i, i + 100);
+    const { error } = await client.storage.from("resources").remove(chunk);
+    if (error) {
+      console.warn("Storage cleanup warning (subject batch):", error.message);
+    }
+  }
+}
+
+/**
  * Validates the resource form data before submission
  */
 export function validateResourceForm(data: {
@@ -164,8 +277,8 @@ export function validateResourceForm(data: {
 
   if (!data.file_url?.trim()) {
     errors.push("File URL is required");
-  } else if (!data.file_url.startsWith("http")) {
-    errors.push("Please enter a valid URL");
+  } else if (!isSafeHttpUrl(data.file_url)) {
+    errors.push("Please enter a valid http:// or https:// URL");
   }
 
   if (!data.type) {
@@ -390,22 +503,21 @@ export async function fetchSemesters() {
 
     if (oldError) throw oldError;
 
-    // Also try to fetch from new DB to see if there are more semesters there
-    // If the new DB is not yet set up, this might fail or return empty
-    try {
-      const { data: newSems, error: newError } = await getSupabaseClient(4)
-        .from("semesters")
-        .select("*")
-        .order("order");
+    if (hasSplitDatabase) {
+      try {
+        const { data: newSems, error: newError } = await getSupabaseClient(4)
+          .from("semesters")
+          .select("*")
+          .order("order");
 
-      if (!newError && newSems && newSems.length > 0) {
-        // Merge and deduplicate by ID, prioritizing order
-        const allSems = [...(oldSems || []), ...newSems];
-        const uniqueSems = Array.from(new Map(allSems.map(s => [s.id, s])).values());
-        return uniqueSems.sort((a, b) => a.order - b.order) as Semester[];
+        if (!newError && newSems && newSems.length > 0) {
+          const allSems = [...(oldSems || []), ...newSems];
+          const uniqueSems = Array.from(new Map(allSems.map(s => [s.id, s])).values());
+          return uniqueSems.sort((a, b) => a.order - b.order) as Semester[];
+        }
+      } catch (e) {
+        console.warn("Could not fetch semesters from new database:", e);
       }
-    } catch (e) {
-      console.warn("Could not fetch semesters from new database:", e);
     }
 
     return (oldSems || []) as Semester[];
@@ -416,20 +528,21 @@ export async function fetchSemesters() {
 }
 
 /**
- * Fetch a single semester by ID, checking both databases if necessary
+ * Fetch a single semester by ID, checking both databases only when split hosting is enabled
  */
 export async function fetchSemesterById(id: number) {
   try {
-    // Try old DB first
     const { data: oldData, error: oldError } = await getSupabaseClient(1)
       .from("semesters")
       .select("*")
       .eq("id", id)
       .maybeSingle();
 
-    if (oldData) return oldData as Semester;
+    if (oldData || !hasSplitDatabase) {
+      if (oldError) throw oldError;
+      return oldData as Semester;
+    }
 
-    // Try new DB
     const { data: newData, error: newError } = await getSupabaseClient(4)
       .from("semesters")
       .select("*")
@@ -445,21 +558,21 @@ export async function fetchSemesterById(id: number) {
 }
 
 /**
- * Fetch a single subject by ID, checking both databases if necessary
+ * Fetch a single subject by ID, checking both databases only when split hosting is enabled
  */
 export async function fetchSubjectById(id: number) {
   try {
-    // Try old DB first
-    // We explicitly include resources(*) to ensure all metadata (notes, pyqs, books) are loaded
     const { data: oldData, error: oldError } = await getSupabaseClient(1)
       .from("subjects")
       .select("*, semesters(name, order), resources(*)")
       .eq("id", id)
       .maybeSingle();
 
-    if (oldData && (oldData as any).resources?.length > 0) return oldData;
+    if (!hasSplitDatabase || (oldData && Array.isArray((oldData as { resources?: unknown[] }).resources) && (oldData as { resources?: unknown[] }).resources!.length > 0)) {
+      if (oldError) throw oldError;
+      return oldData;
+    }
 
-    // Try new DB
     const { data: newData, error: newError } = await getSupabaseClient(4)
       .from("subjects")
       .select("*, semesters(name, order), resources(*)")
@@ -467,7 +580,6 @@ export async function fetchSubjectById(id: number) {
       .maybeSingle();
 
     if (newError) throw newError;
-    // Fallback to oldData if newData doesn't exist but oldData did (even if resources were empty)
     return newData || oldData;
   } catch (error) {
     console.error("Supabase Error (fetchSubjectById):", error);
@@ -493,10 +605,9 @@ export async function fetchSubjectsBySemester(semesterId: number, semesterNumber
 }
 
 /**
- * Check if user has admin role
+ * Check if user has admin or super_admin role
  */
 export async function checkIsAdmin(userId: string): Promise<boolean> {
-  // Auth usually resides in the primary (old) database
   const { data, error } = await getSupabaseClient(1).rpc("has_role", {
     _user_id: userId,
     _role: "admin",
@@ -506,4 +617,48 @@ export async function checkIsAdmin(userId: string): Promise<boolean> {
     return false;
   }
   return data === true;
+}
+
+/**
+ * Resolve the current authenticated user's admin role ('super_admin' | 'admin' | null)
+ */
+export async function fetchCurrentUserRole(userId?: string): Promise<AdminRole | null> {
+  const client = getSupabaseClient(1);
+  const { data: rpcRole, error: rpcError } = await client.rpc("get_my_role");
+
+  if (!rpcError && (rpcRole === "super_admin" || rpcRole === "admin")) {
+    return rpcRole;
+  }
+
+  let uid = userId;
+  if (!uid) {
+    const { data: { user } } = await client.auth.getUser();
+    uid = user?.id;
+  }
+  if (!uid) return null;
+
+  const { data: roles } = await client
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", uid);
+
+  if (roles?.some((r) => r.role === "super_admin")) return "super_admin";
+  if (roles?.some((r) => r.role === "admin")) return "admin";
+  return null;
+}
+
+/**
+ * Fetch subject IDs assigned to a teacher/admin
+ */
+export async function fetchAssignedSubjectIds(userId: string): Promise<number[]> {
+  const { data, error } = await getSupabaseClient(1)
+    .from("admin_subject_permissions")
+    .select("subject_id")
+    .eq("user_id", userId);
+
+  if (error) {
+    console.error("Supabase Error (fetchAssignedSubjectIds):", error);
+    return [];
+  }
+  return (data || []).map((row) => row.subject_id);
 }
