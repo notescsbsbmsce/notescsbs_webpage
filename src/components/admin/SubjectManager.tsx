@@ -46,6 +46,7 @@ import {
   Plus,
   Search,
   Trash2,
+  Users,
 } from "@/components/icons";
 
 interface SubjectManagerProps {
@@ -100,6 +101,43 @@ export function SubjectManager({
       return (data || []) as Subject[];
     },
   });
+
+  const { data: admins = [] } = useQuery({
+    queryKey: ["admin-users-list"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("list_admins");
+      if (error) throw error;
+      return (data || []) as { user_id: string; email: string; full_name?: string | null; role: string }[];
+    },
+    enabled: isSuperAdmin,
+  });
+
+  const { data: permissions = [] } = useQuery({
+    queryKey: ["admin-subject-permissions"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("admin_subject_permissions")
+        .select("id, user_id, subject_id");
+      if (error) throw error;
+      return (data || []) as { id: string; user_id: string; subject_id: number }[];
+    },
+    enabled: isSuperAdmin,
+  });
+
+  const teachersBySubject = useMemo(() => {
+    const adminMap = new Map<string, { full_name?: string | null; email: string; role: string }>();
+    admins.forEach((a) => adminMap.set(a.user_id, a));
+
+    const map = new Map<number, string[]>();
+    permissions.forEach((p) => {
+      const acc = adminMap.get(p.user_id);
+      if (!acc || acc.role !== "admin") return;
+      const list = map.get(p.subject_id) || [];
+      list.push(acc.full_name?.trim() || acc.email.split("@")[0]);
+      map.set(p.subject_id, list);
+    });
+    return map;
+  }, [admins, permissions]);
 
   const semesterMap = useMemo(() => {
     const map = new Map<number, Semester>();
@@ -425,6 +463,7 @@ export function SubjectManager({
           visibleSubjects.map((sub) => {
             const mode = normalizeSubjectMode(sub);
             const semName = semesterMap.get(sub.semester_id)?.name || `Semester ${sub.semester_id}`;
+            const assignedTeachers = teachersBySubject.get(sub.id) || [];
             return (
               <div
                 key={sub.id}
@@ -462,6 +501,19 @@ export function SubjectManager({
                       </Badge>
                     </div>
                     <h3 className="font-bold text-base truncate">{sub.name}</h3>
+                    {isSuperAdmin && (
+                      <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-muted-foreground">
+                          <Users className="h-3 w-3" />
+                          {assignedTeachers.length > 0 ? "Teachers:" : "No teacher allotted"}
+                        </span>
+                        {assignedTeachers.map((tName, idx) => (
+                          <Badge key={idx} variant="secondary" className="text-[10px] py-0 px-2">
+                            {tName}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
 

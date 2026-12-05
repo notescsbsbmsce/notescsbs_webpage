@@ -31,6 +31,13 @@ script.txt
 *.md
 !README.md
 
+# Mobile app & build artifacts
+mobile notes csbs/
+android_build/
+*.apk
+*.aab
+*.ipa
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

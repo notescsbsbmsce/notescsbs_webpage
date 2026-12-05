@@ -21,7 +21,7 @@ export function buildOrganizationSchema() {
     founder: [
       { "@type": "Person", name: "Tushar Jain" }
     ],
-    sameAs: ["https://github.com/Tusharjain-19"],
+    sameAs: ["https://github.com/Tusharjain-19", "https://tusharjain.in"],
     contactPoint: {
       "@type": "ContactPoint",
       email: "notescsbsbmsce@gmail.com",

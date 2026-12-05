@@ -587,7 +587,7 @@ export default function Subject() {
           </header>
           
           {/* Immersive Viewport - 'Total Clarity' */}
-          <div className="flex-1 w-full bg-muted/10 relative overflow-hidden flex flex-col items-center">
+          <div className="flex-1 min-h-0 w-full bg-muted/10 relative overflow-hidden flex flex-col items-center">
             
             {/* Elegant Background Texture */}
             <div className="absolute inset-0 opacity-[0.02] pointer-events-none select-none overflow-hidden z-0">

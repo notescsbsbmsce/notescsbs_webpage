@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BookOpen, Database, FileText, Globe, Loader2, Pencil, Save } from "@/components/icons";
+import { BookOpen, Database, Globe, Loader2, Pencil, Save } from "@/components/icons";
 import type { ResourceType } from "@/components/admin/ResourceCard";
 import { isSafeHttpUrl } from "@/lib/admin-utils";
 

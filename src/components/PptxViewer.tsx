@@ -15,7 +15,7 @@ export default function PptxViewer({ url, title = "Presentation" }: PptxViewerPr
   const previewerRef = useRef<PPTXPreviewer | null>(null);
   const bufferRef = useRef<ArrayBuffer | null>(null);
 
-  const [mode, setMode] = useState<"slide" | "list">("slide");
+  const [mode, setMode] = useState<"slide" | "list">("list");
   const [slideIndex, setSlideIndex] = useState(0);
   const [slideCount, setSlideCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -237,7 +237,7 @@ export default function PptxViewer({ url, title = "Presentation" }: PptxViewerPr
       </div>
 
       {/* Responsive Slide Canvas */}
-      <div className="relative flex-1 overflow-auto flex items-start justify-center p-3 sm:p-6">
+      <div className="relative flex-1 min-h-0 w-full overflow-y-auto overflow-x-auto overscroll-contain touch-pan-y flex items-start justify-center p-3 sm:p-6">
         {loading && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/80 backdrop-blur-sm gap-3">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -246,7 +246,7 @@ export default function PptxViewer({ url, title = "Presentation" }: PptxViewerPr
         )}
         <div
           ref={stageRef}
-          className="pptx-stage shadow-xl rounded-xl overflow-hidden bg-white max-w-full"
+          className="pptx-stage shadow-xl rounded-xl bg-white max-w-full"
         />
       </div>
     </div>

@@ -35,7 +35,7 @@ This platform serves as a "Scholarly Broadcast" portal, centralizing verified le
 - **Styling**: TailwindCSS, Shadcn/UI (Editorial Minimalist System)
 - **Data Architecture**: Supabase (PostgreSQL), Google Forms API (Institutional Registry)
 - **Automation**: Google Apps Script (Scholarly Welcome Broadcasts)
-- **Icons**: Lucide (Curated Intelligence Set)
+- **Icons**: Custom Inline SVG Icon Set
 
 ---
 
@@ -76,12 +76,11 @@ notes-csbs/
 
 ---
 
-## 👤 The Makers of NOTESCSBS
+## 👤 The Maker of NOTESCSBS
 
-Built for the BMSCE community by the Lead Architects:
+Built for the BMSCE community by:
 
-- **Tushar Jain** | [LinkedIn](https://www.linkedin.com/in/tushar-jain-781149322/) • [GitHub](https://github.com/Tusharjain-19)
-- **Ayush Kumar** | [LinkedIn](https://www.linkedin.com/in/ayush-kumar-b903b7285/)
+- **Tushar Jain** | [Portfolio](https://tusharjain.in) • [LinkedIn](https://www.linkedin.com/in/tushar-jain-781149322/) • [GitHub](https://github.com/Tusharjain-19)
 
 ---
 

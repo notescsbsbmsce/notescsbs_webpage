@@ -10,6 +10,7 @@ interface Contributor {
   role: string;
   linkedIn: string;
   github?: string;
+  portfolio?: string;
   batch: string;
   bio: string;
 }
@@ -20,6 +21,7 @@ const makers: Contributor[] = [
     role: "Maker & Lead Architect",
     linkedIn: "https://www.linkedin.com/in/tushar-jain-781149322/",
     github: "https://github.com/Tusharjain-19",
+    portfolio: "https://tusharjain.in",
     batch: "2028",
     bio: ""
   }
@@ -73,7 +75,7 @@ const ContributorCard = ({ contributor, index }: { contributor: Contributor; ind
       )}
       {!contributor.bio && <div className="mb-4"></div>}
 
-      <div className="flex items-center justify-center md:justify-start gap-4">
+      <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 sm:gap-4">
         <a
           href={contributor.linkedIn}
           target="_blank"
@@ -83,13 +85,24 @@ const ContributorCard = ({ contributor, index }: { contributor: Contributor; ind
           <Linkedin className="h-4 w-4 group-hover/link:rotate-12 transition-transform" />
           LinkedIn
         </a>
+        {contributor.portfolio && (
+          <a
+            href={contributor.portfolio}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-card border border-border text-foreground text-[11px] font-black uppercase tracking-widest hover:border-primary/40 hover:text-primary transition-all shadow-sm active:scale-95"
+          >
+            <Globe className="h-4 w-4" />
+            Portfolio
+          </a>
+        )}
         {contributor.github && (
           <a 
             href={contributor.github}
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Button variant="ghost" size="icon" className="rounded-full w-11 h-11 border border-border hover:bg-muted/50 transition-all opacity-40 hover:opacity-100">
+            <Button variant="ghost" size="icon" className="rounded-full w-11 h-11 border border-border hover:bg-muted/50 transition-all opacity-60 hover:opacity-100" title="GitHub">
                 <Github className="h-4 w-4" />
             </Button>
           </a>

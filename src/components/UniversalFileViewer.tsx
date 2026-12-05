@@ -6,7 +6,7 @@ import {
   optimizeDriveUrl,
 } from "@/lib/admin-utils";
 import { Button } from "@/components/ui/button";
-import { Code, Download, ExternalLink, FileText, Loader2, ShieldAlert } from "@/components/icons";
+import { ArrowRight, Code, Download, ExternalLink, FileText, Info, Loader2, ShieldAlert } from "@/components/icons";
 
 const PptxViewer = lazy(() => import("@/components/PptxViewer"));
 
@@ -112,6 +112,38 @@ function TextPreview({ url, title }: { url: string; title: string }) {
   );
 }
 
+function PptOpenHintBanner({ url }: { url: string }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-2.5 bg-amber-500/10 border-b border-amber-500/30 text-xs shrink-0">
+      <div className="flex items-center gap-2 min-w-0">
+        <Info className="h-4 w-4 text-amber-500 shrink-0" />
+        <p className="text-foreground font-medium">
+          Having trouble scrolling or viewing slides? Open in a new tab for a better view.
+        </p>
+      </div>
+      <div className="flex items-center gap-2 ml-auto shrink-0">
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="h-7 px-3 rounded-lg border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/15 text-[11px] font-bold gap-1.5"
+          onClick={() => window.open(url, "_blank", "noopener,noreferrer")}
+        >
+          <span>Open in New Tab</span>
+          <ExternalLink className="h-3.5 w-3.5" />
+        </Button>
+        <span
+          className="hidden md:inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 animate-bounce"
+          title="Click Source above"
+        >
+          <span>Use Source</span>
+          <ArrowRight className="h-3.5 w-3.5 -rotate-45" />
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export function UniversalFileViewer({ url, title = "Resource" }: UniversalFileViewerProps) {
   const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
   const [pdfEngine, setPdfEngine] = useState<"google" | "native">(isMobile ? "google" : "native");
@@ -144,16 +176,21 @@ export function UniversalFileViewer({ url, title = "Resource" }: UniversalFileVi
 
   if (kind === "pptx") {
     return (
-      <Suspense
-        fallback={
-          <div className="flex flex-col items-center justify-center h-full gap-3">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            <p className="text-xs font-semibold text-muted-foreground">Loading PPTX viewer...</p>
-          </div>
-        }
-      >
-        <PptxViewer url={url} title={title} />
-      </Suspense>
+      <div className="w-full h-full min-h-0 flex flex-col">
+        <PptOpenHintBanner url={url} />
+        <div className="flex-1 min-h-0">
+          <Suspense
+            fallback={
+              <div className="flex flex-col items-center justify-center h-full gap-3">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                <p className="text-xs font-semibold text-muted-foreground">Loading PPTX viewer...</p>
+              </div>
+            }
+          >
+            <PptxViewer url={url} title={title} />
+          </Suspense>
+        </div>
+      </div>
     );
   }
 
@@ -164,7 +201,8 @@ export function UniversalFileViewer({ url, title = "Resource" }: UniversalFileVi
         : `https://docs.google.com/gview?url=${encodeURIComponent(url)}&embedded=true`;
 
     return (
-      <div className="w-full h-full flex flex-col bg-background">
+      <div className="w-full h-full min-h-0 flex flex-col bg-background">
+        <PptOpenHintBanner url={url} />
         <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2 border-b border-border bg-muted/40 text-xs shrink-0">
           <span className="text-muted-foreground truncate">
             Viewer: <strong className="text-foreground">{officeEngine === "office" ? "Office Online" : "Google Docs Viewer"}</strong>

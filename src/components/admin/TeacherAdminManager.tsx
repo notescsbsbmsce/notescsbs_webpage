@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  AlertTriangle,
   BookOpen,
   ChevronDown,
   ChevronUp,
@@ -106,6 +107,14 @@ export function TeacherAdminManager({
 
   // Remove admin confirm
   const [removingAdmin, setRemovingAdmin] = useState<AdminAccount | null>(null);
+
+  // Multi-teacher conflict prompt
+  const [multiTeacherPrompt, setMultiTeacherPrompt] = useState<{
+    subject: Subject;
+    existingTeachers: AdminAccount[];
+    context: "create" | "edit";
+  } | null>(null);
+  const [exclusiveSubjectIds, setExclusiveSubjectIds] = useState<number[]>([]);
 
   const { data: admins, isLoading: isLoadingAdmins } = useQuery({
     queryKey: ["admin-users-list"],
@@ -177,6 +186,21 @@ export function TeacherAdminManager({
     return map;
   }, [permissions]);
 
+  const subjectOwnersMap = useMemo(() => {
+    const adminById = new Map<string, AdminAccount>();
+    (admins || []).forEach((a) => adminById.set(a.user_id, a));
+
+    const map = new Map<number, AdminAccount[]>();
+    (permissions || []).forEach((p) => {
+      const acc = adminById.get(p.user_id);
+      if (!acc || acc.role !== "admin") return;
+      const list = map.get(p.subject_id) || [];
+      list.push(acc);
+      map.set(p.subject_id, list);
+    });
+    return map;
+  }, [admins, permissions]);
+
   const stats = useMemo(() => {
     const list = admins || [];
     const teachers = list.filter((a) => a.role === "admin");
@@ -220,15 +244,31 @@ export function TeacherAdminManager({
   };
 
   const toggleSubjectSelection = (
-    subjectId: number,
+    sub: Subject,
     list: number[],
-    setter: (next: number[]) => void
+    setter: (next: number[]) => void,
+    context: "create" | "edit",
+    excludeUserId?: string
   ) => {
-    if (list.includes(subjectId)) {
-      setter(list.filter((id) => id !== subjectId));
-    } else {
-      setter([...list, subjectId]);
+    if (list.includes(sub.id)) {
+      setter(list.filter((id) => id !== sub.id));
+      setExclusiveSubjectIds((prev) => prev.filter((id) => id !== sub.id));
+      return;
     }
+
+    const existingTeachers = (subjectOwnersMap.get(sub.id) || []).filter(
+      (t) => t.user_id !== excludeUserId
+    );
+    if (existingTeachers.length > 0) {
+      setMultiTeacherPrompt({
+        subject: sub,
+        existingTeachers,
+        context,
+      });
+      return;
+    }
+
+    setter([...list, sub.id]);
   };
 
   const toggleSemesterSelection = (
@@ -267,6 +307,13 @@ export function TeacherAdminManager({
       );
 
       if (!fnError && fnData?.success) {
+        if (role === "admin" && exclusiveSubjectIds.length > 0 && fnData.userId) {
+          await supabase
+            .from("admin_subject_permissions")
+            .delete()
+            .in("subject_id", exclusiveSubjectIds)
+            .neq("user_id", fnData.userId);
+        }
         return { usedFallback: false, needsConfirmation: false };
       }
 
@@ -345,6 +392,14 @@ export function TeacherAdminManager({
             _subject_ids: subjectIdsToAssign,
           });
           if (permErr) throw permErr;
+
+          if (exclusiveSubjectIds.length > 0) {
+            await supabase
+              .from("admin_subject_permissions")
+              .delete()
+              .in("subject_id", exclusiveSubjectIds)
+              .neq("user_id", created.user_id);
+          }
         }
       }
 
@@ -364,6 +419,7 @@ export function TeacherAdminManager({
       setPassword("");
       setRole("admin");
       setSelectedSubjectIds([]);
+      setExclusiveSubjectIds([]);
       invalidateAdminData();
     },
     onError: (err: Error) => {
@@ -393,6 +449,14 @@ export function TeacherAdminManager({
         _subject_ids: nextRole === "admin" ? editSubjectIds : [],
       });
       if (subjErr) throw subjErr;
+
+      if (nextRole === "admin" && exclusiveSubjectIds.length > 0) {
+        await supabase
+          .from("admin_subject_permissions")
+          .delete()
+          .in("subject_id", exclusiveSubjectIds)
+          .neq("user_id", editingAccount.user_id);
+      }
     },
     onSuccess: () => {
       toast({
@@ -402,6 +466,7 @@ export function TeacherAdminManager({
         }.`,
       });
       setEditingAccount(null);
+      setExclusiveSubjectIds([]);
       invalidateAdminData();
     },
     onError: (err: Error) => {
@@ -517,11 +582,14 @@ export function TeacherAdminManager({
     setEditName(account.full_name || "");
     setEditRole(account.role);
     setEditSubjectIds(permissionsByUser.get(account.user_id) || []);
+    setExclusiveSubjectIds([]);
   };
 
   const renderSubjectChecklist = (
     selectedIds: number[],
-    setter: (next: number[]) => void
+    setter: (next: number[]) => void,
+    context: "create" | "edit",
+    excludeUserId?: string
   ) => (
     <div className="space-y-4 max-h-[340px] overflow-y-auto pr-1">
       {subjectsBySemester.map(({ semester, subjects }) => {
@@ -555,23 +623,31 @@ export function TeacherAdminManager({
               {subjects.map((sub) => {
                 const checked = selectedIds.includes(sub.id);
                 const mode = normalizeSubjectMode(sub);
+                const otherTeachers = (subjectOwnersMap.get(sub.id) || []).filter(
+                  (t) => t.user_id !== excludeUserId
+                );
+                const isExclusive = exclusiveSubjectIds.includes(sub.id);
+
                 return (
                   <label
                     key={sub.id}
-                    className={`flex items-center gap-3 p-2.5 rounded-xl border cursor-pointer transition-all ${
+                    className={`flex items-start gap-3 p-2.5 rounded-xl border cursor-pointer transition-all ${
                       checked
                         ? "border-primary/50 bg-primary/5"
-                        : "border-border bg-card hover:border-primary/20"
+                        : otherTeachers.length > 0
+                          ? "border-amber-500/30 bg-amber-500/5 hover:border-amber-500/50"
+                          : "border-border bg-card hover:border-primary/20"
                     }`}
                   >
                     <Checkbox
+                      className="mt-0.5"
                       checked={checked}
                       onCheckedChange={() =>
-                        toggleSubjectSelection(sub.id, selectedIds, setter)
+                        toggleSubjectSelection(sub, selectedIds, setter, context, excludeUserId)
                       }
                     />
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="font-mono text-[10px] font-bold text-primary">
                           {sub.code}
                         </span>
@@ -580,6 +656,15 @@ export function TeacherAdminManager({
                         </span>
                       </div>
                       <p className="text-xs font-medium truncate">{sub.name}</p>
+                      {otherTeachers.length > 0 && (
+                        <p className="text-[10px] font-semibold text-amber-600 dark:text-amber-400 truncate mt-0.5">
+                          {isExclusive
+                            ? "Will reassign exclusively to this teacher"
+                            : `Allotted to: ${otherTeachers
+                                .map((t) => t.full_name?.trim() || t.email.split("@")[0])
+                                .join(", ")}`}
+                        </p>
+                      )}
                     </div>
                   </label>
                 );
@@ -758,7 +843,7 @@ export function TeacherAdminManager({
                     </Button>
                   )}
                 </div>
-                {renderSubjectChecklist(selectedSubjectIds, setSelectedSubjectIds)}
+                {renderSubjectChecklist(selectedSubjectIds, setSelectedSubjectIds, "create")}
               </div>
             )}
 
@@ -1018,7 +1103,12 @@ export function TeacherAdminManager({
                     </Button>
                   )}
                 </div>
-                {renderSubjectChecklist(editSubjectIds, setEditSubjectIds)}
+                {renderSubjectChecklist(
+                  editSubjectIds,
+                  setEditSubjectIds,
+                  "edit",
+                  editingAccount?.user_id
+                )}
               </div>
             )}
           </div>
@@ -1118,6 +1208,81 @@ export function TeacherAdminManager({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Multi-Teacher Subject Assignment Confirmation */}
+      <AlertDialog
+        open={!!multiTeacherPrompt}
+        onOpenChange={(open) => !open && setMultiTeacherPrompt(null)}
+      >
+        <AlertDialogContent className="sm:max-w-lg rounded-3xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-amber-500">
+              <AlertTriangle className="h-5 w-5 shrink-0" />
+              Subject Already Allotted
+            </AlertDialogTitle>
+            <AlertDialogDescription className="space-y-2 text-sm">
+              <p>
+                <strong className="text-foreground">
+                  {multiTeacherPrompt?.subject.code} · {multiTeacherPrompt?.subject.name}
+                </strong>{" "}
+                is already given to{" "}
+                <strong className="text-foreground">
+                  {multiTeacherPrompt?.existingTeachers
+                    .map((t) => t.full_name?.trim() || t.email)
+                    .join(", ")}
+                </strong>
+                .
+              </p>
+              <p>Do you want multiple teachers to manage this subject?</p>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-col sm:flex-row gap-2">
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                if (!multiTeacherPrompt) return;
+                const subId = multiTeacherPrompt.subject.id;
+                if (multiTeacherPrompt.context === "create") {
+                  setSelectedSubjectIds((prev) =>
+                    prev.includes(subId) ? prev : [...prev, subId]
+                  );
+                } else {
+                  setEditSubjectIds((prev) =>
+                    prev.includes(subId) ? prev : [...prev, subId]
+                  );
+                }
+                setExclusiveSubjectIds((prev) =>
+                  prev.includes(subId) ? prev : [...prev, subId]
+                );
+                setMultiTeacherPrompt(null);
+              }}
+            >
+              Move to This Teacher Only
+            </Button>
+            <AlertDialogAction
+              onClick={() => {
+                if (!multiTeacherPrompt) return;
+                const subId = multiTeacherPrompt.subject.id;
+                if (multiTeacherPrompt.context === "create") {
+                  setSelectedSubjectIds((prev) =>
+                    prev.includes(subId) ? prev : [...prev, subId]
+                  );
+                } else {
+                  setEditSubjectIds((prev) =>
+                    prev.includes(subId) ? prev : [...prev, subId]
+                  );
+                }
+                setExclusiveSubjectIds((prev) => prev.filter((id) => id !== subId));
+                setMultiTeacherPrompt(null);
+              }}
+            >
+              Allow Multiple Teachers
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Remove Admin Confirmation */}
       <AlertDialog

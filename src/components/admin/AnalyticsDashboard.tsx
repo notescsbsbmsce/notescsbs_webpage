@@ -108,7 +108,7 @@ export function AnalyticsDashboard() {
       endDate.setHours(23, 59, 59, 999);
 
       const { data: events, error } = await supabase
-        .from("analytics_events" as any)
+        .from("analytics_events" as unknown as "notices")
         .select("*")
         .gte("created_at", startDate.toISOString())
         .lte("created_at", endDate.toISOString());
