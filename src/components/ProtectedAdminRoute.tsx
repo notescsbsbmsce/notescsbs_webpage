@@ -25,8 +25,9 @@ export const ProtectedAdminRoute = ({
 
   const user = data?.user;
   const role = data?.role;
+  const mfaRequired = data?.mfaRequired;
 
-  if (!user || !role) {
+  if (!user || !role || mfaRequired) {
     return <Navigate to="/auth" replace />;
   }
 

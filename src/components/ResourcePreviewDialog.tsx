@@ -1,7 +1,8 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Download, ExternalLink, FileText, Code, Loader2 } from "lucide-react";
+import { Download, ExternalLink, FileText, Code, Loader2, ShieldAlert } from "lucide-react";
 import { useEffect, useState } from "react";
+import { isSafeHttpUrl } from "@/lib/admin-utils";
 
 interface ResourcePreviewDialogProps {
   open: boolean;
@@ -140,11 +141,22 @@ export function ResourcePreviewDialog({
   title, 
   fileUrl 
 }: ResourcePreviewDialogProps) {
-  const fileType = getFileType(fileUrl);
-  const embedUrl = getEmbedUrl(fileUrl);
-  const downloadUrl = getDownloadUrl(fileUrl);
+  const safeUrl = isSafeHttpUrl(fileUrl) ? fileUrl : "";
+  const fileType = safeUrl ? getFileType(safeUrl) : 'unknown';
+  const embedUrl = safeUrl ? getEmbedUrl(safeUrl) : "";
+  const downloadUrl = safeUrl ? getDownloadUrl(safeUrl) : "";
 
   const renderPreview = () => {
+    if (!safeUrl) {
+      return (
+        <div className="flex items-center justify-center h-full">
+          <div className="text-center p-8">
+            <ShieldAlert className="h-12 w-12 mx-auto mb-4 text-destructive" />
+            <p className="text-muted-foreground">Blocked unsafe resource URL.</p>
+          </div>
+        </div>
+      );
+    }
     switch (fileType) {
       case 'google-drive':
         return (
@@ -160,7 +172,7 @@ export function ResourcePreviewDialog({
       case 'pdf':
         return (
           <iframe
-            src={fileUrl}
+            src={safeUrl}
             className="w-full h-full border-0"
             title={title}
           />
@@ -170,7 +182,7 @@ export function ResourcePreviewDialog({
         return (
           <div className="flex items-center justify-center h-full bg-black">
             <video
-              src={fileUrl}
+              src={safeUrl}
               controls
               className="max-w-full max-h-full"
               title={title}
@@ -184,7 +196,7 @@ export function ResourcePreviewDialog({
         return (
           <div className="flex items-center justify-center h-full p-4 bg-muted/30">
             <img
-              src={fileUrl}
+              src={safeUrl}
               alt={title}
               className="max-w-full max-h-full object-contain"
             />
@@ -192,12 +204,12 @@ export function ResourcePreviewDialog({
         );
       
       case 'text':
-        return <TextPreview url={fileUrl} title={title} />;
+        return <TextPreview url={safeUrl} title={title} />;
       
       case 'office':
         return (
           <iframe
-            src={getGoogleDocsViewerUrl(fileUrl)}
+            src={getGoogleDocsViewerUrl(safeUrl)}
             className="w-full h-full border-0"
             title={title}
           />
@@ -212,7 +224,7 @@ export function ResourcePreviewDialog({
                 Preview not available for this file type.
               </p>
               <Button asChild>
-                <a href={fileUrl} target="_blank" rel="noopener noreferrer">
+                <a href={safeUrl} target="_blank" rel="noopener noreferrer">
                   <ExternalLink className="h-4 w-4 mr-2" />
                   Open in New Tab
                 </a>
@@ -232,26 +244,30 @@ export function ResourcePreviewDialog({
               {title}
             </DialogTitle>
             <div className="flex items-center gap-2 shrink-0">
-              <Button
-                variant="outline"
-                size="sm"
-                asChild
-              >
-                <a href={downloadUrl} download target="_blank" rel="noopener noreferrer">
-                  <Download className="h-4 w-4 mr-2" />
-                  Download
-                </a>
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                asChild
-              >
-                <a href={fileUrl} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="h-4 w-4 mr-2" />
-                  Open
-                </a>
-              </Button>
+              {safeUrl && (
+                <>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    asChild
+                  >
+                    <a href={downloadUrl} download target="_blank" rel="noopener noreferrer">
+                      <Download className="h-4 w-4 mr-2" />
+                      Download
+                    </a>
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    asChild
+                  >
+                    <a href={safeUrl} target="_blank" rel="noopener noreferrer">
+                      <ExternalLink className="h-4 w-4 mr-2" />
+                      Open
+                    </a>
+                  </Button>
+                </>
+              )}
             </div>
           </div>
         </DialogHeader>

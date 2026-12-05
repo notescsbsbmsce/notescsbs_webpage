@@ -14,25 +14,25 @@ interface Contributor {
   bio: string;
 }
 
-const contributors: Contributor[] = [
+const makers: Contributor[] = [
   {
     name: "Tushar Jain",
-    role: "Lead Architect",
+    role: "Maker & Lead Architect",
     linkedIn: "https://www.linkedin.com/in/tushar-jain-781149322/",
     github: "https://github.com/Tusharjain-19",
-    batch: "2028",
-    bio: ""
-  },
-  {
-    name: "Ayush Kumar",
-    role: "Core Developer",
-    linkedIn: "https://www.linkedin.com/in/ayush-kumar-b903b7285/",
     batch: "2028",
     bio: ""
   }
 ];
 
-const notesContributors: Contributor[] = [
+const contributorsList: Contributor[] = [
+  {
+    name: "Ayush Kumar",
+    role: "Contributor",
+    linkedIn: "https://www.linkedin.com/in/ayush-kumar-b903b7285/",
+    batch: "2028",
+    bio: "Special thanks for contributing to NOTESCSBS and supporting the academic repository."
+  },
   {
     name: "Niranjan K",
     role: "Notes Contributor",
@@ -104,8 +104,8 @@ export default function Contributors() {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-primary/20 selection:text-primary transition-colors duration-300">
       <SEOHead
-        title="Contributors - Meet the Makers of NOTESCSBS | BMSCE CSBS"
-        description="Meet the student developers behind NOTESCSBS - the definitive CSBS academic repository at BMS College of Engineering, Bengaluru. Built by Tushar Jain and Ayush Kumar."
+        title="Contributors - Maker & Contributors of NOTESCSBS | BMSCE CSBS"
+        description="Meet Tushar Jain, the maker of NOTESCSBS, and the contributors supporting the CSBS academic repository at BMS College of Engineering, Bengaluru."
         canonicalPath="/contributors"
         jsonLd={buildBreadcrumbJsonLd([
           { name: "Home", path: "/" },
@@ -132,7 +132,7 @@ export default function Contributors() {
             <span className="opacity-30">|</span>
             <span>Governance</span>
             <span className="opacity-30">|</span>
-            <span className="text-foreground font-black">Meet the Makers</span>
+            <span className="text-foreground font-black">Maker &amp; Contributors</span>
           </nav>
         </div>
 
@@ -150,35 +150,35 @@ export default function Contributors() {
             </div>
             
             <h1 className="text-3xl sm:text-5xl md:text-8xl font-black mb-6 sm:mb-8 tracking-tighter uppercase font-serif text-foreground leading-[0.9]">
-              Meet the <span className="italic italic-none block">Makers of NOTESCSBS</span>
+              Meet the <span className="italic italic-none block">Maker of NOTESCSBS</span>
             </h1>
             
             <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl leading-relaxed font-medium opacity-80">
-              This digital repository was meticulously engineered by students, for students. It represents our collective dedication to academic excellence through technical precision and scholarly archival.
+              This digital repository was engineered by Tushar Jain with support from dedicated student contributors, for students across the BMSCE CSBS community.
             </p>
           </div>
         </header>
 
         <div className="space-y-10 mb-20">
           <div className="grid grid-cols-1 gap-10">
-            {contributors.map((contributor, index) => (
-              <ContributorCard key={contributor.name} contributor={contributor} index={index} />
+            {makers.map((maker, index) => (
+              <ContributorCard key={maker.name} contributor={maker} index={index} />
             ))}
           </div>
         </div>
 
-        {/* Notes Contributors Section */}
+        {/* Contributors Section */}
         <section className="mb-24">
           <div className="flex items-center gap-4 mb-10">
             <div className="h-px flex-1 bg-border/50"></div>
             <div className="px-6 py-2 rounded-full border border-primary/20 bg-primary/5 text-[10px] font-black uppercase tracking-[0.3em] text-primary italic font-serif">
-              Special Recognition: Notes Contributors
+              Special Recognition: Contributors
             </div>
             <div className="h-px flex-1 bg-border/50"></div>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {notesContributors.map((contributor, index) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {contributorsList.map((contributor, index) => (
               <div 
                 key={contributor.name}
                 className="group relative p-8 rounded-[40px] bg-card border border-border hover:border-primary/20 transition-all duration-500 hover:shadow-xl overflow-hidden animate-in fade-in zoom-in-95"
@@ -187,9 +187,14 @@ export default function Contributors() {
                 <div className="absolute top-0 right-0 w-48 h-48 bg-primary/5 rounded-full blur-[60px] -mr-24 -mt-24 group-hover:bg-primary/10 transition-colors"></div>
                 
                 <div className="relative z-10">
-                  <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center justify-between gap-2 mb-2">
                     <h3 className="text-xl font-black text-foreground uppercase font-serif italic tracking-tight">{contributor.name}</h3>
-                    <span className="text-[9px] font-black px-2.5 py-1 rounded-lg bg-muted text-muted-foreground uppercase tracking-widest border border-border">2028 BATCH</span>
+                    <span className="text-[9px] font-black px-2.5 py-1 rounded-lg bg-muted text-muted-foreground uppercase tracking-widest border border-border shrink-0">2028 BATCH</span>
+                  </div>
+                  <div className="mb-4">
+                    <span className="text-[9px] font-black px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 uppercase tracking-widest">
+                      {contributor.role}
+                    </span>
                   </div>
                   <p className="text-[13px] text-muted-foreground font-medium leading-relaxed mb-6 opacity-70">
                     {contributor.bio}

@@ -7,6 +7,7 @@ import { fetchCurrentUserRole, type AdminRole } from "@/lib/admin-utils";
 export interface PortalAuthState {
   user: User | null;
   role: AdminRole | null;
+  mfaRequired: boolean;
 }
 
 export function usePortalAuth() {
@@ -18,7 +19,11 @@ export function usePortalAuth() {
     } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") {
         queryClient.clear();
-      } else if (event === "SIGNED_IN" || event === "USER_UPDATED") {
+      } else if (
+        event === "SIGNED_IN" ||
+        event === "USER_UPDATED" ||
+        event === "MFA_CHALLENGE_VERIFIED"
+      ) {
         queryClient.invalidateQueries({ queryKey: ["portal-auth"] });
       }
     });
@@ -29,16 +34,29 @@ export function usePortalAuth() {
   return useQuery<PortalAuthState>({
     queryKey: ["portal-auth"],
     queryFn: async () => {
-      // getSession reads cached token immediately instead of waiting on a /auth/v1/user roundtrip
       const {
         data: { session },
       } = await supabase.auth.getSession();
 
       const user = session?.user ?? null;
-      if (!user) return { user: null, role: null };
+      if (!user) return { user: null, role: null, mfaRequired: false };
+
+      let mfaRequired = false;
+      try {
+        const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (
+          aalData &&
+          aalData.nextLevel === "aal2" &&
+          aalData.currentLevel !== "aal2"
+        ) {
+          mfaRequired = true;
+        }
+      } catch {
+        // MFA API optional if disabled on project
+      }
 
       const role = await fetchCurrentUserRole(user.id);
-      return { user, role };
+      return { user, role, mfaRequired };
     },
     staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,

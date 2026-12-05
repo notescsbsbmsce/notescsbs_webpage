@@ -146,7 +146,7 @@ const Index = () => {
       { question: "Does Notes CSBS follow VTU syllabus?", answer: "Yes, all materials are aligned with the latest VTU syllabus for CSBS (2022/2021 scheme)." },
       { question: "How to prepare for CSBS exams at BMSCE?", answer: "Use verified notes from Notes CSBS, solve PYQs, focus on important questions, and practice lab programs for CIE and SEE preparation." },
       { question: "What subjects are in CSBS?", answer: "CSBS covers core CS subjects (DSA, DBMS, OS, CN, AI, ML), mathematics (M1-M4), and business subjects (FABS, BA, OB) across 8 semesters." },
-      { question: "Who created Notes CSBS?", answer: "Notes CSBS was created by Tushar Jain and Ayush Kumar, students at BMS College of Engineering, Bengaluru." },
+      { question: "Who created Notes CSBS?", answer: "Notes CSBS was created by Tushar Jain with contributions from Ayush Kumar and fellow students at BMS College of Engineering, Bengaluru." },
       { question: "Can I download PDFs from Notes CSBS?", answer: "Yes, all study materials are available as downloadable PDFs for offline access." }
     ]),
     buildHowToSchema({

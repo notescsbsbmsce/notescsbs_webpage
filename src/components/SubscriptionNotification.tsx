@@ -36,23 +36,6 @@ export function SubscriptionNotification() {
     setIsSubmitting(true);
     
     try {
-      // Check if email already exists in our registry
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data: existingUser } = await (supabase.from("subscribers" as any) as any)
-        .select("email")
-        .eq("email", email)
-        .maybeSingle();
-
-      if (existingUser) {
-        toast({
-          title: "Already Registered",
-          description: "This email is already in the institutional registry.",
-        });
-        handleDismiss();
-        setIsSubmitting(false);
-        return;
-      }
-
       // Construct the direct form submission parameters
       const formResponseUrl = "https://docs.google.com/forms/d/e/1FAIpQLSc-uW3LdcGfrmXbL7EC-7SUwNcFSJoIj0gV6XJCA6UVePqshA/formResponse";
       const params = new URLSearchParams();
@@ -64,8 +47,19 @@ export function SubscriptionNotification() {
         mode: "no-cors",
       });
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await (supabase.from("subscribers" as any) as any).insert([{ email }]);
+      // Insert directly; unique constraint (23505) prevents duplicates without probing PII via SELECT
+      const { error: insertError } = await supabase
+        .from("subscribers")
+        .insert([{ email: email.trim().toLowerCase() }]);
+
+      if (insertError?.code === "23505") {
+        toast({
+          title: "Already Registered",
+          description: "This email is already in the institutional registry.",
+        });
+        handleDismiss();
+        return;
+      }
       
       setIsSuccess(true);
       localStorage.setItem("hasSeenSubscription", "true");

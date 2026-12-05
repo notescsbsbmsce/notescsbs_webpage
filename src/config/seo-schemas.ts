@@ -19,8 +19,7 @@ export function buildOrganizationSchema() {
     logo: { "@type": "ImageObject", url: LOGO_URL, width: 512, height: 512 },
     description: "The definitive student-built academic repository for Computer Science and Business Systems (CSBS) at BMS College of Engineering, Bengaluru. Free notes, PYQs, question banks, and study materials.",
     founder: [
-      { "@type": "Person", name: "Tushar Jain" },
-      { "@type": "Person", name: "Ayush Kumar" }
+      { "@type": "Person", name: "Tushar Jain" }
     ],
     sameAs: ["https://github.com/Tusharjain-19"],
     contactPoint: {
@@ -161,7 +160,9 @@ export function buildArticleSchema(opts: {
     datePublished: opts.datePublished || "2024-01-01",
     dateModified: opts.dateModified || new Date().toISOString().split("T")[0],
     author: [
-      { "@type": "Person", name: "Tushar Jain" },
+      { "@type": "Person", name: "Tushar Jain" }
+    ],
+    contributor: [
       { "@type": "Person", name: "Ayush Kumar" }
     ],
     publisher: {
@@ -273,7 +274,9 @@ export function buildCreativeWorkSchema(opts: {
     description: opts.description,
     url: `${BASE_URL}${opts.path}`,
     author: [
-      { "@type": "Person", name: "Tushar Jain" },
+      { "@type": "Person", name: "Tushar Jain" }
+    ],
+    contributor: [
       { "@type": "Person", name: "Ayush Kumar" }
     ],
     publisher: { "@type": "Organization", name: SITE_NAME },
@@ -318,7 +321,9 @@ export function buildDatasetSchema() {
     url: BASE_URL,
     keywords: ["academic dataset", "engineering resources", "CSBS notes database", "BMSCE academic records"],
     creator: [
-      { "@type": "Person", name: "Tushar Jain" },
+      { "@type": "Person", name: "Tushar Jain" }
+    ],
+    contributor: [
       { "@type": "Person", name: "Ayush Kumar" }
     ],
     publisher: {
@@ -387,7 +392,9 @@ export function buildSoftwareApplicationSchema() {
     screenshot: LOGO_URL,
     softwareVersion: "3.0",
     author: [
-      { "@type": "Person", name: "Tushar Jain" },
+      { "@type": "Person", name: "Tushar Jain" }
+    ],
+    contributor: [
       { "@type": "Person", name: "Ayush Kumar" }
     ],
     publisher: {

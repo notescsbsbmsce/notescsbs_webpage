@@ -17,6 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import { SubjectManager } from "@/components/admin/SubjectManager";
 import { TeacherAdminManager } from "@/components/admin/TeacherAdminManager";
 import { ResourceWorkspace } from "@/components/admin/ResourceWorkspace";
+import { SecurityCenter } from "@/components/admin/SecurityCenter";
 import {
   Bell,
   BookOpen,
@@ -31,6 +32,7 @@ import {
   LogOut,
   Mail,
   Shield,
+  ShieldCheck,
   Trash,
   UserCog,
   Users,
@@ -57,7 +59,8 @@ type SuperAdminView =
   | "upload"
   | "library"
   | "notices"
-  | "community";
+  | "community"
+  | "security";
 
 const SuperAdmin = () => {
   const { data: authData, isLoading: isAuthLoading } = usePortalAuth();
@@ -267,6 +270,7 @@ const SuperAdmin = () => {
               <SidebarItem active={activeView === "library"} icon={Library} label="Archive Manager" onClick={() => setActiveView("library")} />
               <SidebarItem active={activeView === "notices"} icon={Bell} label="Notice Board" onClick={() => setActiveView("notices")} />
               <SidebarItem active={activeView === "community"} icon={Users} label="Community Hub" onClick={() => setActiveView("community")} />
+              <SidebarItem active={activeView === "security"} icon={ShieldCheck} label="Security" onClick={() => setActiveView("security")} />
             </nav>
           </div>
 
@@ -308,6 +312,13 @@ const SuperAdmin = () => {
 
           {activeView === "teachers" && user && (
             <TeacherAdminManager currentUserId={user.id} semesters={semesters} />
+          )}
+
+          {activeView === "security" && user && (
+            <SecurityCenter
+              userEmail={user.email || ""}
+              onJumpToTeachers={() => setActiveView("teachers")}
+            />
           )}
 
           {(activeView === "upload" || activeView === "library") && (
@@ -415,6 +426,16 @@ const SuperAdmin = () => {
                     <ExternalLink className="h-4 w-4" />
                     Open Board
                   </Button>
+                </div>
+
+                <div className="rounded-2xl sm:rounded-[48px] border-2 border-border bg-card overflow-hidden shadow-2xl h-[500px] sm:h-[950px] relative group transition-all duration-700 hover:border-green-500/20">
+                  <iframe
+                    src="https://docs.google.com/spreadsheets/d/17A-ddjDs1u_gtD4UKsCNfcM_0GGnNcKqTopySuJfC2Y/edit?resourcekey=&gid=1810515499#gid=1810515499"
+                    className="w-full h-full border-none grayscale-[0.3] hover:grayscale-0 transition-all duration-700 scale-[1.01]"
+                    title="Institutional Response Registry"
+                  />
+                  <div className="absolute inset-0 pointer-events-none border-[32px] border-card rounded-[48px] opacity-100 transition-opacity"></div>
+                  <div className="absolute top-0 left-0 right-0 h-16 bg-gradient-to-b from-card to-transparent pointer-events-none opacity-80"></div>
                 </div>
               </div>
             </div>
