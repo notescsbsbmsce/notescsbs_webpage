@@ -45,7 +45,7 @@ export function Header({ hideNav = false }: { hideNav?: boolean }) {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur-xl shadow-lg shadow-black/5">
+    <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur-xl shadow-lg shadow-black/5 pt-[env(safe-area-inset-top,0px)]">
       <div className="container mx-auto flex h-16 sm:h-20 items-center justify-between px-4 sm:px-8">
         <Link to="/" className="flex items-center gap-3 transition-all hover:scale-105 active:scale-95 group shrink-0">
           <div className="relative">

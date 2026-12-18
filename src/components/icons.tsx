@@ -81,9 +81,13 @@ export const Beaker = makeDuotoneSvg("Beaker", () => (
 
 export const Bell = makeDuotoneSvg("Bell", () => (
   <>
-    <path d="M6.5 9.5a5.5 5.5 0 0 1 11 0c0 4.6 1.9 6.6 2.5 7.5H4c.6-.9 2.5-2.9 2.5-7.5Z" fill="currentColor" fillOpacity="0.16" />
-    <path d="M9.6 19.5a2.5 2.5 0 0 0 4.8 0" />
-    <circle cx="12" cy="3.2" r="0.8" fill="currentColor" stroke="none" />
+    <path
+      d="M18 8.5a6 6 0 0 0-12 0c0 5.5-2.2 7.5-3 8.5h18c-.8-1-3-3-3-8.5Z"
+      fill="currentColor"
+      fillOpacity="0.18"
+    />
+    <path d="M10.2 19.8a2 2 0 0 0 3.6 0" />
+    <path d="M12 2.2v1.3" />
   </>
 ));
 
@@ -627,9 +631,17 @@ export const Smartphone = makeDuotoneSvg("Smartphone", () => (
 
 export const Sparkles = makeDuotoneSvg("Sparkles", () => (
   <>
-    <path d="M12 3 14.2 8.8 20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3Z" fill="currentColor" fillOpacity="0.22" />
-    <polygon points="18.5 16 19.3 17.7 21 18.5 19.3 19.3 18.5 21 17.7 19.3 16 18.5 17.7 17.7" fill="currentColor" stroke="none" />
-    <polygon points="5.5 16 6.2 17.3 7.5 18 6.2 18.7 5.5 20 4.8 18.7 3.5 18 4.8 17.3" fill="currentColor" stroke="none" />
+    <path
+      d="M10.5 2.8c.7 4.1 3 6.4 7.1 7.1-4.1.7-6.4 3-7.1 7.1-.7-4.1-3-6.4-7.1-7.1 4.1-.7 6.4-3 7.1-7.1Z"
+      fill="currentColor"
+      fillOpacity="0.22"
+    />
+    <path
+      d="M18.6 14.2c.3 1.7 1.2 2.6 2.9 2.9-1.7.3-2.6 1.2-2.9 2.9-.3-1.7-1.2-2.6-2.9-2.9 1.7-.3 2.6-1.2 2.9-2.9Z"
+      fill="currentColor"
+      fillOpacity="0.35"
+    />
+    <circle cx="18.2" cy="5.2" r="1.1" fill="currentColor" stroke="none" />
   </>
 ));
 

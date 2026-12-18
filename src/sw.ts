@@ -83,6 +83,21 @@ registerRoute(
   })
 );
 
+// Notice Board & time-sensitive alerts: always prefer network first so new timetables appear immediately
+registerRoute(
+  ({ url }) => /\/api\/catalog/i.test(url.pathname) && url.searchParams.get("type") === "notices",
+  new NetworkFirst({
+    cacheName: "edge-notices",
+    networkTimeoutSeconds: 3,
+    plugins: [
+      new ExpirationPlugin({
+        maxEntries: 10,
+        maxAgeSeconds: 10 * 60,
+      }),
+    ],
+  })
+);
+
 // Vercel Edge public catalog responses
 registerRoute(
   ({ url }) => /\/api\/catalog/i.test(url.pathname),

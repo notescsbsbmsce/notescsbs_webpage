@@ -1,7 +1,36 @@
+import { Capacitor } from "@capacitor/core";
 import { Mail, Heart } from "@/components/icons";
 import { Link as RouterLink } from "react-router-dom";
 
 export function Footer() {
+  const isNativeApp = Capacitor.isNativePlatform();
+
+  if (isNativeApp) {
+    return (
+      <footer className="border-t border-border/40 bg-background/50 mt-auto pb-20">
+        <div className="container mx-auto px-5 py-6 flex flex-col items-center gap-3 text-center">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-semibold text-muted-foreground">
+            <RouterLink to="/notices" className="hover:text-primary transition-colors">
+              Notice Board
+            </RouterLink>
+            <RouterLink to="/contributors" className="hover:text-primary transition-colors">
+              Contributors
+            </RouterLink>
+            <RouterLink to="/privacy" className="hover:text-primary transition-colors">
+              Privacy Policy
+            </RouterLink>
+            <a href="mailto:notescsbsbmsce@gmail.com" className="hover:text-primary transition-colors">
+              Contact
+            </a>
+          </div>
+          <p className="text-[11px] text-muted-foreground/60 font-medium tracking-wider uppercase">
+            © {new Date().getFullYear()} NOTESCSBS · BMSCE
+          </p>
+        </div>
+      </footer>
+    );
+  }
+
   return (
     <footer className="border-t border-white/5 bg-background/50 backdrop-blur-xl mt-auto relative overflow-hidden">
       {/* Decorative top border gradient */}

@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { usePortalAuth } from "@/hooks/usePortalAuth";
 import { fetchSemesters, isSafeHttpUrl } from "@/lib/admin-utils";
+import { clearPublicQueryCache } from "@/lib/query-cache";
 import { Header } from "@/components/Header";
 import { SEOHead } from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,7 @@ import {
   Mail,
   PanelLeftClose,
   PanelLeftOpen,
+  Pencil,
   Shield,
   ShieldCheck,
   Sparkles,
@@ -96,6 +98,7 @@ const SuperAdmin = () => {
   const [selectedSubject, setSelectedSubject] = useState<string>("");
 
   // Notice state
+  const [editingNoticeId, setEditingNoticeId] = useState<number | null>(null);
   const [noticeTitle, setNoticeTitle] = useState("");
   const [noticeDescription, setNoticeDescription] = useState("");
   const [noticeFileUrl, setNoticeFileUrl] = useState("");
@@ -159,19 +162,98 @@ const SuperAdmin = () => {
 
   const addNoticeMutation = useMutation({
     mutationFn: async (payload: Omit<Notice, "id" | "created_at">) => {
-      const { error } = await supabase.from("notices").insert(payload);
+      const { data: inserted, error } = await supabase
+        .from("notices")
+        .insert(payload)
+        .select("id, title, description, type")
+        .single();
       if (error) throw error;
+
+      const noticeTitleText = `${payload.type || "Notice"}: ${payload.title}`;
+      const noticeBodyText =
+        payload.description || "A new update has been pinned to the Digital Notice Board.";
+      const noticeTargetUrl = inserted?.id ? `/notices?notice=${inserted.id}` : "/notices";
+      const notifCategory = payload.type.toLowerCase() === "time table" ? "exam" : "announcement";
+
+      try {
+        await (
+          supabase as unknown as {
+            from: (t: string) => {
+              insert: (rows: Record<string, unknown>[]) => Promise<{ error: unknown }>;
+            };
+          }
+        )
+          .from("notifications")
+          .insert([
+            {
+              title: noticeTitleText,
+              message: noticeBodyText,
+              category: notifCategory,
+              target_url: noticeTargetUrl,
+              subject_id: null,
+              created_by: user?.id ?? null,
+              sender_name: "Notice Board",
+              is_auto: true,
+            },
+          ]);
+
+        await supabase.functions.invoke("send-push-notification", {
+          body: {
+            title: noticeTitleText,
+            message: noticeBodyText,
+            targetUrl: noticeTargetUrl,
+            category: notifCategory,
+          },
+        });
+      } catch {
+        // Notice is published; ignore secondary notification failures
+      }
     },
     onSuccess: () => {
-      toast({ title: "Notice Published", description: "The announcement is now live." });
+      toast({
+        title: "Notice Published",
+        description: "Live on Notice Board & students notified.",
+      });
       setNoticeTitle("");
       setNoticeDescription("");
       setNoticeFileUrl("");
       setNoticeType("Notice");
-      queryClient.invalidateQueries({ queryKey: ["notices"] });
+      clearPublicQueryCache(queryClient);
+      void queryClient.invalidateQueries({ queryKey: ["notices"] });
+      void queryClient.invalidateQueries({ queryKey: ["public-notifications"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin-notifications"] });
     },
     onError: (err: Error) => {
       toast({ title: "Publish Failed", description: err.message, variant: "destructive" });
+    },
+  });
+
+  const updateNoticeMutation = useMutation({
+    mutationFn: async ({
+      id,
+      payload,
+    }: {
+      id: number;
+      payload: Omit<Notice, "id" | "created_at">;
+    }) => {
+      const { error } = await supabase.from("notices").update(payload).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast({
+        title: "Announcement Updated",
+        description: "Changes are now live on the Notice Board.",
+      });
+      setEditingNoticeId(null);
+      setNoticeTitle("");
+      setNoticeDescription("");
+      setNoticeFileUrl("");
+      setNoticeType("Notice");
+      clearPublicQueryCache(queryClient);
+      void queryClient.invalidateQueries({ queryKey: ["notices"] });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Update Failed", description: err.message, variant: "destructive" });
     },
   });
 
@@ -180,11 +262,36 @@ const SuperAdmin = () => {
       const { error } = await supabase.from("notices").delete().eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => {
+    onSuccess: (_data, deletedId) => {
       toast({ title: "Notice Removed", description: "The announcement has been deleted." });
-      queryClient.invalidateQueries({ queryKey: ["notices"] });
+      if (editingNoticeId === deletedId) {
+        setEditingNoticeId(null);
+        setNoticeTitle("");
+        setNoticeDescription("");
+        setNoticeFileUrl("");
+        setNoticeType("Notice");
+      }
+      clearPublicQueryCache(queryClient);
+      void queryClient.invalidateQueries({ queryKey: ["notices"] });
     },
   });
+
+  const handleStartEditNotice = (notice: Notice) => {
+    setEditingNoticeId(notice.id);
+    setNoticeTitle(notice.title);
+    setNoticeDescription(notice.description || "");
+    setNoticeFileUrl(notice.file_url || "");
+    setNoticeType(notice.type || "Notice");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleCancelEditNotice = () => {
+    setEditingNoticeId(null);
+    setNoticeTitle("");
+    setNoticeDescription("");
+    setNoticeFileUrl("");
+    setNoticeType("Notice");
+  };
 
   const handleAddNotice = (e: React.FormEvent) => {
     e.preventDefault();
@@ -197,12 +304,17 @@ const SuperAdmin = () => {
       });
       return;
     }
-    addNoticeMutation.mutate({
+    const payload = {
       title: noticeTitle.trim(),
       description: noticeDescription.trim() || null,
       file_url: noticeFileUrl.trim() || null,
       type: noticeType,
-    });
+    };
+    if (editingNoticeId !== null) {
+      updateNoticeMutation.mutate({ id: editingNoticeId, payload });
+    } else {
+      addNoticeMutation.mutate(payload);
+    }
   };
 
   const handleExportRegistry = () => {
@@ -538,17 +650,28 @@ const SuperAdmin = () => {
 
           {activeView === "notices" && (
             <div className="max-w-4xl mx-auto space-y-10">
-              <div className="space-y-3">
-                <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.2em] text-[10px]">
-                  <Bell className="h-3.5 w-3.5" />
-                  <span>Broadcast Management</span>
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.2em] text-[10px]">
+                    <Bell className="h-3.5 w-3.5" />
+                    <span>Broadcast Management</span>
+                  </div>
+                  <h1 className="text-3xl sm:text-5xl font-black tracking-tighter italic font-serif leading-none">
+                    Notice Board
+                  </h1>
+                  <p className="text-muted-foreground font-medium max-w-xl">
+                    Publish, edit, and preview circulars, syllabi, and timetables for the entire student body.
+                  </p>
                 </div>
-                <h1 className="text-3xl sm:text-5xl font-black tracking-tighter italic font-serif leading-none">
-                  Notice Board
-                </h1>
-                <p className="text-muted-foreground font-medium max-w-xl">
-                  Publish circulars, syllabi, and timetables to the entire student body.
-                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => window.open("/notices", "_blank", "noopener,noreferrer")}
+                  className="h-11 rounded-2xl px-5 font-bold gap-2 shrink-0"
+                >
+                  <ExternalLink className="h-4 w-4" />
+                  Open Notice Board
+                </Button>
               </div>
 
               <Card className="rounded-[32px] border border-border bg-card shadow-sm p-8">
@@ -607,17 +730,31 @@ const SuperAdmin = () => {
                     />
                   </div>
 
-                  <Button
-                    type="submit"
-                    className="h-14 rounded-2xl px-10 bg-primary text-primary-foreground text-[10px] font-black uppercase tracking-widest"
-                    disabled={addNoticeMutation.isPending}
-                  >
-                    {addNoticeMutation.isPending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      "Publish Announcement"
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Button
+                      type="submit"
+                      className="h-14 rounded-2xl px-10 bg-primary text-primary-foreground text-[10px] font-black uppercase tracking-widest"
+                      disabled={addNoticeMutation.isPending || updateNoticeMutation.isPending}
+                    >
+                      {addNoticeMutation.isPending || updateNoticeMutation.isPending ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : editingNoticeId !== null ? (
+                        "Save Changes"
+                      ) : (
+                        "Publish Announcement"
+                      )}
+                    </Button>
+                    {editingNoticeId !== null && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={handleCancelEditNotice}
+                        className="h-14 rounded-2xl px-8 text-[10px] font-black uppercase tracking-widest"
+                      >
+                        Cancel Edit
+                      </Button>
                     )}
-                  </Button>
+                  </div>
                 </form>
               </Card>
 
@@ -632,9 +769,11 @@ const SuperAdmin = () => {
                     notices.map((notice) => (
                       <div
                         key={notice.id}
-                        className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl border border-border bg-card/50"
+                        className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border bg-card/50 transition-colors ${
+                          editingNoticeId === notice.id ? "border-primary bg-primary/5" : "border-border"
+                        }`}
                       >
-                        <div>
+                        <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 mb-1">
                             <Badge
                               variant="outline"
@@ -646,17 +785,51 @@ const SuperAdmin = () => {
                               {new Date(notice.created_at).toLocaleDateString()}
                             </span>
                           </div>
-                          <h4 className="font-bold">{notice.title}</h4>
+                          <h4 className="font-bold truncate">{notice.title}</h4>
+                          {notice.description && (
+                            <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
+                              {notice.description}
+                            </p>
+                          )}
                         </div>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => deleteNoticeMutation.mutate(notice.id)}
-                          className="text-destructive hover:bg-destructive/10 shrink-0"
-                          disabled={deleteNoticeMutation.isPending}
-                        >
-                          <Trash className="h-4 w-4" />
-                        </Button>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {notice.file_url && isSafeHttpUrl(notice.file_url) && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() =>
+                                window.open(notice.file_url || "", "_blank", "noopener,noreferrer")
+                              }
+                              className="h-9 rounded-xl px-3 text-xs font-bold gap-1.5"
+                              title="Open attachment in new tab"
+                            >
+                              <ExternalLink className="h-3.5 w-3.5" />
+                              <span>Open</span>
+                            </Button>
+                          )}
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleStartEditNotice(notice)}
+                            className="text-primary hover:bg-primary/10 shrink-0"
+                            title="Edit announcement"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => deleteNoticeMutation.mutate(notice.id)}
+                            className="text-destructive hover:bg-destructive/10 shrink-0"
+                            disabled={deleteNoticeMutation.isPending}
+                            title="Delete announcement"
+                          >
+                            <Trash className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </div>
                     ))
                   ) : (

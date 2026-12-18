@@ -31,7 +31,12 @@ export function NotificationBell() {
   });
 
   useEffect(() => {
-    void refreshNativePermissionState().then(setPermission);
+    const syncPerm = () => {
+      void refreshNativePermissionState().then(setPermission);
+    };
+    syncPerm();
+    window.addEventListener("notescsbs:notif-perm-changed", syncPerm);
+    return () => window.removeEventListener("notescsbs:notif-perm-changed", syncPerm);
   }, [open]);
 
   useEffect(() => {
@@ -104,7 +109,7 @@ export function NotificationBell() {
       </Button>
 
       {open && (
-        <div className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-16 sm:top-12 sm:w-96 z-50 rounded-2xl border border-border bg-card text-card-foreground shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-[calc(4rem+env(safe-area-inset-top,0px))] sm:top-12 sm:w-96 z-50 rounded-2xl border border-border bg-card text-card-foreground shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
           <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-muted/30">
             <div className="flex items-center gap-2">
               <Bell className="h-4 w-4 text-primary" />
@@ -139,9 +144,21 @@ export function NotificationBell() {
                 <span>Device &amp; web notifications active</span>
               </div>
             ) : permission === "denied" ? (
-              <div className="flex items-start gap-2 text-[11px] text-amber-600 dark:text-amber-400">
-                <Info className="h-4 w-4 shrink-0 mt-0.5" />
-                <span>Browser alerts blocked. Allow notifications from your browser site settings.</span>
+              <div className="flex items-center justify-between gap-2 w-full">
+                <div className="flex items-start gap-2 text-[11px] text-amber-600 dark:text-amber-400">
+                  <Info className="h-4 w-4 shrink-0 mt-0.5" />
+                  <span>Alerts blocked. Enable notifications in app or browser settings.</span>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={handleEnablePermission}
+                  disabled={isRequesting}
+                  className="h-7 px-2.5 rounded-lg text-[10px] font-bold shrink-0"
+                >
+                  Retry
+                </Button>
               </div>
             ) : permission === "default" ? (
               <>

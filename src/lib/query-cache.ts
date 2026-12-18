@@ -8,7 +8,7 @@ const CACHE_VERSION = 3;
 const MAX_PERSIST_AGE_MS = 24 * 60 * 60 * 1000;
 const MAX_ENTRIES = 50;
 const MAX_STORAGE_BYTES = 1_500_000; // ~1.5 MB soft cap to avoid QuotaExceededError
-const PUBLIC_ROOT_KEYS = new Set(["semesters", "semester", "subjects", "subject", "notices"]);
+const PUBLIC_ROOT_KEYS = new Set(["semesters", "semester", "subjects", "subject"]);
 
 interface CachedEntry {
   key: readonly unknown[];

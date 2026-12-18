@@ -5,8 +5,12 @@ export type NotificationPermissionState = "unsupported" | "default" | "granted" 
 
 const DEVICE_ID_KEY = "notescsbs_notif_device_id";
 const PROMPT_DISMISSED_KEY = "notescsbs_push_prompt_dismissed";
+const PROMPT_LAST_ASKED_KEY = "notescsbs_push_prompt_last_asked";
+const PROMPT_SESSION_KEY = "notescsbs_push_prompt_session_dismissed";
+const PROMPT_COOLDOWN_MS = 6 * 60 * 60 * 1000; // Re-ask after 6 hours or on next fresh app launch if still ungranted
 const LAST_READ_KEY = "notescsbs_notif_last_read";
 const NATIVE_PERM_CACHE_KEY = "notescsbs_native_notif_perm";
+const LAST_SYNC_KEY = "notescsbs_notif_last_sync_ms";
 
 export function getNotificationPermissionState(): NotificationPermissionState {
   if (Capacitor.isNativePlatform()) {
@@ -285,7 +289,19 @@ export function markAllNotificationsRead(timestamp = Date.now()): void {
 
 export function isPushPromptDismissed(): boolean {
   try {
-    return localStorage.getItem(PROMPT_DISMISSED_KEY) === "true";
+    // Clear legacy permanent suppression so ungranted users are asked again if not allowed
+    localStorage.removeItem(PROMPT_DISMISSED_KEY);
+    if (sessionStorage.getItem(PROMPT_SESSION_KEY) === "true") {
+      return true;
+    }
+    if (Capacitor.isNativePlatform()) {
+      // On mobile app, re-ask on each fresh launch until notifications are allowed
+      return false;
+    }
+    const rawLastAsked = localStorage.getItem(PROMPT_LAST_ASKED_KEY);
+    if (!rawLastAsked) return false;
+    const elapsed = Date.now() - parseInt(rawLastAsked, 10);
+    return Number.isFinite(elapsed) && elapsed < PROMPT_COOLDOWN_MS;
   } catch {
     return false;
   }
@@ -293,7 +309,26 @@ export function isPushPromptDismissed(): boolean {
 
 export function dismissPushPrompt(): void {
   try {
-    localStorage.setItem(PROMPT_DISMISSED_KEY, "true");
+    localStorage.removeItem(PROMPT_DISMISSED_KEY);
+    sessionStorage.setItem(PROMPT_SESSION_KEY, "true");
+    localStorage.setItem(PROMPT_LAST_ASKED_KEY, String(Date.now()));
+  } catch {
+    // ignore storage error
+  }
+}
+
+export function getLastNotificationSyncTime(): number {
+  try {
+    const raw = localStorage.getItem(LAST_SYNC_KEY);
+    return raw ? parseInt(raw, 10) || 0 : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function setLastNotificationSyncTime(timestamp = Date.now()): void {
+  try {
+    localStorage.setItem(LAST_SYNC_KEY, String(timestamp));
   } catch {
     // ignore storage error
   }

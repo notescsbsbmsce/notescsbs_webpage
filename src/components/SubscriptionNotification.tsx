@@ -1,9 +1,15 @@
 import { useState, useEffect } from "react";
+import { Capacitor } from "@capacitor/core";
 import { X, Mail, CheckCircle2 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { insertPublicSubscriber } from "@/lib/public-rest";
+import {
+  EMAIL_SUBSCRIBED_EVENT,
+  insertPublicSubscriber,
+  isEmailAlreadySubscribed,
+  markEmailSubscribed,
+} from "@/lib/public-rest";
 
 export function SubscriptionNotification() {
   const [isVisible, setIsVisible] = useState(false);
@@ -13,20 +19,36 @@ export function SubscriptionNotification() {
   const { toast } = useToast();
 
   useEffect(() => {
-    // Check if user has already seen or subscribed
-    const hasSeenNotification = localStorage.getItem("hasSeenSubscription");
-    if (!hasSeenNotification) {
-      // Show notification after 3 seconds of entering the page
-      const timer = setTimeout(() => {
-        setIsVisible(true);
-      }, 3000);
-      return () => clearTimeout(timer);
+    const onSubscribed = () => {
+      setIsVisible(false);
+    };
+    window.addEventListener(EMAIL_SUBSCRIBED_EVENT, onSubscribed);
+    window.addEventListener("storage", onSubscribed);
+
+    // Do not show email popup in the native mobile app or if user already subscribed/dismissed
+    if (Capacitor.isNativePlatform() || isEmailAlreadySubscribed()) {
+      return () => {
+        window.removeEventListener(EMAIL_SUBSCRIBED_EVENT, onSubscribed);
+        window.removeEventListener("storage", onSubscribed);
+      };
     }
+
+    const timer = setTimeout(() => {
+      if (!isEmailAlreadySubscribed()) {
+        setIsVisible(true);
+      }
+    }, 3000);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener(EMAIL_SUBSCRIBED_EVENT, onSubscribed);
+      window.removeEventListener("storage", onSubscribed);
+    };
   }, []);
 
   const handleDismiss = () => {
     setIsVisible(false);
-    localStorage.setItem("hasSeenSubscription", "true");
+    markEmailSubscribed();
   };
 
   const handleSubscribe = async (e: React.FormEvent) => {
@@ -60,17 +82,17 @@ export function SubscriptionNotification() {
       }
       
       setIsSuccess(true);
-      localStorage.setItem("hasSeenSubscription", "true");
+      markEmailSubscribed();
       setTimeout(() => {
         setIsVisible(false);
-      }, 5000);
+      }, 3000);
 
     } catch (err) {
       setIsSuccess(true);
-      localStorage.setItem("hasSeenSubscription", "true");
+      markEmailSubscribed();
       setTimeout(() => {
         setIsVisible(false);
-      }, 5000);
+      }, 3000);
     } finally {
       setIsSubmitting(false);
     }

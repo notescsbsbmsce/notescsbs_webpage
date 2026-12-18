@@ -226,15 +226,21 @@ async function tryEdgeCatalog<T>(query: string): Promise<T | null> {
   }
 }
 
-async function fetchRest<T>(target: RestTarget, pathAndQuery: string): Promise<T> {
+async function fetchRest<T>(
+  target: RestTarget,
+  pathAndQuery: string,
+  init?: RequestInit
+): Promise<T> {
   if (!target.url || !target.key) {
     throw new Error("Supabase REST configuration missing");
   }
   const res = await fetch(`${target.url}/rest/v1/${pathAndQuery}`, {
+    ...init,
     headers: {
       apikey: target.key,
       Authorization: `Bearer ${target.key}`,
       Accept: "application/json",
+      ...init?.headers,
     },
   });
   if (!res.ok) {
@@ -340,17 +346,60 @@ export async function fetchPublicSubjectById(
 }
 
 export async function fetchPublicNotices(): Promise<NoticeRecord[]> {
-  const cached = await tryEdgeCatalog<NoticeRecord[]>("type=notices");
-  if (cached) return cached;
+  const { primary, secondary } = getTargets();
+  const path = "notices?select=*&order=created_at.desc";
 
-  const { primary } = getTargets();
   try {
-    return await fetchRest<NoticeRecord[]>(primary, "notices?select=*&order=created_at.desc");
+    const queries = [
+      fetchRest<NoticeRecord[]>(primary, path, { cache: "no-store" }),
+      ...(secondary ? [fetchRest<NoticeRecord[]>(secondary, path, { cache: "no-store" })] : []),
+    ];
+    const results = await Promise.allSettled(queries);
+    const merged: NoticeRecord[] = [];
+    let anySuccess = false;
+
+    for (const res of results) {
+      if (res.status === "fulfilled" && Array.isArray(res.value)) {
+        anySuccess = true;
+        merged.push(...res.value);
+      }
+    }
+
+    if (anySuccess) {
+      return Array.from(new Map(merged.map((n) => [n.id, n])).values()).sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
+    }
+
+    const edgeFallback = await tryEdgeCatalog<NoticeRecord[]>("type=notices");
+    return edgeFallback || [];
   } catch (err) {
     if (err instanceof Error && err.message.includes("404")) {
       return [];
     }
+    const edgeFallback = await tryEdgeCatalog<NoticeRecord[]>("type=notices").catch(() => null);
+    if (edgeFallback) return edgeFallback;
     throw err;
+  }
+}
+
+export const EMAIL_SUBSCRIBED_EVENT = "notescsbs:email-subscribed";
+const SUBSCRIBED_STORAGE_KEY = "hasSeenSubscription";
+
+export function isEmailAlreadySubscribed(): boolean {
+  try {
+    return localStorage.getItem(SUBSCRIBED_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+export function markEmailSubscribed(): void {
+  try {
+    localStorage.setItem(SUBSCRIBED_STORAGE_KEY, "true");
+    window.dispatchEvent(new CustomEvent(EMAIL_SUBSCRIBED_EVENT));
+  } catch {
+    // ignore storage error
   }
 }
 

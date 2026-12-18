@@ -1,7 +1,14 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useLocation } from "react-router-dom";
-import { fetchPublicSemesters, insertPublicSubscriber } from "@/lib/public-rest";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Capacitor } from "@capacitor/core";
+import {
+  EMAIL_SUBSCRIBED_EVENT,
+  fetchPublicSemesters,
+  insertPublicSubscriber,
+  isEmailAlreadySubscribed,
+  markEmailSubscribed,
+} from "@/lib/public-rest";
 import { Header } from "@/components/Header";
 import { SemesterCard } from "@/components/SemesterCard";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -21,8 +28,21 @@ const HiddenSemesterSEO = lazy(() => import("@/components/seo/HiddenSemesterSEO"
 
 const Index = () => {
   const { toast } = useToast();
+  const navigate = useNavigate();
+  const isNativeApp = Capacitor.isNativePlatform();
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [hasSubscribed, setHasSubscribed] = useState<boolean>(() => isEmailAlreadySubscribed());
+
+  useEffect(() => {
+    const onSubscribed = () => setHasSubscribed(true);
+    window.addEventListener(EMAIL_SUBSCRIBED_EVENT, onSubscribed);
+    window.addEventListener("storage", onSubscribed);
+    return () => {
+      window.removeEventListener(EMAIL_SUBSCRIBED_EVENT, onSubscribed);
+      window.removeEventListener("storage", onSubscribed);
+    };
+  }, []);
 
   const { data: semesters, isLoading, error } = useQuery({
     queryKey: ["semesters"],
@@ -62,7 +82,8 @@ const Index = () => {
         });
       }
       setEmail("");
-      localStorage.setItem("hasSeenSubscription", "true");
+      markEmailSubscribed();
+      setHasSubscribed(true);
     } catch (err) {
       // If local sync fails, we still consider it a success as long as the form is captured
       toast({
@@ -70,7 +91,8 @@ const Index = () => {
         description: "Institutional registry updated successfully.",
       });
       setEmail("");
-      localStorage.setItem("hasSeenSubscription", "true");
+      markEmailSubscribed();
+      setHasSubscribed(true);
     } finally {
       setIsSubmitting(false);
     }
@@ -308,36 +330,15 @@ const Index = () => {
                 Explore Repository
                 <ArrowRight className="ml-2 sm:ml-3 h-4 sm:h-5 w-4 sm:w-5 group-hover:translate-x-1 transition-transform" />
               </Button>
-              <Button size="lg" variant="outline" className="h-12 sm:h-14 px-8 sm:px-12 rounded-2xl border-[1.5px] border-primary/50 bg-primary/5 hover:bg-primary/10 text-primary font-black transition-all shadow-[0_0_20px_rgba(var(--primary),0.2)] hover:shadow-[0_0_30px_rgba(var(--primary),0.4)] w-full sm:w-auto text-sm sm:text-base group" onClick={() => window.location.href = '/notices'}>
+              <Button size="lg" variant="outline" className="h-12 sm:h-14 px-8 sm:px-12 rounded-2xl border-[1.5px] border-primary/50 bg-primary/5 hover:bg-primary/10 text-primary font-black transition-all shadow-[0_0_20px_rgba(var(--primary),0.2)] hover:shadow-[0_0_30px_rgba(var(--primary),0.4)] w-full sm:w-auto text-sm sm:text-base group" onClick={() => navigate("/notices")}>
                 Notice Board
               </Button>
             </div>
           </div>
         </section>
 
-        {/* Feature Highlights */}
-        <section className="container mx-auto px-4 sm:px-6 mb-16 sm:mb-32">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-8">
-            {[
-              { icon: BookOpen, title: "Study Materials", desc: "Hand-picked notes and reference materials for all subjects." },
-              { icon: Zap, title: "Fast Access", desc: "Meticulously organized semester-wise for quick navigation." },
-              { icon: CheckCircle2, title: "Verified Resources", desc: "Quality content verified by students and top contributors." }
-            ].map((feature, i) => (
-              <div key={i} className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-white/[0.02] border border-white/5 hover:border-primary/20 transition-all group">
-                <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                  <feature.icon className="h-6 w-6 text-primary" />
-                </div>
-                <h3 className="text-xl font-bold mb-3">{feature.title}</h3>
-                <p className="text-muted-foreground leading-relaxed">
-                  {feature.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
         {/* Semesters Section */}
-        <section id="semesters" className="container mx-auto px-4 sm:px-6 mb-16 sm:mb-32 scroll-mt-24">
+        <section id="semesters" className="container mx-auto px-4 sm:px-6 mb-16 sm:mb-24 scroll-mt-24">
           <div className="flex flex-col md:flex-row items-center justify-between mb-12 gap-6 text-center md:text-left">
             <div>
               <h2 className="text-2xl sm:text-3xl md:text-4xl font-black mb-3">Course Catalog</h2>
@@ -376,64 +377,91 @@ const Index = () => {
           )}
         </section>
 
-        {/* Premium Subscription Section */}
+        {/* Feature Highlights */}
         <section className="container mx-auto px-4 sm:px-6 mb-16 sm:mb-24">
-          <div className="rounded-2xl sm:rounded-[40px] p-6 sm:p-8 md:p-16 bg-gradient-to-br from-indigo-500/5 via-background to-primary/5 border border-border/40 relative overflow-hidden group shadow-2xl">
-            {/* Background design */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-[100px] opacity-0 group-hover:opacity-100 transition-opacity"></div>
-            
-            <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-12 text-center md:text-left">
-              <div className="max-w-2xl">
-                <div className="flex items-center gap-3 mb-8 justify-center md:justify-start">
-                  <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary border border-primary/20 shadow-xl shadow-primary/5">
-                    <Mail className="h-6 w-6" />
-                  </div>
-                  <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60">Scholarly Broadcast</span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-8">
+            {[
+              { icon: BookOpen, title: "Study Materials", desc: "Hand-picked notes and reference materials for all subjects." },
+              { icon: Zap, title: "Fast Access", desc: "Meticulously organized semester-wise for quick navigation." },
+              { icon: CheckCircle2, title: "Verified Resources", desc: "Quality content verified by students and top contributors." }
+            ].map((feature, i) => (
+              <div key={i} className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-white/[0.02] border border-white/5 hover:border-primary/20 transition-all group">
+                <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                  <feature.icon className="h-6 w-6 text-primary" />
                 </div>
-                
-                <h2 className="text-2xl sm:text-4xl md:text-6xl font-black mb-6 sm:mb-8 leading-[0.95] tracking-tighter uppercase font-serif">
-                  Stay updated with latest <span className="italic italic-none block md:inline text-primary">academic shifts.</span>
-                </h2>
-                
-                <p className="text-sm sm:text-xl text-muted-foreground font-medium opacity-70 leading-relaxed max-w-xl mx-auto md:mx-0">
-                  Join the institutional registry for real-time curriculum notifications and curated resource drops. Verified student enrollment via secured Google Form boards.
+                <h3 className="text-xl font-bold mb-3">{feature.title}</h3>
+                <p className="text-muted-foreground leading-relaxed">
+                  {feature.desc}
                 </p>
               </div>
-              
-              <div className="w-full md:w-auto md:min-w-[400px]">
-                <form onSubmit={handleSubscribe} className="relative flex items-center p-2 rounded-full bg-muted border border-border/40 focus-within:border-primary/50 transition-all shadow-xl">
-                  <Input 
-                    type="email" 
-                    placeholder="Email address" 
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    className="bg-transparent border-none focus-visible:ring-0 h-10 px-6 text-foreground"
-                  />
-                  <Button type="submit" className="rounded-full px-8 h-10 font-bold bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 shadow-lg shadow-primary/30" disabled={isSubmitting}>
-                    {isSubmitting ? "Joining..." : "Join"}
-                  </Button>
-                </form>
-              </div>
-            </div>
+            ))}
           </div>
         </section>
+
+        {/* Premium Subscription Section (hidden once subscribed or inside native mobile app) */}
+        {!isNativeApp && !hasSubscribed && (
+          <section className="container mx-auto px-4 sm:px-6 mb-16 sm:mb-24">
+            <div className="rounded-2xl sm:rounded-[40px] p-6 sm:p-8 md:p-16 bg-gradient-to-br from-indigo-500/5 via-background to-primary/5 border border-border/40 relative overflow-hidden group shadow-2xl">
+              {/* Background design */}
+              <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-[100px] opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              
+              <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-12 text-center md:text-left">
+                <div className="max-w-2xl">
+                  <div className="flex items-center gap-3 mb-8 justify-center md:justify-start">
+                    <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary border border-primary/20 shadow-xl shadow-primary/5">
+                      <Mail className="h-6 w-6" />
+                    </div>
+                    <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60">Scholarly Broadcast</span>
+                  </div>
+                  
+                  <h2 className="text-2xl sm:text-4xl md:text-6xl font-black mb-6 sm:mb-8 leading-[0.95] tracking-tighter uppercase font-serif">
+                    Stay updated with latest <span className="italic italic-none block md:inline text-primary">academic shifts.</span>
+                  </h2>
+                  
+                  <p className="text-sm sm:text-xl text-muted-foreground font-medium opacity-70 leading-relaxed max-w-xl mx-auto md:mx-0">
+                    Join the institutional registry for real-time curriculum notifications and curated resource drops. Verified student enrollment via secured Google Form boards.
+                  </p>
+                </div>
+                
+                <div className="w-full md:w-auto md:min-w-[400px]">
+                  <form onSubmit={handleSubscribe} className="relative flex items-center p-2 rounded-full bg-muted border border-border/40 focus-within:border-primary/50 transition-all shadow-xl">
+                    <Input 
+                      type="email" 
+                      placeholder="Email address" 
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                      className="bg-transparent border-none focus-visible:ring-0 h-10 px-6 text-foreground"
+                    />
+                    <Button type="submit" className="rounded-full px-8 h-10 font-bold bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 shadow-lg shadow-primary/30" disabled={isSubmitting}>
+                      {isSubmitting ? "Joining..." : "Join"}
+                    </Button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
       </main>
       
-      <Suspense fallback={null}>
-        <AEOContent />
-        {matchedSubjectCode ? (
-          <HiddenSubjectSEO subjectCode={matchedSubjectCode} semester={matchedSemesterId || 1} subType={subType} />
-        ) : matchedSemesterId ? (
-          <HiddenSemesterSEO semester={matchedSemesterId} />
-        ) : (
-          <HiddenSEOLayer />
-        )}
-      </Suspense>
+      {!isNativeApp && (
+        <Suspense fallback={null}>
+          <AEOContent />
+          {matchedSubjectCode ? (
+            <HiddenSubjectSEO subjectCode={matchedSubjectCode} semester={matchedSemesterId || 1} subType={subType} />
+          ) : matchedSemesterId ? (
+            <HiddenSemesterSEO semester={matchedSemesterId} />
+          ) : (
+            <HiddenSEOLayer />
+          )}
+        </Suspense>
+      )}
       <Footer />
-      <Suspense fallback={null}>
-        <SubscriptionNotification />
-      </Suspense>
+      {!isNativeApp && !hasSubscribed && (
+        <Suspense fallback={null}>
+          <SubscriptionNotification />
+        </Suspense>
+      )}
     </div>
   );
 };

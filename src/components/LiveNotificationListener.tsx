@@ -84,6 +84,7 @@ export function LiveNotificationListener() {
             description?: string | null;
             type?: string;
           };
+          void queryClient.invalidateQueries({ queryKey: ["notices"] });
           pushItem({
             key: `notice-${row.id}`,
             title: `${row.type || "Notice"}: ${row.title}`,

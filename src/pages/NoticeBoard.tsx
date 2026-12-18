@@ -7,19 +7,53 @@ import { SEOHead } from "@/components/SEOHead";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Calendar, Bell, Download, FileText, Pin, ExternalLink } from "@/components/icons";
+import { Capacitor } from "@capacitor/core";
+import { Calendar, Bell, Download, FileText, Pin, ExternalLink, RefreshCw } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { fetchPublicNotices, isSafeHttpUrl, type NoticeRecord } from "@/lib/public-rest";
+import {
+  extractDriveFileId,
+  fetchPublicNotices,
+  getDriveDownloadUrl,
+  isSafeHttpUrl,
+  optimizeDriveUrl,
+  type NoticeRecord,
+} from "@/lib/public-rest";
+
+const openExternalInNewTab = async (url: string) => {
+  if (!isSafeHttpUrl(url)) return;
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const { Browser } = await import("@capacitor/browser");
+      await Browser.open({ url });
+      return;
+    } catch {
+      // Fallback to window.open
+    }
+  }
+  window.open(url, "_blank", "noopener,noreferrer");
+};
+
+const isImageAttachment = (url: string) => /\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(url.trim());
 
 type Notice = NoticeRecord;
 
 const NoticeBoard = () => {
   const [selectedNotice, setSelectedNotice] = useState<Notice | null>(null);
+  const [activeTypeFilter, setActiveTypeFilter] = useState<string>("all");
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const { data: notices, isLoading, error } = useQuery({
+  const { data: notices, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ["notices"],
     queryFn: fetchPublicNotices,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+  });
+
+  const filteredNotices = (notices || []).filter((n) => {
+    if (activeTypeFilter === "all") return true;
+    return n.type.toLowerCase() === activeTypeFilter;
   });
 
   useEffect(() => {
@@ -87,9 +121,40 @@ const NoticeBoard = () => {
             <h1 className="text-4xl sm:text-6xl font-black tracking-tighter leading-none italic font-serif drop-shadow-sm">
               Digital Notice Board
             </h1>
-            <p className="text-muted-foreground max-w-2xl mx-auto text-lg pt-4 leading-relaxed font-medium">
+            <p className="text-muted-foreground max-w-2xl mx-auto text-base sm:text-lg pt-2 leading-relaxed font-medium">
               Click on any circular, syllabus, or time table to zoom in and view details.
             </p>
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-4">
+              {[
+                { key: "all", label: "All Updates" },
+                { key: "time table", label: "Time Tables" },
+                { key: "syllabus", label: "Syllabus" },
+                { key: "notice", label: "Circulars" },
+              ].map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setActiveTypeFilter(tab.key)}
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all border ${
+                    activeTypeFilter === tab.key
+                      ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/20"
+                      : "bg-background/60 text-muted-foreground border-border hover:text-foreground"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => void refetch()}
+                disabled={isFetching}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border border-border bg-background/60 text-muted-foreground hover:text-foreground transition-all"
+                title="Refresh Notice Board"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? "animate-spin text-primary" : ""}`} />
+                <span>{isFetching ? "Syncing..." : "Refresh"}</span>
+              </button>
+            </div>
           </div>
 
           {/* Notices Grid - "The Board" */}
@@ -107,9 +172,9 @@ const NoticeBoard = () => {
               <div className="text-center py-20 bg-background/50 backdrop-blur-md rounded-2xl">
                 <p className="text-destructive font-medium">Failed to load notices. Please try again later.</p>
               </div>
-            ) : notices && notices.length > 0 ? (
+            ) : filteredNotices.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-10">
-                {notices.map((notice) => {
+                {filteredNotices.map((notice) => {
                   const theme = getNoticeTheme(notice.type);
                   return (
                     <div 
@@ -139,11 +204,27 @@ const NoticeBoard = () => {
                         </h3>
                         
                         <div className="mt-auto pt-4 border-t border-black/10 dark:border-white/10">
-                          <p className="text-xs font-bold text-slate-600 dark:text-slate-400">
-                            {new Date(notice.created_at).toLocaleDateString("en-IN", {
-                              day: "numeric", month: "short", year: "numeric"
-                            })}
-                          </p>
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-xs font-bold text-slate-600 dark:text-slate-400">
+                              {new Date(notice.created_at).toLocaleDateString("en-IN", {
+                                day: "numeric", month: "short", year: "numeric"
+                              })}
+                            </p>
+                            {notice.file_url && isSafeHttpUrl(notice.file_url) && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  void openExternalInNewTab(notice.file_url!);
+                                }}
+                                title="Open attachment in new tab"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                              >
+                                <ExternalLink className="h-3 w-3" />
+                                <span>New Tab</span>
+                              </button>
+                            )}
+                          </div>
                           {notice.description && (
                              <p className="text-sm mt-2 text-slate-700 dark:text-slate-300 line-clamp-2 leading-relaxed">
                                {notice.description}
@@ -168,7 +249,7 @@ const NoticeBoard = () => {
 
       {/* Zoomed-in Notice Modal */}
       <Dialog open={!!selectedNotice} onOpenChange={(open) => !open && setSelectedNotice(null)}>
-        <DialogContent className="sm:max-w-2xl bg-[#faf9f6] dark:bg-slate-900 border-none shadow-2xl rounded-2xl p-0 overflow-hidden">
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto bg-[#faf9f6] dark:bg-slate-900 border-none shadow-2xl rounded-2xl p-0">
           {selectedNotice && (() => {
             const theme = getNoticeTheme(selectedNotice.type);
             return (
@@ -207,19 +288,58 @@ const NoticeBoard = () => {
                     </div>
                   )}
 
-                  {selectedNotice.file_url && isSafeHttpUrl(selectedNotice.file_url) && (
-                    <div className="mt-10 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center gap-4">
-                      <Button 
-                        onClick={() => window.open(selectedNotice.file_url || '', '_blank', 'noopener,noreferrer')}
-                        className="w-full sm:w-auto h-14 px-8 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold shadow-xl shadow-primary/20 gap-3 text-sm transition-all hover:scale-105"
-                      >
-                        <ExternalLink className="h-4 w-4" /> Open Attachment
-                      </Button>
-                      <p className="text-xs font-medium text-muted-foreground text-center sm:text-left">
-                        This notice contains an attached file or document.
-                      </p>
-                    </div>
-                  )}
+                  {selectedNotice.file_url && isSafeHttpUrl(selectedNotice.file_url) && (() => {
+                    const rawUrl = selectedNotice.file_url!;
+                    const embedUrl = optimizeDriveUrl(rawUrl);
+                    const hasDriveId = Boolean(extractDriveFileId(rawUrl));
+                    const isImage = isImageAttachment(rawUrl);
+
+                    return (
+                      <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 space-y-5">
+                        <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-background/60">
+                          {isImage ? (
+                            <img
+                              src={rawUrl}
+                              alt={selectedNotice.title}
+                              className="w-full max-h-[420px] object-contain mx-auto cursor-pointer"
+                              onClick={() => void openExternalInNewTab(rawUrl)}
+                            />
+                          ) : (
+                            <iframe
+                              src={embedUrl}
+                              title={selectedNotice.title}
+                              className="w-full h-[360px] sm:h-[440px] border-0"
+                              loading="lazy"
+                              sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+                            />
+                          )}
+                        </div>
+
+                        <div className="flex flex-col sm:flex-row items-center gap-3">
+                          <Button
+                            type="button"
+                            onClick={() => void openExternalInNewTab(rawUrl)}
+                            className="w-full sm:w-auto h-12 px-7 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold shadow-lg shadow-primary/20 gap-2.5 text-sm transition-all"
+                          >
+                            <ExternalLink className="h-4 w-4" /> Open in New Tab
+                          </Button>
+                          {hasDriveId && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              onClick={() => void openExternalInNewTab(getDriveDownloadUrl(rawUrl))}
+                              className="w-full sm:w-auto h-12 px-6 rounded-xl font-bold gap-2 text-sm"
+                            >
+                              <Download className="h-4 w-4" /> Download
+                            </Button>
+                          )}
+                          <p className="text-xs font-medium text-muted-foreground text-center sm:text-left sm:ml-auto">
+                            Open in new tab for full-screen zoom &amp; scroll.
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
             );
