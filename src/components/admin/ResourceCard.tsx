@@ -1,10 +1,10 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { BookOpen, FileText, GraduationCap, Library, ExternalLink, Copy, Trash2, Pencil } from "@/components/icons";
+import { BookOpen, FileText, FlaskConical, GraduationCap, Library, ExternalLink, Copy, Trash2, Pencil } from "@/components/icons";
 import { useToast } from "@/hooks/use-toast";
 import { isSafeHttpUrl } from "@/lib/admin-utils";
 
-type ResourceType = "notes" | "cie1" | "cie2" | "cie3" | "see" | "book";
+type ResourceType = "notes" | "lab" | "cie1" | "cie2" | "cie3" | "see" | "book";
 
 interface ResourceCardProps {
   id: number;
@@ -22,6 +22,11 @@ const TYPE_CONFIG: Record<ResourceType, { label: string; color: string; icon: Re
     label: "Notes",
     color: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-300/30",
     icon: <BookOpen className="h-4 w-4" />,
+  },
+  lab: {
+    label: "Lab Manual",
+    color: "bg-pink-500/10 text-pink-600 dark:text-pink-400 border-pink-300/30",
+    icon: <FlaskConical className="h-4 w-4" />,
   },
   cie1: {
     label: "CIE-1",

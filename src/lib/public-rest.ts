@@ -4,7 +4,7 @@
  * Vercel Edge CDN caching (/api/catalog) in production with automatic Supabase REST fallback.
  */
 
-export type SubjectMode = "theory" | "lab" | "tutorial";
+export type SubjectMode = "theory" | "integrated" | "lab";
 
 export interface Semester {
   id: number;
@@ -84,10 +84,13 @@ export function normalizeSubjectMode(
 ): SubjectMode {
   if (
     subject.subject_type === "lab" ||
-    subject.subject_type === "tutorial" ||
+    subject.subject_type === "integrated" ||
     subject.subject_type === "theory"
   ) {
     return subject.subject_type;
+  }
+  if (subject.subject_type === "tutorial") {
+    return "integrated";
   }
   return subject.is_lab ? "lab" : "theory";
 }
@@ -96,8 +99,8 @@ export function getSubjectModeLabel(mode: SubjectMode): string {
   switch (mode) {
     case "lab":
       return "Lab Only";
-    case "tutorial":
-      return "Tutorial";
+    case "integrated":
+      return "Integrated (Lab + Theory)";
     default:
       return "Theory";
   }

@@ -57,11 +57,11 @@ export function Header({ hideNav = false }: { hideNav?: boolean }) {
           </div>
         </Link>
 
-        <div className="flex items-center gap-4 sm:gap-6 overflow-hidden">
+        <div className="flex items-center gap-3 sm:gap-5 min-w-0">
           {!isPortalRoute && (
             <nav
               ref={navRef}
-              className="flex items-center gap-1.5 sm:gap-2 p-1 bg-muted/40 rounded-2xl border border-border/50 overflow-x-auto scrollbar-hide cursor-grab select-none max-w-[45vw] sm:max-w-none"
+              className="hidden md:flex items-center gap-1.5 lg:gap-2 p-1 bg-muted/40 rounded-2xl border border-border/50 overflow-x-auto scrollbar-hide cursor-grab select-none"
               onMouseDown={handleMouseDown}
               onMouseUp={handleMouseUp}
               onMouseLeave={handleMouseUp}
@@ -105,7 +105,7 @@ export function Header({ hideNav = false }: { hideNav?: boolean }) {
             </nav>
           )}
 
-          <div className={`flex items-center gap-2 sm:gap-3 shrink-0 ${isPortalRoute ? "" : "pl-2 sm:pl-4 border-l border-border"}`}>
+          <div className={`flex items-center gap-2 sm:gap-3 shrink-0 ${isPortalRoute ? "" : "md:pl-4 md:border-l md:border-border"}`}>
             <ThemeToggle />
           </div>
         </div>

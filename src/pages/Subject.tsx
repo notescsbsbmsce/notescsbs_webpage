@@ -1,4 +1,4 @@
-import { useState, lazy, Suspense } from "react";
+import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { SEOHead, buildBreadcrumbJsonLd } from "@/components/SEOHead";
 import { useQuery } from "@tanstack/react-query";
@@ -16,6 +16,7 @@ import {
   File as FileIcon,
   FileText,
   Code,
+  FlaskConical,
   BookOpen,
   Layers,
   Eye,
@@ -39,7 +40,7 @@ interface Resource {
   id: string;
   title: string;
   file_url: string;
-  type: 'notes' | 'cie1' | 'cie2' | 'cie3' | 'see' | 'book';
+  type: 'notes' | 'lab' | 'cie1' | 'cie2' | 'cie3' | 'see' | 'book';
   unit?: string;
   year: string;
   description?: string;
@@ -69,9 +70,10 @@ export default function Subject() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const subjectId = parseInt(id || "0");
-  const [activeSection, setActiveSection] = useState<"pyq" | "notes" | "books">("notes");
+  const [activeSection, setActiveSection] = useState<"notes" | "lab" | "pyq" | "books">("notes");
   const [selectedUnitFilter, setSelectedUnitFilter] = useState<string>("all");
   const [previewFile, setPreviewFile] = useState<{ url: string; title: string; unit?: string } | null>(null);
+  const initializedSubjectRef = useRef<number | null>(null);
 
   const { data: subject, isLoading } = useQuery({
     queryKey: ["subject", subjectId],
@@ -89,8 +91,23 @@ export default function Subject() {
 
   const resources: Resource[] = subject?.resources || [];
   const noteResources = resources.filter(r => r.type === 'notes').sort((a, b) => (a.unit || '').localeCompare(b.unit || ''));
+  const labResources = resources.filter(r => r.type === 'lab');
   const pyqResources = resources.filter(r => ['cie1', 'cie2', 'cie3', 'see'].includes(r.type));
   const textbookResources = resources.filter(r => r.type === 'book');
+
+  useEffect(() => {
+    if (!subject || initializedSubjectRef.current === subject.id) return;
+    initializedSubjectRef.current = subject.id;
+    const mode = normalizeSubjectMode({ is_lab: !!subject.is_lab, subject_type: subject.subject_type });
+    if (mode === "lab") {
+      const subRes = subject.resources || [];
+      const hasLab = subRes.some((r) => r.type === "lab");
+      const hasNotes = subRes.some((r) => r.type === "notes");
+      setActiveSection(hasLab || !hasNotes ? "lab" : "notes");
+    } else {
+      setActiveSection("notes");
+    }
+  }, [subject]);
 
   // Grouping PYQs by exam cycle (Year + Session)
   const groupPYQs = () => {
@@ -242,7 +259,13 @@ export default function Subject() {
                     {subject?.code || 'CSBS-CORE'}
                   </span>
                   {subjectMode !== "theory" && (
-                    <span className="inline-block px-4 py-1.5 rounded-full bg-amber-500/10 text-[11px] font-black uppercase tracking-widest text-amber-500 shadow-sm border border-amber-500/20">
+                    <span
+                      className={`inline-block px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-widest shadow-sm border ${
+                        subjectMode === "lab"
+                          ? "bg-pink-500/10 text-pink-500 border-pink-500/20"
+                          : "bg-indigo-500/10 text-indigo-500 border-indigo-500/20"
+                      }`}
+                    >
                       {getSubjectModeLabel(subjectMode)}
                     </span>
                   )}
@@ -253,8 +276,8 @@ export default function Subject() {
                 <p className="text-lg text-muted-foreground max-w-3xl leading-relaxed font-medium">
                   {subjectMode === "lab"
                     ? `Centralized lab manuals, experimental procedures, and viva preparation resources for ${subject?.name}.`
-                    : subjectMode === "tutorial"
-                      ? `Centralized tutorial sheets, problem sets, and guided practice notes for ${subject?.name}.`
+                    : subjectMode === "integrated"
+                      ? `Unified access to both theory units, PYQs, textbooks, and practical lab manuals & programs for ${subject?.name}.`
                       : `Centralized access to all academic modules, verified question papers, and textbook references for ${subject?.name}.`}
                 </p>
               </div>
@@ -262,14 +285,26 @@ export default function Subject() {
 
             {/* Filter Buttons Section (Enhanced & Larger) */}
             <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center sm:justify-start gap-2 sm:gap-4 mb-2">
-              <Button 
-                variant={activeSection === "notes" ? "default" : "outline"} 
-                className={`rounded-xl sm:rounded-2xl h-12 sm:h-14 px-4 sm:px-10 font-black uppercase tracking-widest text-[10px] sm:text-[12px] transition-all duration-300 ${activeSection === "notes" ? 'shadow-xl shadow-primary/30 scale-105' : 'hover:bg-muted font-bold'}`}
-                onClick={() => setActiveSection("notes")}
-              >
-                <FileText className="h-4 sm:h-5 w-4 sm:w-5 mr-2 sm:mr-3" />
-                Lecture Notes
-              </Button>
+              {(subjectMode !== "lab" || noteResources.length > 0) && (
+                <Button 
+                  variant={activeSection === "notes" ? "default" : "outline"} 
+                  className={`rounded-xl sm:rounded-2xl h-12 sm:h-14 px-4 sm:px-10 font-black uppercase tracking-widest text-[10px] sm:text-[12px] transition-all duration-300 ${activeSection === "notes" ? 'shadow-xl shadow-primary/30 scale-105' : 'hover:bg-muted font-bold'}`}
+                  onClick={() => setActiveSection("notes")}
+                >
+                  <FileText className="h-4 sm:h-5 w-4 sm:w-5 mr-2 sm:mr-3" />
+                  Lecture Notes
+                </Button>
+              )}
+              {(subjectMode === "integrated" || subjectMode === "lab" || labResources.length > 0) && (
+                <Button 
+                  variant={activeSection === "lab" ? "default" : "outline"} 
+                  className={`rounded-xl sm:rounded-2xl h-12 sm:h-14 px-4 sm:px-10 font-black uppercase tracking-widest text-[10px] sm:text-[12px] transition-all duration-300 ${activeSection === "lab" ? 'shadow-xl shadow-primary/30 scale-105' : 'hover:bg-muted font-bold'}`}
+                  onClick={() => setActiveSection("lab")}
+                >
+                  <FlaskConical className="h-4 sm:h-5 w-4 sm:w-5 mr-2 sm:mr-3" />
+                  Lab Manuals & Programs ({labResources.length})
+                </Button>
+              )}
               <Button 
                 variant={activeSection === "pyq" ? "default" : "outline"} 
                 className={`rounded-xl sm:rounded-2xl h-12 sm:h-14 px-4 sm:px-10 font-black uppercase tracking-widest text-[10px] sm:text-[12px] transition-all duration-300 ${activeSection === "pyq" ? 'shadow-xl shadow-primary/30 scale-105' : 'hover:bg-muted font-bold'}`}
@@ -364,6 +399,56 @@ export default function Subject() {
                       </div>
                     )}
                   </div>
+                </section>
+              )}
+
+              {activeSection === "lab" && (
+                <section className="animate-fade-in space-y-8">
+                  <div className="space-y-2 border-b border-border pb-4">
+                    <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-foreground">
+                      Lab Manuals & Practical Programs
+                    </h2>
+                    <p className="text-sm text-muted-foreground font-medium">
+                      Verified lab sheets, experiment code, and viva preparation files for {subject?.name}.
+                    </p>
+                  </div>
+
+                  {labResources.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                      {labResources.map((res) => (
+                        <button
+                          key={res.id}
+                          onClick={() => setPreviewFile({ url: res.file_url, title: res.title, unit: res.unit })}
+                          className="group text-left p-6 rounded-2xl sm:rounded-3xl bg-card border border-border hover:border-pink-500/40 hover:shadow-xl transition-all flex flex-col justify-between gap-6"
+                        >
+                          <div className="flex items-start justify-between gap-4">
+                            <div className="w-12 h-12 rounded-2xl bg-pink-500/10 text-pink-500 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                              <FlaskConical className="h-6 w-6" />
+                            </div>
+                            <span className="px-2.5 py-1 rounded-full bg-muted text-[9px] font-black uppercase tracking-widest text-muted-foreground">
+                              {getFileExtension(res.file_url)}
+                            </span>
+                          </div>
+                          <div>
+                            <h3 className="font-bold text-base sm:text-lg text-foreground group-hover:text-pink-500 transition-colors leading-snug">
+                              {formatTitle(res.title)}
+                            </h3>
+                            <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1.5">
+                              <Eye className="h-3.5 w-3.5" />
+                              Click to open in viewer
+                            </p>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="py-20 text-center border border-dashed border-border rounded-[40px] bg-white/[0.01]">
+                      <FlaskConical className="h-10 w-10 text-pink-500/40 mx-auto mb-4" />
+                      <p className="text-muted-foreground font-medium">
+                        Lab manuals and practical programs are being curated for this subject.
+                      </p>
+                    </div>
+                  )}
                 </section>
               )}
 

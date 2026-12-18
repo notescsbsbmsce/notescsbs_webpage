@@ -36,8 +36,8 @@ export const AEOContent = () => {
       a: "Scoring well requires balancing computer science subjects (like DSA, DBMS, OS) with business/statistics subjects (like FABS, Business Analytics, OB). Use the cross-disciplinary notes, case studies, and statistical methods guides available on Notes CSBS to master both domains."
     },
     {
-      q: "Does Notes CSBS organize Theory, Lab Only, and Tutorial subjects separately?",
-      a: "Yes. Each semester on Notes CSBS clearly separates Theory Subjects, Tutorial Subjects (problem sets & guided practice), and Practical Laboratories (Lab Only manuals and programs), plus a live Notice Board for circulars, syllabi, and exam timetables."
+      q: "Does Notes CSBS organize Theory, Integrated (Lab + Theory), and Lab Only subjects separately?",
+      a: "Yes. Each semester on Notes CSBS clearly separates Theory Subjects, Integrated Subjects (Lab + Theory courses), and Practical Laboratories (Lab Only manuals and programs), plus a live Notice Board for circulars, syllabi, and exam timetables."
     }
   ];
 

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getSupabaseClient, supabase } from "@/integrations/supabase/client";
 import {
@@ -11,6 +11,7 @@ import {
   type Subject,
   type SubjectMode,
 } from "@/lib/admin-utils";
+import { clearPublicQueryCache } from "@/lib/query-cache";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -142,6 +143,30 @@ export function ResourceWorkspace({
     return visibleSubjects.find((s) => s.id.toString() === selectedSubject) || null;
   }, [visibleSubjects, selectedSubject]);
 
+  const selectedSubjectMode: SubjectMode = useMemo(
+    () => (selectedSubjectObj ? normalizeSubjectMode(selectedSubjectObj) : "theory"),
+    [selectedSubjectObj]
+  );
+
+  const availableResourceTypes: ResourceType[] = useMemo(() => {
+    if (selectedSubjectMode === "lab") {
+      return ["lab", "cie1", "cie2", "cie3", "see", "notes", "book"];
+    }
+    if (selectedSubjectMode === "integrated") {
+      return ["notes", "lab", "cie1", "cie2", "cie3", "see", "book"];
+    }
+    return ["notes", "cie1", "cie2", "cie3", "see", "book"];
+  }, [selectedSubjectMode]);
+
+  useEffect(() => {
+    if (!selectedSubjectObj) return;
+    if (selectedSubjectMode === "lab" && resourceType === "notes") {
+      setResourceType("lab");
+    } else if (selectedSubjectMode === "theory" && resourceType === "lab") {
+      setResourceType("notes");
+    }
+  }, [selectedSubject, selectedSubjectMode, selectedSubjectObj, resourceType]);
+
   const { data: resources, isLoading: isLoadingResources } = useQuery({
     queryKey: ["resources", selectedSubject],
     queryFn: async () => {
@@ -175,6 +200,7 @@ export function ResourceWorkspace({
       queryClient.invalidateQueries({ queryKey: ["all-subjects-admin"] });
       queryClient.invalidateQueries({ queryKey: ["teacher-allotted-subjects"] });
       queryClient.invalidateQueries({ queryKey: ["subject"] });
+      clearPublicQueryCache(queryClient);
     },
     onError: (err: Error) => {
       toast({ title: "Update Failed", description: err.message, variant: "destructive" });
@@ -219,6 +245,7 @@ export function ResourceWorkspace({
       setSelectedFiles([]);
       if (fileInputRef.current) fileInputRef.current.value = "";
       queryClient.invalidateQueries({ queryKey: ["resources", selectedSubject] });
+      clearPublicQueryCache(queryClient);
     },
     onError: (err: Error) => {
       toast({ title: "Deployment Failed", description: err.message, variant: "destructive" });
@@ -236,6 +263,7 @@ export function ResourceWorkspace({
       setIsEditOpen(false);
       setEditResource(null);
       queryClient.invalidateQueries({ queryKey: ["resources", selectedSubject] });
+      clearPublicQueryCache(queryClient);
     },
     onError: (error: Error) => {
       toast({ title: "Update Failed", description: error.message, variant: "destructive" });
@@ -256,6 +284,7 @@ export function ResourceWorkspace({
       toast({ title: "Asset Purged", description: "The resource has been removed from the registry." });
       setDeleteDialog({ open: false, id: 0, title: "" });
       queryClient.invalidateQueries({ queryKey: ["resources", selectedSubject] });
+      clearPublicQueryCache(queryClient);
     },
     onError: (error: Error) => {
       toast({ title: "Purge Failed", description: error.message, variant: "destructive" });
@@ -341,8 +370,8 @@ export function ResourceWorkspace({
             {selectedSubjectObj.code} · {selectedSubjectObj.name}
           </p>
         </div>
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-muted/50 border border-border w-fit">
-          {(["theory", "lab", "tutorial"] as SubjectMode[]).map((m) => (
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-muted/50 border border-border w-fit">
+          {(["theory", "integrated", "lab"] as SubjectMode[]).map((m) => (
             <Button
               key={m}
               type="button"
@@ -456,7 +485,7 @@ export function ResourceWorkspace({
                 Asset Classification
               </Label>
               <div className="flex flex-wrap gap-2">
-                {(["notes", "cie1", "cie2", "cie3", "see", "book"] as ResourceType[]).map(
+                {availableResourceTypes.map(
                   (type) => (
                     <Button
                       key={type}
@@ -469,7 +498,11 @@ export function ResourceWorkspace({
                       }`}
                       onClick={() => setResourceType(type)}
                     >
-                      {type === "notes" ? "Lecture Notes" : type.toUpperCase()}
+                      {type === "notes"
+                        ? "Lecture Notes"
+                        : type === "lab"
+                          ? "Lab Manuals / Programs"
+                          : type.toUpperCase()}
                     </Button>
                   )
                 )}
@@ -722,6 +755,7 @@ export function ResourceWorkspace({
                   <SelectContent className="bg-card border-border rounded-2xl shadow-xl">
                     <SelectItem value="all">ALL CLASSES</SelectItem>
                     <SelectItem value="notes">LECTURE UNITS</SelectItem>
+                    <SelectItem value="lab">LAB MANUALS / PROGRAMS</SelectItem>
                     <SelectItem value="cie1">CIE-1 PAPERS</SelectItem>
                     <SelectItem value="cie2">CIE-2 PAPERS</SelectItem>
                     <SelectItem value="cie3">CIE-3 PAPERS</SelectItem>

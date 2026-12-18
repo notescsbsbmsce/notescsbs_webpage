@@ -315,7 +315,7 @@ export type Database = {
     }
     Enums: {
       app_role: "super_admin" | "admin" | "user"
-      resource_type: "notes" | "cie1" | "cie2" | "cie3" | "see" | "book"
+      resource_type: "notes" | "cie1" | "cie2" | "cie3" | "see" | "book" | "lab"
     }
     CompositeTypes: {
       [_ in never]: never

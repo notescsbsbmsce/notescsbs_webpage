@@ -9,6 +9,7 @@ import {
   type Subject,
   type SubjectMode,
 } from "@/lib/admin-utils";
+import { clearPublicQueryCache } from "@/lib/query-cache";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,7 +41,7 @@ import {
   ChevronDown,
   ChevronUp,
   FlaskConical,
-  GraduationCap,
+  Layers,
   Loader2,
   Pencil,
   Plus,
@@ -174,6 +175,7 @@ export function SubjectManager({
     queryClient.invalidateQueries({ queryKey: ["units"] });
     queryClient.invalidateQueries({ queryKey: ["all-resources"] });
     queryClient.invalidateQueries({ queryKey: ["admin-subject-permissions"] });
+    clearPublicQueryCache(queryClient);
   };
 
   const addSubjectMutation = useMutation({
@@ -322,8 +324,8 @@ export function SubjectManager({
         </h1>
         <p className="text-muted-foreground font-medium max-w-2xl">
           {isSuperAdmin
-            ? "Add, edit, or remove subjects across semesters and switch any subject between Theory, Lab Only, or Tutorial."
-            : "View your allotted subjects and switch whether a subject is Theory, Lab Only, or Tutorial."}
+            ? "Add, edit, or remove subjects across semesters and switch any subject between Theory, Integrated (Lab + Theory), or Lab Only."
+            : "View your allotted subjects and switch whether a subject is Theory, Integrated (Lab + Theory), or Lab Only."}
         </p>
       </div>
 
@@ -395,8 +397,8 @@ export function SubjectManager({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="theory">Theory</SelectItem>
+                    <SelectItem value="integrated">Integrated (Lab + Theory)</SelectItem>
                     <SelectItem value="lab">Lab Only</SelectItem>
-                    <SelectItem value="tutorial">Tutorial</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -473,8 +475,8 @@ export function SubjectManager({
                   <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
                     {mode === "lab" ? (
                       <FlaskConical className="h-5 w-5" />
-                    ) : mode === "tutorial" ? (
-                      <GraduationCap className="h-5 w-5" />
+                    ) : mode === "integrated" ? (
+                      <Layers className="h-5 w-5" />
                     ) : (
                       <BookOpen className="h-5 w-5" />
                     )}
@@ -491,8 +493,8 @@ export function SubjectManager({
                         className={
                           mode === "lab"
                             ? "bg-pink-500/15 text-pink-500 border-pink-500/30 text-[10px]"
-                            : mode === "tutorial"
-                              ? "bg-amber-500/15 text-amber-500 border-amber-500/30 text-[10px]"
+                            : mode === "integrated"
+                              ? "bg-indigo-500/15 text-indigo-500 border-indigo-500/30 text-[10px]"
                               : "bg-primary/10 text-primary border-primary/20 text-[10px]"
                         }
                         variant="outline"
@@ -519,7 +521,7 @@ export function SubjectManager({
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <div className="flex items-center gap-1 p-1 rounded-xl bg-muted/50 border border-border">
-                    {(["theory", "lab", "tutorial"] as SubjectMode[]).map((m) => (
+                    {(["theory", "integrated", "lab"] as SubjectMode[]).map((m) => (
                       <Button
                         key={m}
                         type="button"
@@ -614,8 +616,8 @@ export function SubjectManager({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="theory">Theory</SelectItem>
+                  <SelectItem value="integrated">Integrated (Lab + Theory)</SelectItem>
                   <SelectItem value="lab">Lab Only</SelectItem>
-                  <SelectItem value="tutorial">Tutorial</SelectItem>
                 </SelectContent>
               </Select>
             </div>

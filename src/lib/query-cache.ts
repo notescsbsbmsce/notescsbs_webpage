@@ -1,8 +1,8 @@
 import type { QueryClient } from "@tanstack/react-query";
 
-const LEGACY_CACHE_KEY = "notescsbs_public_cache_v1";
-const CACHE_KEY = "notescsbs_public_cache_v2";
-const CACHE_VERSION = 2;
+const LEGACY_CACHE_KEY = "notescsbs_public_cache_v2";
+const CACHE_KEY = "notescsbs_public_cache_v3";
+const CACHE_VERSION = 3;
 // Keep cached snapshots up to 24h for instant 0ms stale-while-revalidate hydration;
 // React Query's 10m staleTime still triggers silent background revalidation when > 10m old.
 const MAX_PERSIST_AGE_MS = 24 * 60 * 60 * 1000;
@@ -31,6 +31,7 @@ function isPublicCacheableKey(queryKey: readonly unknown[]): boolean {
  */
 export function hydratePublicQueryCache(queryClient: QueryClient): void {
   try {
+    localStorage.removeItem("notescsbs_public_cache_v1");
     localStorage.removeItem(LEGACY_CACHE_KEY);
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return;

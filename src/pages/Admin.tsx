@@ -22,7 +22,7 @@ import {
   Crown,
   FilePlus,
   FlaskConical,
-  GraduationCap,
+  Layers,
   Library,
   Loader2,
   LogOut,
@@ -333,8 +333,8 @@ const Admin = () => {
                         <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
                           {mode === "lab" ? (
                             <FlaskConical className="h-4 w-4" />
-                          ) : mode === "tutorial" ? (
-                            <GraduationCap className="h-4 w-4" />
+                          ) : mode === "integrated" ? (
+                            <Layers className="h-4 w-4" />
                           ) : (
                             <BookOpen className="h-4 w-4" />
                           )}

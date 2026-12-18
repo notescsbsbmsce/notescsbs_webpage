@@ -1,4 +1,4 @@
-import { ChevronRight, FlaskConical, GraduationCap } from "@/components/icons";
+import { ChevronRight, FlaskConical, Layers } from "@/components/icons";
 import { useViewTransition } from "@/hooks/useViewTransition";
 import { useQueryClient } from "@tanstack/react-query";
 import { fetchPublicSubjectById, getSubjectModeLabel, normalizeSubjectMode } from "@/lib/public-rest";
@@ -39,8 +39,8 @@ export function SubjectCard({ id, name, code, isLab, subjectType }: SubjectCardP
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-all">
           {mode === "lab" ? (
             <FlaskConical className="h-4 w-4" />
-          ) : mode === "tutorial" ? (
-            <GraduationCap className="h-4 w-4" />
+          ) : mode === "integrated" ? (
+            <Layers className="h-4 w-4" />
           ) : (
             <span className="text-sm font-semibold">
               {code.charAt(0)}

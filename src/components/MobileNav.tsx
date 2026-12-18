@@ -19,7 +19,7 @@ export function MobileNav() {
   ];
 
   return (
-    <nav className="md:hidden fixed bottom-4 left-4 right-4 z-50 bg-background/80 backdrop-blur-xl border border-border/50 flex justify-around items-center h-16 rounded-2xl shadow-2xl shadow-primary/10 px-6 safe-area-inset-bottom animate-in slide-in-from-bottom-10 duration-500">
+    <nav className="md:hidden fixed bottom-3 left-3 right-3 z-50 bg-background/85 backdrop-blur-xl border border-border/50 flex justify-around items-center h-16 rounded-2xl shadow-2xl shadow-primary/10 px-2 sm:px-6 safe-area-inset-bottom animate-in slide-in-from-bottom-10 duration-500">
       {navItems.map((item) => {
         const isActive = location.pathname === item.href;
         
@@ -30,7 +30,7 @@ export function MobileNav() {
               href={item.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex flex-col items-center gap-1.5 text-muted-foreground hover:text-primary transition-all px-3 py-2 rounded-xl active:scale-90"
+              className="flex flex-col items-center gap-1 text-muted-foreground hover:text-primary transition-all px-2.5 sm:px-3 py-1.5 rounded-xl active:scale-90"
             >
               {item.icon}
               <span className="text-[10px] font-bold uppercase tracking-wider">{item.label}</span>
@@ -42,7 +42,7 @@ export function MobileNav() {
           <Link
             key={item.label}
             to={item.href}
-            className={`flex flex-col items-center gap-1.5 transition-all px-3 py-2 rounded-xl active:scale-90 relative ${
+            className={`flex flex-col items-center gap-1 transition-all px-2.5 sm:px-3 py-1.5 rounded-xl active:scale-90 relative ${
               isActive ? "text-primary font-bold" : "text-muted-foreground hover:text-primary"
             }`}
           >

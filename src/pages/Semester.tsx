@@ -72,7 +72,7 @@ const Semester = () => {
 
   const isLoading = semesterLoading || subjectsLoading;
   const theorySubjects = subjects?.filter((s) => normalizeSubjectMode(s) === "theory") || [];
-  const tutorialSubjects = subjects?.filter((s) => normalizeSubjectMode(s) === "tutorial") || [];
+  const integratedSubjects = subjects?.filter((s) => normalizeSubjectMode(s) === "integrated") || [];
   const labSubjects = subjects?.filter((s) => normalizeSubjectMode(s) === "lab") || [];
 
   // Extract semester number for display
@@ -192,35 +192,35 @@ const Semester = () => {
             </section>
             )}
 
-            {tutorialSubjects.length > 0 && (
+            {integratedSubjects.length > 0 && (
               <section>
-                <div className="flex items-center justify-between mb-10 border-b border-amber-500/20 pb-4">
-                  <h2 className="text-2xl md:text-3xl font-black italic font-serif text-amber-500">Tutorial Subjects</h2>
-                  <span className="text-[10px] font-black tracking-[0.2em] text-muted-foreground uppercase">{tutorialSubjects.length} Tutorial Units</span>
+                <div className="flex items-center justify-between mb-10 border-b border-indigo-500/20 pb-4">
+                  <h2 className="text-2xl md:text-3xl font-black italic font-serif text-indigo-500">Integrated Subjects (Lab + Theory)</h2>
+                  <span className="text-[10px] font-black tracking-[0.2em] text-muted-foreground uppercase">{integratedSubjects.length} Integrated Courses</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-                  {tutorialSubjects.map((subject) => (
+                  {integratedSubjects.map((subject) => (
                     <RouterLink
                       key={subject.id}
                       to={`/subject/${subject.id}`}
-                      className="group relative p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-card border-l-4 border-l-amber-500 border border-border hover:border-amber-500/40 hover:shadow-2xl transition-all flex flex-col justify-between overflow-hidden"
+                      className="group relative p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-card border-l-4 border-l-indigo-500 border border-border hover:border-indigo-500/40 hover:shadow-2xl transition-all flex flex-col justify-between overflow-hidden"
                     >
                       <div className="relative z-10">
                         <div className="flex items-center justify-between mb-6">
-                          <span className="text-[10px] font-bold text-amber-500 tracking-widest uppercase">{subject.code}</span>
-                          <div className="text-amber-500/70 group-hover:text-amber-500 transition-colors">
-                            <GraduationCap className="h-5 w-5" />
+                          <span className="text-[10px] font-bold text-indigo-500 tracking-widest uppercase">{subject.code}</span>
+                          <div className="text-indigo-500/70 group-hover:text-indigo-500 transition-colors">
+                            <Layers className="h-5 w-5" />
                           </div>
                         </div>
-                        <h3 className="text-xl md:text-2xl font-bold leading-tight mb-8 group-hover:text-amber-500 transition-colors text-foreground">
+                        <h3 className="text-xl md:text-2xl font-bold leading-tight mb-8 group-hover:text-indigo-500 transition-colors text-foreground">
                           {subject.name}
                         </h3>
                       </div>
 
                       <div className="relative z-10 flex flex-wrap gap-2">
-                        <span className="px-3 py-1 rounded-full bg-amber-500/10 text-[9px] font-bold text-amber-500 uppercase tracking-widest">Tutorial</span>
-                        <span className="px-3 py-1 rounded-full bg-muted text-[9px] font-black text-muted-foreground uppercase tracking-widest font-sans">Problem Sets</span>
+                        <span className="px-3 py-1 rounded-full bg-indigo-500/10 text-[9px] font-bold text-indigo-500 uppercase tracking-widest">Integrated</span>
+                        <span className="px-3 py-1 rounded-full bg-muted text-[9px] font-black text-muted-foreground uppercase tracking-widest font-sans">Theory + Lab</span>
                       </div>
                     </RouterLink>
                   ))}
