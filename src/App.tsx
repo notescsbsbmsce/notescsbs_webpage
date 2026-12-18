@@ -1,10 +1,7 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
 import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
-import { ProtectedAdminRoute } from "@/components/ProtectedAdminRoute";
 import { MobileNav } from "@/components/MobileNav";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { hydratePublicQueryCache, subscribePublicQueryCache } from "./lib/query-cache";
@@ -12,19 +9,76 @@ import { hydratePublicQueryCache, subscribePublicQueryCache } from "./lib/query-
 import { useAnalytics } from "./hooks/useAnalytics";
 import Index from "./pages/Index";
 import ScrollToTop from "./components/ScrollToTop";
-import { LiveNotificationListener } from "./components/LiveNotificationListener";
 
-// Remaining pages lazy loaded
-const Admin = lazy(() => import("./pages/Admin"));
-const SuperAdmin = lazy(() => import("./pages/SuperAdmin"));
-const Auth = lazy(() => import("./pages/Auth"));
-const Semester = lazy(() => import("./pages/Semester"));
-const Subject = lazy(() => import("./pages/Subject"));
-const Contributors = lazy(() => import("./pages/Contributors"));
-const Privacy = lazy(() => import("./pages/Privacy"));
-const Keywords = lazy(() => import("./pages/Keywords"));
-const NoticeBoard = lazy(() => import("./pages/NoticeBoard"));
-const NotFound = lazy(() => import("./pages/NotFound"));
+/**
+ * Wraps React.lazy with one-time reload recovery when a deployment invalidates cached chunk hashes.
+ */
+function lazyWithRetry<P extends object = Record<string, never>>(
+  importer: () => Promise<{ default: ComponentType<P> }>,
+  chunkKey: string
+) {
+  return lazy(async () => {
+    const storageKey = `notescsbs_chunk_retry_${chunkKey}`;
+    try {
+      const mod = await importer();
+      try {
+        sessionStorage.removeItem(storageKey);
+      } catch {
+        // ignore storage errors
+      }
+      return mod;
+    } catch (err) {
+      try {
+        if (!sessionStorage.getItem(storageKey)) {
+          sessionStorage.setItem(storageKey, "1");
+          window.location.reload();
+        }
+      } catch {
+        // ignore storage errors
+      }
+      throw err;
+    }
+  });
+}
+
+const ProtectedAdminRoute = lazyWithRetry(
+  () => import("@/components/ProtectedAdminRoute").then((m) => ({ default: m.ProtectedAdminRoute })),
+  "protected-admin-route"
+);
+
+const LiveNotificationListener = lazy(() =>
+  import("./components/LiveNotificationListener").then((m) => ({
+    default: m.LiveNotificationListener,
+  }))
+);
+
+function DeferredLiveNotifications() {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setReady(true), 3000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  if (!ready) return null;
+  return (
+    <Suspense fallback={null}>
+      <LiveNotificationListener />
+    </Suspense>
+  );
+}
+
+// Remaining pages lazy loaded with chunk retry
+const Admin = lazyWithRetry(() => import("./pages/Admin"), "admin");
+const SuperAdmin = lazyWithRetry(() => import("./pages/SuperAdmin"), "super-admin");
+const Auth = lazyWithRetry(() => import("./pages/Auth"), "auth");
+const Semester = lazyWithRetry(() => import("./pages/Semester"), "semester");
+const Subject = lazyWithRetry(() => import("./pages/Subject"), "subject");
+const Contributors = lazyWithRetry(() => import("./pages/Contributors"), "contributors");
+const Privacy = lazyWithRetry(() => import("./pages/Privacy"), "privacy");
+const Keywords = lazyWithRetry(() => import("./pages/Keywords"), "keywords");
+const NoticeBoard = lazyWithRetry(() => import("./pages/NoticeBoard"), "notices");
+const NotFound = lazyWithRetry(() => import("./pages/NotFound"), "not-found");
 
 // Helper to determine if a pathname matches an SEO keyword route
 const isSeoPath = (pathname: string): boolean => {
@@ -108,7 +162,7 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 10 * 60 * 1000,
-      gcTime: 30 * 60 * 1000,
+      gcTime: 60 * 60 * 1000,
       retry: 1,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
@@ -122,38 +176,53 @@ subscribePublicQueryCache(queryClient);
 const App = () => (
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter
-          future={{
-            v7_startTransition: true,
-            v7_relativeSplatPath: true,
-          }}
-        >
-          <AnalyticsWrapper>
-            <ScrollToTop />
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/auth" element={<Suspense fallback={<PageLoader />}><Auth /></Suspense>} />
-              <Route path="/admin" element={<ProtectedAdminRoute requiredRole="admin"><Suspense fallback={<PageLoader />}><Admin /></Suspense></ProtectedAdminRoute>} />
-              <Route path="/super-admin" element={<ProtectedAdminRoute requiredRole="super_admin"><Suspense fallback={<PageLoader />}><SuperAdmin /></Suspense></ProtectedAdminRoute>} />
-              
-              {/* Lazy loaded routes wrapped in Suspense */}
-              <Route path="/semester/:id" element={<Suspense fallback={<PageLoader />}><Semester /></Suspense>} />
-              <Route path="/subject/:id" element={<Suspense fallback={<PageLoader />}><Subject /></Suspense>} />
-              <Route path="/contributors" element={<Suspense fallback={<PageLoader />}><Contributors /></Suspense>} />
-              <Route path="/privacy" element={<Suspense fallback={<PageLoader />}><Privacy /></Suspense>} />
-              <Route path="/keywords" element={<Suspense fallback={<PageLoader />}><Keywords /></Suspense>} />
-              <Route path="/notices" element={<Suspense fallback={<PageLoader />}><NoticeBoard /></Suspense>} />
-              <Route path="/404" element={<Suspense fallback={<PageLoader />}><NotFound /></Suspense>} />
-              <Route path="*" element={<Suspense fallback={<PageLoader />}><NotFound /></Suspense>} />
-            </Routes>
-            <MobileNav />
-            <LiveNotificationListener />
-          </AnalyticsWrapper>
-        </BrowserRouter>
-      </TooltipProvider>
+      <Toaster />
+      <BrowserRouter
+        future={{
+          v7_startTransition: true,
+          v7_relativeSplatPath: true,
+        }}
+      >
+        <AnalyticsWrapper>
+          <ScrollToTop />
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/auth" element={<Suspense fallback={<PageLoader />}><Auth /></Suspense>} />
+            <Route
+              path="/admin"
+              element={
+                <Suspense fallback={<PageLoader />}>
+                  <ProtectedAdminRoute requiredRole="admin">
+                    <Admin />
+                  </ProtectedAdminRoute>
+                </Suspense>
+              }
+            />
+            <Route
+              path="/super-admin"
+              element={
+                <Suspense fallback={<PageLoader />}>
+                  <ProtectedAdminRoute requiredRole="super_admin">
+                    <SuperAdmin />
+                  </ProtectedAdminRoute>
+                </Suspense>
+              }
+            />
+
+            {/* Lazy loaded routes wrapped in Suspense */}
+            <Route path="/semester/:id" element={<Suspense fallback={<PageLoader />}><Semester /></Suspense>} />
+            <Route path="/subject/:id" element={<Suspense fallback={<PageLoader />}><Subject /></Suspense>} />
+            <Route path="/contributors" element={<Suspense fallback={<PageLoader />}><Contributors /></Suspense>} />
+            <Route path="/privacy" element={<Suspense fallback={<PageLoader />}><Privacy /></Suspense>} />
+            <Route path="/keywords" element={<Suspense fallback={<PageLoader />}><Keywords /></Suspense>} />
+            <Route path="/notices" element={<Suspense fallback={<PageLoader />}><NoticeBoard /></Suspense>} />
+            <Route path="/404" element={<Suspense fallback={<PageLoader />}><NotFound /></Suspense>} />
+            <Route path="*" element={<Suspense fallback={<PageLoader />}><NotFound /></Suspense>} />
+          </Routes>
+          <MobileNav />
+          <DeferredLiveNotifications />
+        </AnalyticsWrapper>
+      </BrowserRouter>
     </QueryClientProvider>
   </ErrorBoundary>
 );

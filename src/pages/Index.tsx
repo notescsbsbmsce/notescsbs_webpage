@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "react-router-dom";
-import { fetchSemesters } from "@/lib/admin-utils";
+import { fetchPublicSemesters, insertPublicSubscriber } from "@/lib/public-rest";
 import { Header } from "@/components/Header";
 import { SemesterCard } from "@/components/SemesterCard";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -10,15 +10,14 @@ import { BookOpen, GraduationCap, Mail, Sparkles, ArrowRight, CheckCircle2, Zap 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
 import { SEOHead, buildBreadcrumbJsonLd } from "@/components/SEOHead";
-import { AEOContent } from "@/components/AEOContent";
-import { SubscriptionNotification } from "@/components/SubscriptionNotification";
-import { HiddenSEOLayer } from "@/components/seo/HiddenSEOLayer";
-import { HiddenSubjectSEO } from "@/components/seo/HiddenSubjectSEO";
-import { HiddenSemesterSEO } from "@/components/seo/HiddenSemesterSEO";
-import { SUBJECT_SEO, SEMESTER_SEO } from "@/config/seo-data";
 import { buildOrganizationSchema, buildEducationalOrgSchema, buildWebSiteSchema, buildFAQSchema, buildHowToSchema, buildCourseSchema, buildArticleSchema, buildCollectionPageSchema, buildSiteNavigationSchema, buildDatasetSchema, buildDefinedTermSchema, buildSpeakableSchema, buildSoftwareApplicationSchema } from "@/config/seo-schemas";
+
+const AEOContent = lazy(() => import("@/components/AEOContent").then((m) => ({ default: m.AEOContent })));
+const SubscriptionNotification = lazy(() => import("@/components/SubscriptionNotification").then((m) => ({ default: m.SubscriptionNotification })));
+const HiddenSEOLayer = lazy(() => import("@/components/seo/HiddenSEOLayer").then((m) => ({ default: m.HiddenSEOLayer })));
+const HiddenSubjectSEO = lazy(() => import("@/components/seo/HiddenSubjectSEO").then((m) => ({ default: m.HiddenSubjectSEO })));
+const HiddenSemesterSEO = lazy(() => import("@/components/seo/HiddenSemesterSEO").then((m) => ({ default: m.HiddenSemesterSEO })));
 
 const Index = () => {
   const { toast } = useToast();
@@ -27,9 +26,7 @@ const Index = () => {
 
   const { data: semesters, isLoading, error } = useQuery({
     queryKey: ["semesters"],
-    queryFn: async () => {
-      return await fetchSemesters();
-    },
+    queryFn: fetchPublicSemesters,
   });
 
   const handleSubscribe = async (e: React.FormEvent) => {
@@ -39,24 +36,6 @@ const Index = () => {
     setIsSubmitting(true);
     
     try {
-      // Check if email already exists in our registry
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data: existingUser } = await (supabase.from("subscribers" as any) as any)
-        .select("email")
-        .eq("email", email)
-        .maybeSingle();
-
-      if (existingUser) {
-        toast({
-          title: "Already Registered",
-          description: "This email is already in the institutional registry.",
-        });
-        setEmail("");
-        localStorage.setItem("hasSeenSubscription", "true");
-        setIsSubmitting(false);
-        return;
-      }
-
       // Construct the direct form submission parameters
       const formResponseUrl = "https://docs.google.com/forms/d/e/1FAIpQLSc-uW3LdcGfrmXbL7EC-7SUwNcFSJoIj0gV6XJCA6UVePqshA/formResponse";
       const params = new URLSearchParams();
@@ -70,14 +49,18 @@ const Index = () => {
         mode: "no-cors",
       });
 
-      // Maintain local database synchronization for redundancy
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await (supabase.from("subscribers" as any) as any).insert([{ email }]);
-      
-      toast({
-        title: "Registry Enrollment Complete",
-        description: "Your identity has been securely added to the academic board.",
-      });
+      const status = await insertPublicSubscriber(email);
+      if (status === "duplicate") {
+        toast({
+          title: "Already Registered",
+          description: "This email is already in the institutional registry.",
+        });
+      } else {
+        toast({
+          title: "Registry Enrollment Complete",
+          description: "Your identity has been securely added to the academic board.",
+        });
+      }
       setEmail("");
       localStorage.setItem("hasSeenSubscription", "true");
     } catch (err) {
@@ -98,36 +81,118 @@ const Index = () => {
   const location = useLocation();
   const rawPath = location.pathname.toLowerCase().replace(/^\/|\/$/g, "");
 
-  // Find matching subject or semester
-  let matchedSubjectCode: string | null = null;
-  let matchedSemesterId: number | null = null;
+  const [matchedSeo, setMatchedSeo] = useState<{
+    subjectCode: string | null;
+    semesterId: number | null;
+    title?: string;
+    description?: string;
+    keywords?: string;
+    jsonLd?: Record<string, unknown>[];
+  }>({ subjectCode: null, semesterId: null });
 
-  const semMatch = rawPath.match(/^(\d)(?:st|nd|rd|th)?-sem-notes$/);
-  if (semMatch) {
-    matchedSemesterId = parseInt(semMatch[1]);
-  } else if (rawPath !== "") {
-    for (const [code, seo] of Object.entries(SUBJECT_SEO)) {
-      const slugBase = seo.slug.replace("-notes", "");
-      if (
-        rawPath === seo.slug ||
-        rawPath === `${slugBase}-pyq` ||
-        rawPath === `${slugBase}-important-questions` ||
-        rawPath.startsWith(`${slugBase}-unit-`) ||
-        rawPath.includes(code.toLowerCase()) ||
-        seo.keywords.some(k => rawPath.includes(k.toLowerCase().replace(/\s+/g, "-")))
-      ) {
-        matchedSubjectCode = code;
-        matchedSemesterId = seo.semester;
-        break;
-      }
+  useEffect(() => {
+    let cancelled = false;
+    if (!rawPath) {
+      setMatchedSeo({ subjectCode: null, semesterId: null });
+      return;
     }
-  }
 
-  // Get SEO configuration dynamically based on matched path
-  let seoTitle = "Notes CSBS | BMSCE CSBS Academic Repository | Lecture Notes, PYQs & Study Materials";
-  let seoDescription = "NOTESCSBS is the definitive, meticulously organized repository for CSBS academic assets at BMS College of Engineering. Access lecture notes, previous year question papers (PYQs), and premium study materials for all 8 semesters.";
-  let seoKeywords = aeoKeywords;
-  let seoJsonLd: any[] = [
+    const semMatch = rawPath.match(/^(\d)(?:st|nd|rd|th)?-sem-notes$/);
+    const directSemesterId = semMatch ? parseInt(semMatch[1], 10) : null;
+
+    import("@/config/seo-data").then(({ SUBJECT_SEO, SEMESTER_SEO }) => {
+      if (cancelled) return;
+
+      let matchedSubjectCode: string | null = null;
+      let matchedSemesterId: number | null = directSemesterId;
+
+      if (!directSemesterId) {
+        for (const [code, seo] of Object.entries(SUBJECT_SEO)) {
+          const slugBase = seo.slug.replace("-notes", "");
+          if (
+            rawPath === seo.slug ||
+            rawPath === `${slugBase}-pyq` ||
+            rawPath === `${slugBase}-important-questions` ||
+            rawPath.startsWith(`${slugBase}-unit-`) ||
+            rawPath.includes(code.toLowerCase()) ||
+            seo.keywords.some((k) => rawPath.includes(k.toLowerCase().replace(/\s+/g, "-")))
+          ) {
+            matchedSubjectCode = code;
+            matchedSemesterId = seo.semester;
+            break;
+          }
+        }
+      }
+
+      if (matchedSubjectCode && SUBJECT_SEO[matchedSubjectCode]) {
+        const seoData = SUBJECT_SEO[matchedSubjectCode];
+        setMatchedSeo({
+          subjectCode: matchedSubjectCode,
+          semesterId: matchedSemesterId,
+          title: `${seoData.name} (${seoData.code}) | Notes, PYQs & Books | BMSCE CSBS`,
+          description: seoData.description,
+          keywords: `${seoData.keywords.join(", ")}, ${aeoKeywords}`,
+          jsonLd: [
+            buildBreadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: `Semester ${seoData.semester}`, path: `/semester/${seoData.semester}` },
+              { name: seoData.name, path: `/${seoData.slug}` },
+            ]),
+            buildCourseSchema({
+              name: seoData.name,
+              code: seoData.code,
+              description: seoData.description,
+              semester: seoData.semester,
+              topics: seoData.topics,
+            }),
+            buildFAQSchema(seoData.faqs),
+            buildArticleSchema({
+              title: `${seoData.name} (${seoData.code}) notes, PYQs & books`,
+              description: seoData.description,
+              path: `/${rawPath}`,
+              section: `Semester ${seoData.semester}`,
+              keywords: seoData.keywords,
+            }),
+          ],
+        });
+      } else if (matchedSemesterId && SEMESTER_SEO[matchedSemesterId]) {
+        const seoData = SEMESTER_SEO[matchedSemesterId];
+        setMatchedSeo({
+          subjectCode: null,
+          semesterId: matchedSemesterId,
+          title: `Semester ${matchedSemesterId} | CSBS Notes, PYQs & Study Material | BMSCE NOTESCSBS`,
+          description: seoData.description,
+          keywords: `${seoData.keywords.join(", ")}, ${aeoKeywords}`,
+          jsonLd: [
+            buildBreadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: `Semester ${matchedSemesterId}`, path: `/${rawPath}` },
+            ]),
+            buildCollectionPageSchema({
+              name: `Semester ${matchedSemesterId} | CSBS Notes BMSCE`,
+              description: seoData.description,
+              path: `/${rawPath}`,
+              items: Object.values(SUBJECT_SEO)
+                .filter((s) => s.semester === matchedSemesterId && !s.isLab)
+                .map((s) => ({
+                  name: `${s.name} (${s.code})`,
+                  url: `https://notescsbs.vercel.app/subject/${s.code}`,
+                })),
+            }),
+            buildFAQSchema(seoData.faqs),
+          ],
+        });
+      } else {
+        setMatchedSeo({ subjectCode: null, semesterId: matchedSemesterId });
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [rawPath, aeoKeywords]);
+
+  const defaultJsonLd = useMemo(() => [
     buildOrganizationSchema(),
     buildWebSiteSchema(),
     buildEducationalOrgSchema(),
@@ -146,7 +211,7 @@ const Index = () => {
       { question: "Does Notes CSBS follow VTU syllabus?", answer: "Yes, all materials are aligned with the latest VTU syllabus for CSBS (2022/2021 scheme)." },
       { question: "How to prepare for CSBS exams at BMSCE?", answer: "Use verified notes from Notes CSBS, solve PYQs, focus on important questions, and practice lab programs for CIE and SEE preparation." },
       { question: "What subjects are in CSBS?", answer: "CSBS covers core CS subjects (DSA, DBMS, OS, CN, AI, ML), mathematics (M1-M4), and business subjects (FABS, BA, OB) across 8 semesters." },
-      { question: "Who created Notes CSBS?", answer: "Notes CSBS was created by Tushar Jain with contributions from Ayush Kumar and fellow students at BMS College of Engineering, Bengaluru." },
+      { question: "Who created Notes CSBS?", answer: "Notes CSBS was created by Tushar Jain with contributions from fellow students at BMS College of Engineering, Bengaluru." },
       { question: "Can I download PDFs from Notes CSBS?", answer: "Yes, all study materials are available as downloadable PDFs for offline access." }
     ]),
     buildHowToSchema({
@@ -160,63 +225,14 @@ const Index = () => {
         { name: "Review Important Questions", text: "Focus on frequently asked questions for last-minute preparation." }
       ]
     })
-  ];
+  ], []);
 
-  if (matchedSubjectCode) {
-    const seoData = SUBJECT_SEO[matchedSubjectCode];
-    if (seoData) {
-      seoTitle = `${seoData.name} (${seoData.code}) | Notes, PYQs & Books | BMSCE CSBS`;
-      seoDescription = seoData.description;
-      seoKeywords = `${seoData.keywords.join(", ")}, ${aeoKeywords}`;
-      seoJsonLd = [
-        buildBreadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: `Semester ${seoData.semester}`, path: `/semester/${seoData.semester}` },
-          { name: seoData.name, path: `/${seoData.slug}` }
-        ]),
-        buildCourseSchema({
-          name: seoData.name,
-          code: seoData.code,
-          description: seoData.description,
-          semester: seoData.semester,
-          topics: seoData.topics,
-        }),
-        buildFAQSchema(seoData.faqs),
-        buildArticleSchema({
-          title: `${seoData.name} (${seoData.code}) notes, PYQs & books`,
-          description: seoData.description,
-          path: `/${rawPath}`,
-          section: `Semester ${seoData.semester}`,
-          keywords: seoData.keywords,
-        })
-      ];
-    }
-  } else if (matchedSemesterId) {
-    const seoData = SEMESTER_SEO[matchedSemesterId];
-    if (seoData) {
-      seoTitle = `Semester ${matchedSemesterId} | CSBS Notes, PYQs & Study Material | BMSCE NOTESCSBS`;
-      seoDescription = seoData.description;
-      seoKeywords = `${seoData.keywords.join(", ")}, ${aeoKeywords}`;
-      seoJsonLd = [
-        buildBreadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: `Semester ${matchedSemesterId}`, path: `/${rawPath}` }
-        ]),
-        buildCollectionPageSchema({
-          name: `Semester ${matchedSemesterId} | CSBS Notes BMSCE`,
-          description: seoData.description,
-          path: `/${rawPath}`,
-          items: Object.values(SUBJECT_SEO)
-            .filter(s => s.semester === matchedSemesterId && !s.isLab)
-            .map(s => ({
-              name: `${s.name} (${s.code})`,
-              url: `https://notescsbs.vercel.app/subject/${s.code}`
-            }))
-        }),
-        buildFAQSchema(seoData.faqs)
-      ];
-    }
-  }
+  const matchedSubjectCode = matchedSeo.subjectCode;
+  const matchedSemesterId = matchedSeo.semesterId;
+  const seoTitle = matchedSeo.title || "Notes CSBS | BMSCE CSBS Academic Repository | Lecture Notes, PYQs & Study Materials";
+  const seoDescription = matchedSeo.description || "NOTESCSBS is the definitive, meticulously organized repository for CSBS academic assets at BMS College of Engineering. Access lecture notes, previous year question papers (PYQs), and premium study materials for all 8 semesters.";
+  const seoKeywords = matchedSeo.keywords || aeoKeywords;
+  const seoJsonLd = matchedSeo.jsonLd || defaultJsonLd;
 
   let subType: "notes" | "pyq" | "questions" | "unit1" | "unit2" | "unit3" | "unit4" | "unit5" = "notes";
   if (rawPath.endsWith("-pyq")) {
@@ -225,8 +241,9 @@ const Index = () => {
     subType = "questions";
   } else {
     const unitMatch = rawPath.match(/-unit-(\d)-notes$/);
-    if (unitMatch) {
-      subType = `unit${unitMatch[1]}` as any;
+    const unitNum = unitMatch?.[1];
+    if (unitNum === "1" || unitNum === "2" || unitNum === "3" || unitNum === "4" || unitNum === "5") {
+      subType = `unit${unitNum}`;
     }
   }
 
@@ -244,10 +261,19 @@ const Index = () => {
       <main className="flex-1">
         {/* Premium Hero Section */}
         <section className="relative pt-16 sm:pt-28 pb-20 sm:pb-40 overflow-hidden bg-background">
-          {/* Background Elements - Adaptive */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[600px] bg-gradient-to-b from-primary/10 via-transparent to-transparent opacity-50 blur-[120px] pointer-events-none"></div>
-          <div className="absolute -top-32 -left-32 w-[30rem] h-[30rem] bg-purple-accent/10 rounded-full blur-[160px] pointer-events-none"></div>
-          <div className="absolute top-1/2 -right-32 w-[30rem] h-[30rem] bg-primary/10 rounded-full blur-[160px] pointer-events-none"></div>
+          {/* Background Elements - Adaptive zero-blur radial gradients for fast GPU paint */}
+          <div
+            className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[600px] opacity-60 pointer-events-none"
+            style={{ background: "radial-gradient(ellipse 75% 65% at 50% 0%, hsl(var(--primary) / 0.14), transparent 70%)" }}
+          />
+          <div
+            className="hidden sm:block absolute -top-32 -left-32 w-[30rem] h-[30rem] pointer-events-none"
+            style={{ background: "radial-gradient(circle, hsl(var(--purple-accent) / 0.12), transparent 65%)" }}
+          />
+          <div
+            className="hidden sm:block absolute top-1/2 -right-32 w-[30rem] h-[30rem] pointer-events-none"
+            style={{ background: "radial-gradient(circle, hsl(var(--primary) / 0.12), transparent 65%)" }}
+          />
 
           <div className="container mx-auto px-6 relative z-10 text-center">
             <div className="inline-flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2 rounded-full bg-white/5 border border-white/10 text-primary text-[9px] sm:text-[10px] font-black uppercase tracking-[0.2em] sm:tracking-[0.3em] mb-8 sm:mb-12 animate-fade-in shadow-2xl shadow-black/20">
@@ -394,16 +420,20 @@ const Index = () => {
         </section>
       </main>
       
-      <AEOContent />
-      {matchedSubjectCode ? (
-        <HiddenSubjectSEO subjectCode={matchedSubjectCode} semester={matchedSemesterId || 1} subType={subType} />
-      ) : matchedSemesterId ? (
-        <HiddenSemesterSEO semester={matchedSemesterId} />
-      ) : (
-        <HiddenSEOLayer />
-      )}
+      <Suspense fallback={null}>
+        <AEOContent />
+        {matchedSubjectCode ? (
+          <HiddenSubjectSEO subjectCode={matchedSubjectCode} semester={matchedSemesterId || 1} subType={subType} />
+        ) : matchedSemesterId ? (
+          <HiddenSemesterSEO semester={matchedSemesterId} />
+        ) : (
+          <HiddenSEOLayer />
+        )}
+      </Suspense>
       <Footer />
-      <SubscriptionNotification />
+      <Suspense fallback={null}>
+        <SubscriptionNotification />
+      </Suspense>
     </div>
   );
 };

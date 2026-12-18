@@ -1,4 +1,4 @@
-import React from "react";
+import React, { memo } from "react";
 
 export interface IconProps extends React.SVGProps<SVGSVGElement> {
   size?: number | string;
@@ -7,128 +7,728 @@ export interface IconProps extends React.SVGProps<SVGSVGElement> {
 
 export type SvgIcon = React.FC<IconProps>;
 
-type IconNode = readonly [string, Record<string, string | number>];
-
-function createIcon(nodes: readonly IconNode[]): React.FC<IconProps> {
-  const Icon: React.FC<IconProps> = ({
-    size = 24,
-    strokeWidth = 2,
-    className = "",
-    children,
-    ...props
-  }) => (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-      {...props}
-    >
-      {nodes.map(([tag, attrs], idx) =>
-        React.createElement(tag, { ...attrs, key: idx })
-      )}
-      {children}
-    </svg>
+/**
+ * Factory for custom-authored NOTESCSBS geometric SVG icons.
+ * Uses memoized inline JSX primitives so Rollup cleanly tree-shakes unused icons per route.
+ */
+function makeCustomSvg(
+  displayName: string,
+  render: (props: { strokeWidth: number | string }) => React.ReactNode
+): SvgIcon {
+  const CustomIcon = memo<IconProps>(
+    ({ size = 24, strokeWidth = 2, className = "", children, ...rest }) => (
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={className}
+        aria-hidden="true"
+        {...rest}
+      >
+        {render({ strokeWidth })}
+        {children}
+      </svg>
+    )
   );
-  return Icon;
+  CustomIcon.displayName = displayName;
+  return CustomIcon;
 }
 
-export const Activity = createIcon([["path",{"d":"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"}]]);
-export const AlertTriangle = createIcon([["path",{"d":"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"}],["path",{"d":"M12 9v4"}],["path",{"d":"M12 17h.01"}]]);
-export const ArrowLeft = createIcon([["path",{"d":"m12 19-7-7 7-7"}],["path",{"d":"M19 12H5"}]]);
-export const ArrowRight = createIcon([["path",{"d":"M5 12h14"}],["path",{"d":"m12 5 7 7-7 7"}]]);
-export const Beaker = createIcon([["path",{"d":"M4.5 3h15"}],["path",{"d":"M6 3v16a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V3"}],["path",{"d":"M6 14h12"}]]);
-export const Bell = createIcon([["path",{"d":"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"}],["path",{"d":"M10.3 21a1.94 1.94 0 0 0 3.4 0"}]]);
-export const Book = createIcon([["path",{"d":"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"}]]);
-export const BookMarked = createIcon([["path",{"d":"M10 2v8l3-3 3 3V2"}],["path",{"d":"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"}]]);
-export const BookOpen = createIcon([["path",{"d":"M12 7v14"}],["path",{"d":"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"}]]);
-export const Calendar = createIcon([["path",{"d":"M8 2v4"}],["path",{"d":"M16 2v4"}],["rect",{"width":"18","height":"18","x":"3","y":"4","rx":"2"}],["path",{"d":"M3 10h18"}]]);
-export const Check = createIcon([["path",{"d":"M20 6 9 17l-5-5"}]]);
-export const CheckCircle2 = createIcon([["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"m9 12 2 2 4-4"}]]);
-export const ChevronDown = createIcon([["path",{"d":"m6 9 6 6 6-6"}]]);
-export const ChevronLeft = createIcon([["path",{"d":"m15 18-6-6 6-6"}]]);
-export const ChevronRight = createIcon([["path",{"d":"m9 18 6-6-6-6"}]]);
-export const ChevronUp = createIcon([["path",{"d":"m18 15-6-6-6 6"}]]);
-export const Circle = createIcon([["circle",{"cx":"12","cy":"12","r":"10"}]]);
-export const Clock = createIcon([["circle",{"cx":"12","cy":"12","r":"10"}],["polyline",{"points":"12 6 12 12 16 14"}]]);
-export const Code = createIcon([["polyline",{"points":"16 18 22 12 16 6"}],["polyline",{"points":"8 6 2 12 8 18"}]]);
-export const Compass = createIcon([["path",{"d":"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"}],["circle",{"cx":"12","cy":"12","r":"10"}]]);
-export const Copy = createIcon([["rect",{"width":"14","height":"14","x":"8","y":"8","rx":"2","ry":"2"}],["path",{"d":"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"}]]);
-export const Cpu = createIcon([["rect",{"width":"16","height":"16","x":"4","y":"4","rx":"2"}],["rect",{"width":"6","height":"6","x":"9","y":"9","rx":"1"}],["path",{"d":"M15 2v2"}],["path",{"d":"M15 20v2"}],["path",{"d":"M2 15h2"}],["path",{"d":"M2 9h2"}],["path",{"d":"M20 15h2"}],["path",{"d":"M20 9h2"}],["path",{"d":"M9 2v2"}],["path",{"d":"M9 20v2"}]]);
-export const Crown = createIcon([["path",{"d":"M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"}],["path",{"d":"M5 21h14"}]]);
-export const Database = createIcon([["ellipse",{"cx":"12","cy":"5","rx":"9","ry":"3"}],["path",{"d":"M3 5V19A9 3 0 0 0 21 19V5"}],["path",{"d":"M3 12A9 3 0 0 0 21 12"}]]);
-export const Dot = createIcon([["circle",{"cx":"12.1","cy":"12.1","r":"1"}]]);
-export const Download = createIcon([["path",{"d":"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"}],["polyline",{"points":"7 10 12 15 17 10"}],["line",{"x1":"12","x2":"12","y1":"15","y2":"3"}]]);
-export const ExternalLink = createIcon([["path",{"d":"M15 3h6v6"}],["path",{"d":"M10 14 21 3"}],["path",{"d":"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"}]]);
-export const Eye = createIcon([["path",{"d":"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"}],["circle",{"cx":"12","cy":"12","r":"3"}]]);
-export const EyeOff = createIcon([["path",{"d":"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"}],["path",{"d":"M14.084 14.158a3 3 0 0 1-4.242-4.242"}],["path",{"d":"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"}],["path",{"d":"m2 2 20 20"}]]);
-export const File = createIcon([["path",{"d":"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"}],["path",{"d":"M14 2v4a2 2 0 0 0 2 2h4"}]]);
-export const FileBox = createIcon([["path",{"d":"M14.5 22H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"}],["path",{"d":"M14 2v4a2 2 0 0 0 2 2h4"}],["path",{"d":"M3 13.1a2 2 0 0 0-1 1.76v3.24a2 2 0 0 0 .97 1.78L6 21.7a2 2 0 0 0 2.03.01L11 19.9a2 2 0 0 0 1-1.76V14.9a2 2 0 0 0-.97-1.78L8 11.3a2 2 0 0 0-2.03-.01Z"}],["path",{"d":"M7 17v5"}],["path",{"d":"M11.7 14.2 7 17l-4.7-2.8"}]]);
-export const FileCheck = createIcon([["path",{"d":"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"}],["path",{"d":"M14 2v4a2 2 0 0 0 2 2h4"}],["path",{"d":"m9 15 2 2 4-4"}]]);
-export const FileJson = createIcon([["path",{"d":"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"}],["path",{"d":"M14 2v4a2 2 0 0 0 2 2h4"}],["path",{"d":"M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1"}],["path",{"d":"M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"}]]);
-export const FilePlus = createIcon([["path",{"d":"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"}],["path",{"d":"M14 2v4a2 2 0 0 0 2 2h4"}],["path",{"d":"M9 15h6"}],["path",{"d":"M12 18v-6"}]]);
-export const FileSpreadsheet = createIcon([["path",{"d":"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"}],["path",{"d":"M14 2v4a2 2 0 0 0 2 2h4"}],["path",{"d":"M8 13h2"}],["path",{"d":"M14 13h2"}],["path",{"d":"M8 17h2"}],["path",{"d":"M14 17h2"}]]);
-export const FileText = createIcon([["path",{"d":"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"}],["path",{"d":"M14 2v4a2 2 0 0 0 2 2h4"}],["path",{"d":"M10 9H8"}],["path",{"d":"M16 13H8"}],["path",{"d":"M16 17H8"}]]);
-export const FlaskConical = createIcon([["path",{"d":"M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"}],["path",{"d":"M8.5 2h7"}],["path",{"d":"M7 16h10"}]]);
-export const Github = createIcon([["path",{"d":"M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"}],["path",{"d":"M9 18c-4.51 2-5-2-7-2"}]]);
-export const Globe = createIcon([["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"}],["path",{"d":"M2 12h20"}]]);
-export const GraduationCap = createIcon([["path",{"d":"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"}],["path",{"d":"M22 10v6"}],["path",{"d":"M6 12.5V16a6 3 0 0 0 12 0v-3.5"}]]);
-export const GripVertical = createIcon([["circle",{"cx":"9","cy":"12","r":"1"}],["circle",{"cx":"9","cy":"5","r":"1"}],["circle",{"cx":"9","cy":"19","r":"1"}],["circle",{"cx":"15","cy":"12","r":"1"}],["circle",{"cx":"15","cy":"5","r":"1"}],["circle",{"cx":"15","cy":"19","r":"1"}]]);
-export const Heart = createIcon([["path",{"d":"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"}]]);
-export const HelpCircle = createIcon([["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"}],["path",{"d":"M12 17h.01"}]]);
-export const Home = createIcon([["path",{"d":"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"}],["path",{"d":"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"}]]);
-export const Info = createIcon([["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M12 16v-4"}],["path",{"d":"M12 8h.01"}]]);
-export const KeyRound = createIcon([["path",{"d":"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"}],["circle",{"cx":"16.5","cy":"7.5","r":".5","fill":"currentColor"}]]);
-export const Layers = createIcon([["path",{"d":"m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"}],["path",{"d":"m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"}],["path",{"d":"m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"}]]);
-export const Leaf = createIcon([["path",{"d":"M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"}],["path",{"d":"M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"}]]);
-export const Library = createIcon([["path",{"d":"m16 6 4 14"}],["path",{"d":"M12 6v14"}],["path",{"d":"M8 8v12"}],["path",{"d":"M4 4v16"}]]);
-export const Link = createIcon([["path",{"d":"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"}],["path",{"d":"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"}]]);
-export const Linkedin = createIcon([["path",{"d":"M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"}],["rect",{"width":"4","height":"12","x":"2","y":"9"}],["circle",{"cx":"4","cy":"4","r":"2"}]]);
-export const Loader2 = createIcon([["path",{"d":"M21 12a9 9 0 1 1-6.219-8.56"}]]);
-export const Lock = createIcon([["rect",{"width":"18","height":"11","x":"3","y":"11","rx":"2","ry":"2"}],["path",{"d":"M7 11V7a5 5 0 0 1 10 0v4"}]]);
-export const LogOut = createIcon([["path",{"d":"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"}],["polyline",{"points":"16 17 21 12 16 7"}],["line",{"x1":"21","x2":"9","y1":"12","y2":"12"}]]);
-export const Mail = createIcon([["rect",{"width":"20","height":"16","x":"2","y":"4","rx":"2"}],["path",{"d":"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"}]]);
-export const MapPin = createIcon([["path",{"d":"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"}],["circle",{"cx":"12","cy":"10","r":"3"}]]);
-export const Monitor = createIcon([["rect",{"width":"20","height":"14","x":"2","y":"3","rx":"2"}],["line",{"x1":"8","x2":"16","y1":"21","y2":"21"}],["line",{"x1":"12","x2":"12","y1":"17","y2":"21"}]]);
-export const Moon = createIcon([["path",{"d":"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"}]]);
-export const MoreHorizontal = createIcon([["circle",{"cx":"12","cy":"12","r":"1"}],["circle",{"cx":"19","cy":"12","r":"1"}],["circle",{"cx":"5","cy":"12","r":"1"}]]);
-export const PanelLeft = createIcon([["rect",{"width":"18","height":"18","x":"3","y":"3","rx":"2"}],["path",{"d":"M9 3v18"}]]);
-export const PanelLeftClose = createIcon([["rect",{"width":"18","height":"18","x":"3","y":"3","rx":"2"}],["path",{"d":"M9 3v18"}],["path",{"d":"m16 15-3-3 3-3"}]]);
-export const PanelLeftOpen = createIcon([["rect",{"width":"18","height":"18","x":"3","y":"3","rx":"2"}],["path",{"d":"M9 3v18"}],["path",{"d":"m14 9 3 3-3 3"}]]);
-export const Pencil = createIcon([["path",{"d":"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"}],["path",{"d":"m15 5 4 4"}]]);
-export const Pin = createIcon([["path",{"d":"M12 17v5"}],["path",{"d":"M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"}]]);
-export const Plus = createIcon([["path",{"d":"M5 12h14"}],["path",{"d":"M12 5v14"}]]);
-export const PlusCircle = createIcon([["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M8 12h8"}],["path",{"d":"M12 8v8"}]]);
-export const Presentation = createIcon([["path",{"d":"M2 3h20"}],["path",{"d":"M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"}],["path",{"d":"m7 21 5-5 5 5"}]]);
-export const RefreshCw = createIcon([["path",{"d":"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"}],["path",{"d":"M21 3v5h-5"}],["path",{"d":"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"}],["path",{"d":"M8 16H3v5"}]]);
-export const Save = createIcon([["path",{"d":"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"}],["path",{"d":"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"}],["path",{"d":"M7 3v4a1 1 0 0 0 1 1h7"}]]);
-export const Scale = createIcon([["path",{"d":"m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"}],["path",{"d":"m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"}],["path",{"d":"M7 21h10"}],["path",{"d":"M12 3v18"}],["path",{"d":"M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"}]]);
-export const School = createIcon([["path",{"d":"M14 22v-4a2 2 0 1 0-4 0v4"}],["path",{"d":"m18 10 3.447 1.724a1 1 0 0 1 .553.894V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7.382a1 1 0 0 1 .553-.894L6 10"}],["path",{"d":"M18 5v17"}],["path",{"d":"m4 6 7.106-3.553a2 2 0 0 1 1.788 0L20 6"}],["path",{"d":"M6 5v17"}],["circle",{"cx":"12","cy":"9","r":"2"}]]);
-export const Search = createIcon([["circle",{"cx":"11","cy":"11","r":"8"}],["path",{"d":"m21 21-4.3-4.3"}]]);
-export const Section = createIcon([["path",{"d":"M16 5a4 3 0 0 0-8 0c0 4 8 3 8 7a4 3 0 0 1-8 0"}],["path",{"d":"M8 19a4 3 0 0 0 8 0c0-4-8-3-8-7a4 3 0 0 1 8 0"}]]);
-export const Shield = createIcon([["path",{"d":"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"}]]);
-export const ShieldAlert = createIcon([["path",{"d":"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"}],["path",{"d":"M12 8v4"}],["path",{"d":"M12 16h.01"}]]);
-export const ShieldCheck = createIcon([["path",{"d":"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"}],["path",{"d":"m9 12 2 2 4-4"}]]);
-export const Smartphone = createIcon([["rect",{"width":"14","height":"20","x":"5","y":"2","rx":"2","ry":"2"}],["path",{"d":"M12 18h.01"}]]);
-export const Sparkles = createIcon([["path",{"d":"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"}],["path",{"d":"M20 3v4"}],["path",{"d":"M22 5h-4"}],["path",{"d":"M4 17v2"}],["path",{"d":"M5 18H3"}]]);
-export const Sun = createIcon([["circle",{"cx":"12","cy":"12","r":"4"}],["path",{"d":"M12 2v2"}],["path",{"d":"M12 20v2"}],["path",{"d":"m4.93 4.93 1.41 1.41"}],["path",{"d":"m17.66 17.66 1.41 1.41"}],["path",{"d":"M2 12h2"}],["path",{"d":"M20 12h2"}],["path",{"d":"m6.34 17.66-1.41 1.41"}],["path",{"d":"m19.07 4.93-1.41 1.41"}]]);
-export const Tablet = createIcon([["rect",{"width":"16","height":"20","x":"4","y":"2","rx":"2","ry":"2"}],["line",{"x1":"12","x2":"12.01","y1":"18","y2":"18"}]]);
-export const Terminal = createIcon([["polyline",{"points":"4 17 10 11 4 5"}],["line",{"x1":"12","x2":"20","y1":"19","y2":"19"}]]);
-export const Trash = createIcon([["path",{"d":"M3 6h18"}],["path",{"d":"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"}],["path",{"d":"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"}]]);
-export const Trash2 = createIcon([["path",{"d":"M3 6h18"}],["path",{"d":"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"}],["path",{"d":"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"}],["line",{"x1":"10","x2":"10","y1":"11","y2":"17"}],["line",{"x1":"14","x2":"14","y1":"11","y2":"17"}]]);
-export const TrendingDown = createIcon([["polyline",{"points":"22 17 13.5 8.5 8.5 13.5 2 7"}],["polyline",{"points":"16 17 22 17 22 11"}]]);
-export const TrendingUp = createIcon([["polyline",{"points":"22 7 13.5 15.5 8.5 10.5 2 17"}],["polyline",{"points":"16 7 22 7 22 13"}]]);
-export const Upload = createIcon([["path",{"d":"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"}],["polyline",{"points":"17 8 12 3 7 8"}],["line",{"x1":"12","x2":"12","y1":"3","y2":"15"}]]);
-export const User = createIcon([["path",{"d":"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"}],["circle",{"cx":"12","cy":"7","r":"4"}]]);
-export const UserCog = createIcon([["circle",{"cx":"18","cy":"15","r":"3"}],["circle",{"cx":"9","cy":"7","r":"4"}],["path",{"d":"M10 15H6a4 4 0 0 0-4 4v2"}],["path",{"d":"m21.7 16.4-.9-.3"}],["path",{"d":"m15.2 13.9-.9-.3"}],["path",{"d":"m16.6 18.7.3-.9"}],["path",{"d":"m19.1 12.2.3-.9"}],["path",{"d":"m19.6 18.7-.4-1"}],["path",{"d":"m16.8 12.3-.4-1"}],["path",{"d":"m14.3 16.6 1-.4"}],["path",{"d":"m20.7 13.8 1-.4"}]]);
-export const UserPlus = createIcon([["path",{"d":"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"}],["circle",{"cx":"9","cy":"7","r":"4"}],["line",{"x1":"19","x2":"19","y1":"8","y2":"14"}],["line",{"x1":"22","x2":"16","y1":"11","y2":"11"}]]);
-export const Users = createIcon([["path",{"d":"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"}],["circle",{"cx":"9","cy":"7","r":"4"}],["path",{"d":"M22 21v-2a4 4 0 0 0-3-3.87"}],["path",{"d":"M16 3.13a4 4 0 0 1 0 7.75"}]]);
-export const X = createIcon([["path",{"d":"M18 6 6 18"}],["path",{"d":"m6 6 12 12"}]]);
-export const Zap = createIcon([["path",{"d":"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"}]]);
+export const Activity = makeCustomSvg("Activity", () => (
+  <path d="M2 12h4l2.5-7 4 14 3.5-9 2 2h4" />
+));
+
+export const AlertTriangle = makeCustomSvg("AlertTriangle", () => (
+  <>
+    <path d="M12 3.2 21.2 19.5a1.2 1.2 0 0 1-1.04 1.8H3.84a1.2 1.2 0 0 1-1.04-1.8L12 3.2Z" />
+    <line x1="12" y1="9.5" x2="12" y2="14" />
+    <circle cx="12" cy="17.2" r="0.6" fill="currentColor" />
+  </>
+));
+
+export const ArrowLeft = makeCustomSvg("ArrowLeft", () => (
+  <>
+    <line x1="19" y1="12" x2="5" y2="12" />
+    <polyline points="11.5 5.5 5 12 11.5 18.5" />
+  </>
+));
+
+export const ArrowRight = makeCustomSvg("ArrowRight", () => (
+  <>
+    <line x1="5" y1="12" x2="19" y2="12" />
+    <polyline points="12.5 5.5 19 12 12.5 18.5" />
+  </>
+));
+
+export const Beaker = makeCustomSvg("Beaker", () => (
+  <>
+    <line x1="6" y1="3" x2="18" y2="3" />
+    <path d="M7.5 3v15.5A2.5 2.5 0 0 0 10 21h4a2.5 2.5 0 0 0 2.5-2.5V3" />
+    <line x1="7.5" y1="13.5" x2="16.5" y2="13.5" />
+  </>
+));
+
+export const Bell = makeCustomSvg("Bell", () => (
+  <>
+    <path d="M6.5 9.5a5.5 5.5 0 0 1 11 0c0 4.8 2 6.8 2.5 7.5H4c.5-.7 2.5-2.7 2.5-7.5Z" />
+    <path d="M9.8 19.5a2.3 2.3 0 0 0 4.4 0" />
+  </>
+));
+
+export const Book = makeCustomSvg("Book", () => (
+  <>
+    <path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7.5a2.5 2.5 0 0 1 0-5H20" />
+    <line x1="5" y1="4.5" x2="5" y2="19.5" />
+  </>
+));
+
+export const BookMarked = makeCustomSvg("BookMarked", () => (
+  <>
+    <path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7.5a2.5 2.5 0 0 1 0-5H20" />
+    <line x1="5" y1="4.5" x2="5" y2="19.5" />
+    <polyline points="11 2 11 10 13.5 8 16 10 16 2" />
+  </>
+));
+
+export const BookOpen = makeCustomSvg("BookOpen", () => (
+  <>
+    <path d="M12 6.5c-1.8-1.6-4.5-2.5-8.5-2.5a1 1 0 0 0-1 1v12.5a1 1 0 0 0 1 1c3.8 0 6.5.9 8.5 2.5" />
+    <path d="M12 6.5c1.8-1.6 4.5-2.5 8.5-2.5a1 1 0 0 1 1 1v12.5a1 1 0 0 1-1 1c-3.8 0-6.5.9-8.5 2.5" />
+    <line x1="12" y1="6.5" x2="12" y2="21" />
+  </>
+));
+
+export const Calendar = makeCustomSvg("Calendar", () => (
+  <>
+    <rect x="3" y="4.5" width="18" height="16.5" rx="2.5" />
+    <line x1="3" y1="10" x2="21" y2="10" />
+    <line x1="8" y1="2.5" x2="8" y2="6" />
+    <line x1="16" y1="2.5" x2="16" y2="6" />
+  </>
+));
+
+export const Check = makeCustomSvg("Check", () => (
+  <polyline points="4.5 12.5 9.5 17.5 19.5 6.5" />
+));
+
+export const CheckCircle2 = makeCustomSvg("CheckCircle2", () => (
+  <>
+    <circle cx="12" cy="12" r="9.5" />
+    <polyline points="8.5 12.2 11 14.7 16 9.3" />
+  </>
+));
+
+export const ChevronDown = makeCustomSvg("ChevronDown", () => (
+  <polyline points="6 9 12 15 18 9" />
+));
+
+export const ChevronLeft = makeCustomSvg("ChevronLeft", () => (
+  <polyline points="15 6 9 12 15 18" />
+));
+
+export const ChevronRight = makeCustomSvg("ChevronRight", () => (
+  <polyline points="9 6 15 12 9 18" />
+));
+
+export const ChevronUp = makeCustomSvg("ChevronUp", () => (
+  <polyline points="6 15 12 9 18 15" />
+));
+
+export const Circle = makeCustomSvg("Circle", () => (
+  <circle cx="12" cy="12" r="9.5" />
+));
+
+export const Clock = makeCustomSvg("Clock", () => (
+  <>
+    <circle cx="12" cy="12" r="9.5" />
+    <polyline points="12 6.8 12 12 15.8 14" />
+  </>
+));
+
+export const Code = makeCustomSvg("Code", () => (
+  <>
+    <polyline points="8.5 7 3.5 12 8.5 17" />
+    <polyline points="15.5 7 20.5 12 15.5 17" />
+  </>
+));
+
+export const Compass = makeCustomSvg("Compass", () => (
+  <>
+    <circle cx="12" cy="12" r="9.5" />
+    <polygon points="15.8 8.2 13.8 13.8 8.2 15.8 10.2 10.2 15.8 8.2" />
+  </>
+));
+
+export const Copy = makeCustomSvg("Copy", () => (
+  <>
+    <rect x="8.5" y="8.5" width="12.5" height="12.5" rx="2" />
+    <path d="M5 15.5H4.5a2 2 0 0 1-2-2V4.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2V5" />
+  </>
+));
+
+export const Cpu = makeCustomSvg("Cpu", () => (
+  <>
+    <rect x="5" y="5" width="14" height="14" rx="2" />
+    <rect x="9" y="9" width="6" height="6" rx="1" />
+    <line x1="9" y1="2" x2="9" y2="5" />
+    <line x1="15" y1="2" x2="15" y2="5" />
+    <line x1="9" y1="19" x2="9" y2="22" />
+    <line x1="15" y1="19" x2="15" y2="22" />
+    <line x1="2" y1="9" x2="5" y2="9" />
+    <line x1="2" y1="15" x2="5" y2="15" />
+    <line x1="19" y1="9" x2="22" y2="9" />
+    <line x1="19" y1="15" x2="22" y2="15" />
+  </>
+));
+
+export const Crown = makeCustomSvg("Crown", () => (
+  <>
+    <path d="M3 7.5 6.8 16h10.4L21 7.5l-4.6 3.5L12 4.8 7.6 11 3 7.5Z" />
+    <line x1="5.5" y1="20" x2="18.5" y2="20" />
+  </>
+));
+
+export const Database = makeCustomSvg("Database", () => (
+  <>
+    <ellipse cx="12" cy="5.5" rx="8" ry="2.8" />
+    <path d="M4 5.5v13c0 1.55 3.58 2.8 8 2.8s8-1.25 8-2.8v-13" />
+    <path d="M4 12c0 1.55 3.58 2.8 8 2.8s8-1.25 8-2.8" />
+  </>
+));
+
+export const Dot = makeCustomSvg("Dot", () => (
+  <circle cx="12" cy="12" r="1.8" fill="currentColor" />
+));
+
+export const Download = makeCustomSvg("Download", () => (
+  <>
+    <path d="M4 15.5v3A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-3" />
+    <line x1="12" y1="3.5" x2="12" y2="15" />
+    <polyline points="7.5 11 12 15.5 16.5 11" />
+  </>
+));
+
+export const ExternalLink = makeCustomSvg("ExternalLink", () => (
+  <>
+    <path d="M18 13.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5.5" />
+    <polyline points="15 3 21 3 21 9" />
+    <line x1="10.5" y1="13.5" x2="21" y2="3" />
+  </>
+));
+
+export const Eye = makeCustomSvg("Eye", () => (
+  <>
+    <path d="M2.2 12C4.2 7.8 7.8 5.5 12 5.5S19.8 7.8 21.8 12c-2 4.2-5.6 6.5-9.8 6.5S4.2 16.2 2.2 12Z" />
+    <circle cx="12" cy="12" r="3" />
+  </>
+));
+
+export const EyeOff = makeCustomSvg("EyeOff", () => (
+  <>
+    <path d="M10 6a9.6 9.6 0 0 1 11.8 6 11.4 11.4 0 0 1-2.2 3.2" />
+    <path d="M16.8 17.2A10.2 10.2 0 0 1 2.2 12a11.3 11.3 0 0 1 4.6-4.9" />
+    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+    <line x1="3" y1="3" x2="21" y2="21" />
+  </>
+));
+
+export const File = makeCustomSvg("File", () => (
+  <>
+    <path d="M5.5 3h8.5L19 8v12a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 20V4.5A1.5 1.5 0 0 1 5.5 3Z" />
+    <polyline points="14 3 14 8 19 8" />
+  </>
+));
+
+export const FileBox = makeCustomSvg("FileBox", () => (
+  <>
+    <path d="M14.5 21.5H18a1.5 1.5 0 0 0 1.5-1.5V7.5L14.5 2.5h-8A1.5 1.5 0 0 0 5 4v4.5" />
+    <polyline points="14.5 2.5 14.5 7.5 19.5 7.5" />
+    <polygon points="7.5 11.5 12 14 12 19 7.5 21.5 3 19 3 14 7.5 11.5" />
+    <polyline points="3 14 7.5 16.5 12 14" />
+    <line x1="7.5" y1="16.5" x2="7.5" y2="21.5" />
+  </>
+));
+
+export const FileCheck = makeCustomSvg("FileCheck", () => (
+  <>
+    <path d="M5.5 3h8.5L19 8v12a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 20V4.5A1.5 1.5 0 0 1 5.5 3Z" />
+    <polyline points="14 3 14 8 19 8" />
+    <polyline points="8.5 14.8 10.8 17 15 12.6" />
+  </>
+));
+
+export const FileJson = makeCustomSvg("FileJson", () => (
+  <>
+    <path d="M5.5 3h8.5L19 8v12a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 20V4.5A1.5 1.5 0 0 1 5.5 3Z" />
+    <polyline points="14 3 14 8 19 8" />
+    <path d="M9.8 11.8c-.6 0-.9.4-.9 1v.8c0 .5-.4.8-.9.9.5.1.9.4.9.9v.8c0 .6.3 1 .9 1" />
+    <path d="M13.5 17.2c.6 0 .9-.4.9-1v-.8c0-.5.4-.8.9-.9-.5-.1-.9-.4-.9-.9v-.8c0-.6-.3-1-.9-1" />
+  </>
+));
+
+export const FilePlus = makeCustomSvg("FilePlus", () => (
+  <>
+    <path d="M5.5 3h8.5L19 8v12a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 20V4.5A1.5 1.5 0 0 1 5.5 3Z" />
+    <polyline points="14 3 14 8 19 8" />
+    <line x1="11.5" y1="12" x2="11.5" y2="17.5" />
+    <line x1="8.8" y1="14.75" x2="14.2" y2="14.75" />
+  </>
+));
+
+export const FileSpreadsheet = makeCustomSvg("FileSpreadsheet", () => (
+  <>
+    <path d="M5.5 3h8.5L19 8v12a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 20V4.5A1.5 1.5 0 0 1 5.5 3Z" />
+    <polyline points="14 3 14 8 19 8" />
+    <rect x="7.5" y="12" width="8" height="6" rx="0.8" />
+    <line x1="7.5" y1="15" x2="15.5" y2="15" />
+    <line x1="11.5" y1="12" x2="11.5" y2="18" />
+  </>
+));
+
+export const FileText = makeCustomSvg("FileText", () => (
+  <>
+    <path d="M5.5 3h8.5L19 8v12a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 20V4.5A1.5 1.5 0 0 1 5.5 3Z" />
+    <polyline points="14 3 14 8 19 8" />
+    <line x1="7.5" y1="12.5" x2="15.5" y2="12.5" />
+    <line x1="7.5" y1="16.5" x2="13.5" y2="16.5" />
+  </>
+));
+
+export const FlaskConical = makeCustomSvg("FlaskConical", () => (
+  <>
+    <line x1="8.5" y1="2.5" x2="15.5" y2="2.5" />
+    <path d="M10 2.5v6.2L5 18.8A1.5 1.5 0 0 0 6.35 21h11.3A1.5 1.5 0 0 0 19 18.8L14 8.7V2.5" />
+    <line x1="6.8" y1="15.5" x2="17.2" y2="15.5" />
+  </>
+));
+
+export const Github = makeCustomSvg("Github", () => (
+  <>
+    <path d="M9.5 19c-4 1.3-4-2-5.5-2.4" />
+    <path d="M14.5 21.5v-3.4a3.2 3.2 0 0 0-.9-2.5c2.9-.3 5.9-1.4 5.9-6.2a4.8 4.8 0 0 0-1.3-3.4 4.4 4.4 0 0 0-.1-3.3s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.1 2.4 5.1 2.7 5.1 2.7a4.4 4.4 0 0 0-.1 3.3 4.8 4.8 0 0 0-1.3 3.4c0 4.8 3 5.9 5.9 6.2a3.2 3.2 0 0 0-.9 2.5v3.4" />
+  </>
+));
+
+export const Globe = makeCustomSvg("Globe", () => (
+  <>
+    <circle cx="12" cy="12" r="9.5" />
+    <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
+    <line x1="2.8" y1="12" x2="21.2" y2="12" />
+  </>
+));
+
+export const GraduationCap = makeCustomSvg("GraduationCap", () => (
+  <>
+    <polygon points="12 4.5 2.5 9.2 12 14 21.5 9.2 12 4.5" />
+    <path d="M6.5 11.5v4.8c0 1.6 2.5 3 5.5 3s5.5-1.4 5.5-3v-4.8" />
+    <line x1="20.5" y1="9.7" x2="20.5" y2="16.2" />
+  </>
+));
+
+export const GripVertical = makeCustomSvg("GripVertical", () => (
+  <>
+    <circle cx="9.2" cy="5.5" r="1" fill="currentColor" />
+    <circle cx="9.2" cy="12" r="1" fill="currentColor" />
+    <circle cx="9.2" cy="18.5" r="1" fill="currentColor" />
+    <circle cx="14.8" cy="5.5" r="1" fill="currentColor" />
+    <circle cx="14.8" cy="12" r="1" fill="currentColor" />
+    <circle cx="14.8" cy="18.5" r="1" fill="currentColor" />
+  </>
+));
+
+export const Heart = makeCustomSvg("Heart", () => (
+  <path d="M12 20.2S3.2 14.7 3.2 8.8A4.7 4.7 0 0 1 7.9 4c1.8 0 3.2.9 4.1 2.3C12.9 4.9 14.3 4 16.1 4a4.7 4.7 0 0 1 4.7 4.8c0 5.9-8.8 11.4-8.8 11.4Z" />
+));
+
+export const HelpCircle = makeCustomSvg("HelpCircle", () => (
+  <>
+    <circle cx="12" cy="12" r="9.5" />
+    <path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2.3-2.5 3.8" />
+    <circle cx="12" cy="17.2" r="0.6" fill="currentColor" />
+  </>
+));
+
+export const Home = makeCustomSvg("Home", () => (
+  <>
+    <path d="M3.5 10.5 12 3.5l8.5 7v8.8a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5v-8.8Z" />
+    <path d="M9.5 20.8v-6.3h5v6.3" />
+  </>
+));
+
+export const Info = makeCustomSvg("Info", () => (
+  <>
+    <circle cx="12" cy="12" r="9.5" />
+    <line x1="12" y1="11.2" x2="12" y2="16.5" />
+    <circle cx="12" cy="8" r="0.6" fill="currentColor" />
+  </>
+));
+
+export const KeyRound = makeCustomSvg("KeyRound", () => (
+  <>
+    <circle cx="15.2" cy="8.8" r="4.8" />
+    <path d="M11.6 12.4 3.5 20.5h3.2v-2.8h2.8v-2.8h2.1" />
+    <circle cx="16.4" cy="7.6" r="0.8" fill="currentColor" />
+  </>
+));
+
+export const Layers = makeCustomSvg("Layers", () => (
+  <>
+    <polygon points="12 3 2.5 7.5 12 12 21.5 7.5 12 3" />
+    <polyline points="2.5 12 12 16.5 21.5 12" />
+    <polyline points="2.5 16.5 12 21 21.5 16.5" />
+  </>
+));
+
+export const Leaf = makeCustomSvg("Leaf", () => (
+  <>
+    <path d="M19.5 4.5C11 4.5 5 9.8 5 17a5 5 0 0 0 5 5c7.2 0 12.5-6 9.5-17.5Z" />
+    <path d="M4.5 20.5C7 17 10.5 14 14.5 11.5" />
+  </>
+));
+
+export const Library = makeCustomSvg("Library", () => (
+  <>
+    <line x1="4.5" y1="4.5" x2="4.5" y2="20" />
+    <line x1="9" y1="6.5" x2="9" y2="20" />
+    <line x1="13.5" y1="4.5" x2="13.5" y2="20" />
+    <line x1="17" y1="6" x2="20" y2="20" />
+  </>
+));
+
+export const Link = makeCustomSvg("Link", () => (
+  <>
+    <path d="M10.2 13.8a4.5 4.5 0 0 0 6.4 0l2.8-2.8a4.5 4.5 0 0 0-6.4-6.4l-1.4 1.4" />
+    <path d="M13.8 10.2a4.5 4.5 0 0 0-6.4 0L4.6 13a4.5 4.5 0 0 0 6.4 6.4l1.4-1.4" />
+  </>
+));
+
+export const Linkedin = makeCustomSvg("Linkedin", () => (
+  <>
+    <rect x="2.5" y="9.2" width="3.8" height="11.3" rx="0.6" />
+    <circle cx="4.4" cy="5.2" r="1.8" />
+    <path d="M10 20.5V9.2h3.6v1.6a4.4 4.4 0 0 1 3.7-1.9c2.7 0 4.2 1.8 4.2 5v6.6h-3.8v-5.9c0-1.5-.6-2.4-1.9-2.4s-2 .9-2 2.4v5.9H10Z" />
+  </>
+));
+
+export const Loader2 = makeCustomSvg("Loader2", () => (
+  <path d="M12 3a9 9 0 1 1-7.8 4.5" />
+));
+
+export const Lock = makeCustomSvg("Lock", () => (
+  <>
+    <rect x="4" y="10.5" width="16" height="10" rx="2" />
+    <path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" />
+  </>
+));
+
+export const LogOut = makeCustomSvg("LogOut", () => (
+  <>
+    <path d="M9.5 20.5H5a1.8 1.8 0 0 1-1.8-1.8V5.3A1.8 1.8 0 0 1 5 3.5h4.5" />
+    <line x1="9.5" y1="12" x2="20.5" y2="12" />
+    <polyline points="16.2 7.8 20.5 12 16.2 16.2" />
+  </>
+));
+
+export const Mail = makeCustomSvg("Mail", () => (
+  <>
+    <rect x="2.5" y="4.5" width="19" height="15" rx="2.2" />
+    <polyline points="3.5 6 12 13 20.5 6" />
+  </>
+));
+
+export const MapPin = makeCustomSvg("MapPin", () => (
+  <>
+    <path d="M12 21.2s6.8-5.4 6.8-11a6.8 6.8 0 1 0-13.6 0c0 5.6 6.8 11 6.8 11Z" />
+    <circle cx="12" cy="10" r="2.4" />
+  </>
+));
+
+export const Monitor = makeCustomSvg("Monitor", () => (
+  <>
+    <rect x="2.5" y="3.5" width="19" height="13.5" rx="2" />
+    <line x1="8" y1="20.5" x2="16" y2="20.5" />
+    <line x1="12" y1="17" x2="12" y2="20.5" />
+  </>
+));
+
+export const Moon = makeCustomSvg("Moon", () => (
+  <path d="M13 3.2A8.8 8.8 0 1 0 20.8 15 6.8 6.8 0 0 1 13 3.2Z" />
+));
+
+export const MoreHorizontal = makeCustomSvg("MoreHorizontal", () => (
+  <>
+    <circle cx="5.5" cy="12" r="1.2" fill="currentColor" />
+    <circle cx="12" cy="12" r="1.2" fill="currentColor" />
+    <circle cx="18.5" cy="12" r="1.2" fill="currentColor" />
+  </>
+));
+
+export const PanelLeft = makeCustomSvg("PanelLeft", () => (
+  <>
+    <rect x="3" y="3.5" width="18" height="17" rx="2.2" />
+    <line x1="9" y1="3.5" x2="9" y2="20.5" />
+  </>
+));
+
+export const PanelLeftClose = makeCustomSvg("PanelLeftClose", () => (
+  <>
+    <rect x="3" y="3.5" width="18" height="17" rx="2.2" />
+    <line x1="9" y1="3.5" x2="9" y2="20.5" />
+    <polyline points="16 9.5 13 12 16 14.5" />
+  </>
+));
+
+export const PanelLeftOpen = makeCustomSvg("PanelLeftOpen", () => (
+  <>
+    <rect x="3" y="3.5" width="18" height="17" rx="2.2" />
+    <line x1="9" y1="3.5" x2="9" y2="20.5" />
+    <polyline points="13.5 9.5 16.5 12 13.5 14.5" />
+  </>
+));
+
+export const Pencil = makeCustomSvg("Pencil", () => (
+  <>
+    <path d="M16.8 3.6a1.8 1.8 0 0 1 2.6 0l1 1a1.8 1.8 0 0 1 0 2.6L7.8 19.8 3.2 20.8l1-4.6L16.8 3.6Z" />
+    <line x1="14.5" y1="6" x2="18" y2="9.5" />
+  </>
+));
+
+export const Pin = makeCustomSvg("Pin", () => (
+  <>
+    <path d="M7.5 4h9l-1.3 5.2 2.8 3.3H6l2.8-3.3L7.5 4Z" />
+    <line x1="12" y1="12.5" x2="12" y2="21" />
+  </>
+));
+
+export const Plus = makeCustomSvg("Plus", () => (
+  <>
+    <line x1="12" y1="5" x2="12" y2="19" />
+    <line x1="5" y1="12" x2="19" y2="12" />
+  </>
+));
+
+export const PlusCircle = makeCustomSvg("PlusCircle", () => (
+  <>
+    <circle cx="12" cy="12" r="9.5" />
+    <line x1="12" y1="8" x2="12" y2="16" />
+    <line x1="8" y1="12" x2="16" y2="12" />
+  </>
+));
+
+export const Presentation = makeCustomSvg("Presentation", () => (
+  <>
+    <line x1="2.5" y1="4" x2="21.5" y2="4" />
+    <path d="M4 4v10a1.8 1.8 0 0 0 1.8 1.8h12.4A1.8 1.8 0 0 0 20 14V4" />
+    <line x1="12" y1="15.8" x2="12" y2="20.5" />
+    <polyline points="7.5 20.5 12 15.8 16.5 20.5" />
+  </>
+));
+
+export const RefreshCw = makeCustomSvg("RefreshCw", () => (
+  <>
+    <path d="M20.2 10A8.5 8.5 0 0 0 5 6.8" />
+    <polyline points="20.5 4.2 20.5 9.8 15 9.8" />
+    <path d="M3.8 14A8.5 8.5 0 0 0 19 17.2" />
+    <polyline points="3.5 19.8 3.5 14.2 9 14.2" />
+  </>
+));
+
+export const Save = makeCustomSvg("Save", () => (
+  <>
+    <path d="M4 4.5A1.5 1.5 0 0 1 5.5 3h10.8L20 6.7V19.5A1.5 1.5 0 0 1 18.5 21h-13A1.5 1.5 0 0 1 4 19.5v-15Z" />
+    <rect x="7.5" y="13.5" width="9" height="7.5" />
+    <polyline points="8 3 8 8 15 8 15 3" />
+  </>
+));
+
+export const Scale = makeCustomSvg("Scale", () => (
+  <>
+    <line x1="12" y1="3.5" x2="12" y2="20.5" />
+    <line x1="7" y1="20.5" x2="17" y2="20.5" />
+    <path d="M4 7.5h16" />
+    <path d="M5 7.5 2.8 13.5a2.4 2.4 0 0 0 4.4 0L5 7.5Z" />
+    <path d="M19 7.5 16.8 13.5a2.4 2.4 0 0 0 4.4 0L19 7.5Z" />
+  </>
+));
+
+export const School = makeCustomSvg("School", () => (
+  <>
+    <polygon points="12 3.5 4.5 7.5 4.5 20.5 19.5 20.5 19.5 7.5 12 3.5" />
+    <path d="M2 12.5 4.5 11" />
+    <path d="M22 12.5 19.5 11" />
+    <path d="M9.8 20.5v-4.2a2.2 2.2 0 0 1 4.4 0v4.2" />
+    <circle cx="12" cy="9.5" r="1.6" />
+  </>
+));
+
+export const Search = makeCustomSvg("Search", () => (
+  <>
+    <circle cx="10.8" cy="10.8" r="7.2" />
+    <line x1="16.2" y1="16.2" x2="20.8" y2="20.8" />
+  </>
+));
+
+export const Section = makeCustomSvg("Section", () => (
+  <>
+    <path d="M15.5 6.2c0-1.9-1.6-3.2-3.5-3.2S8.5 4.3 8.5 6.2c0 2.7 7 2.4 7 5.6 0 1.9-1.6 3.2-3.5 3.2s-3.5-1.3-3.5-3.2" />
+    <path d="M8.5 17.8c0 1.9 1.6 3.2 3.5 3.2s3.5-1.3 3.5-3.2c0-2.7-7-2.4-7-5.6 0-1.9 1.6-3.2 3.5-3.2s3.5 1.3 3.5 3.2" />
+  </>
+));
+
+export const Shield = makeCustomSvg("Shield", () => (
+  <path d="M12 2.8 4.2 6v6.2c0 4.6 3.2 8 7.8 9.2 4.6-1.2 7.8-4.6 7.8-9.2V6L12 2.8Z" />
+));
+
+export const ShieldAlert = makeCustomSvg("ShieldAlert", () => (
+  <>
+    <path d="M12 2.8 4.2 6v6.2c0 4.6 3.2 8 7.8 9.2 4.6-1.2 7.8-4.6 7.8-9.2V6L12 2.8Z" />
+    <line x1="12" y1="8.5" x2="12" y2="12.5" />
+    <circle cx="12" cy="15.8" r="0.6" fill="currentColor" />
+  </>
+));
+
+export const ShieldCheck = makeCustomSvg("ShieldCheck", () => (
+  <>
+    <path d="M12 2.8 4.2 6v6.2c0 4.6 3.2 8 7.8 9.2 4.6-1.2 7.8-4.6 7.8-9.2V6L12 2.8Z" />
+    <polyline points="8.8 12.2 11 14.4 15.6 9.8" />
+  </>
+));
+
+export const Smartphone = makeCustomSvg("Smartphone", () => (
+  <>
+    <rect x="6" y="2.5" width="12" height="19" rx="2.2" />
+    <line x1="11.5" y1="18" x2="12.5" y2="18" />
+  </>
+));
+
+export const Sparkles = makeCustomSvg("Sparkles", () => (
+  <>
+    <path d="M12 3.2 13.7 8.3 18.8 10 13.7 11.7 12 16.8 10.3 11.7 5.2 10 10.3 8.3 12 3.2Z" />
+    <line x1="19" y1="16" x2="19" y2="20" />
+    <line x1="17" y1="18" x2="21" y2="18" />
+    <line x1="5" y1="16.5" x2="5" y2="19.5" />
+    <line x1="3.5" y1="18" x2="6.5" y2="18" />
+  </>
+));
+
+export const Sun = makeCustomSvg("Sun", () => (
+  <>
+    <circle cx="12" cy="12" r="4.2" />
+    <line x1="12" y1="2.2" x2="12" y2="4.4" />
+    <line x1="12" y1="19.6" x2="12" y2="21.8" />
+    <line x1="2.2" y1="12" x2="4.4" y2="12" />
+    <line x1="19.6" y1="12" x2="21.8" y2="12" />
+    <line x1="5.1" y1="5.1" x2="6.7" y2="6.7" />
+    <line x1="17.3" y1="17.3" x2="18.9" y2="18.9" />
+    <line x1="5.1" y1="18.9" x2="6.7" y2="17.3" />
+    <line x1="17.3" y1="6.7" x2="18.9" y2="5.1" />
+  </>
+));
+
+export const Tablet = makeCustomSvg("Tablet", () => (
+  <>
+    <rect x="4.5" y="2.5" width="15" height="19" rx="2.2" />
+    <line x1="11.5" y1="18" x2="12.5" y2="18" />
+  </>
+));
+
+export const Terminal = makeCustomSvg("Terminal", () => (
+  <>
+    <polyline points="4.5 6.5 10.5 12 4.5 17.5" />
+    <line x1="12" y1="18" x2="19.5" y2="18" />
+  </>
+));
+
+export const Trash = makeCustomSvg("Trash", () => (
+  <>
+    <line x1="3.5" y1="6" x2="20.5" y2="6" />
+    <path d="M5.8 6l1 13.5A1.5 1.5 0 0 0 8.3 21h7.4a1.5 1.5 0 0 0 1.5-1.5L18.2 6" />
+    <path d="M9 6V3.8A1 1 0 0 1 10 2.8h4a1 1 0 0 1 1 1V6" />
+  </>
+));
+
+export const Trash2 = makeCustomSvg("Trash2", () => (
+  <>
+    <line x1="3.5" y1="6" x2="20.5" y2="6" />
+    <path d="M5.8 6l1 13.5A1.5 1.5 0 0 0 8.3 21h7.4a1.5 1.5 0 0 0 1.5-1.5L18.2 6" />
+    <path d="M9 6V3.8A1 1 0 0 1 10 2.8h4a1 1 0 0 1 1 1V6" />
+    <line x1="10" y1="10.5" x2="10" y2="17" />
+    <line x1="14" y1="10.5" x2="14" y2="17" />
+  </>
+));
+
+export const TrendingDown = makeCustomSvg("TrendingDown", () => (
+  <>
+    <polyline points="2.5 7 9.2 13.5 13.8 9 21 16.5" />
+    <polyline points="15.8 16.5 21 16.5 21 11.3" />
+  </>
+));
+
+export const TrendingUp = makeCustomSvg("TrendingUp", () => (
+  <>
+    <polyline points="2.5 17 9.2 10.5 13.8 15 21 7.5" />
+    <polyline points="15.8 7.5 21 7.5 21 12.7" />
+  </>
+));
+
+export const Upload = makeCustomSvg("Upload", () => (
+  <>
+    <path d="M4 15.5v3A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-3" />
+    <line x1="12" y1="15.5" x2="12" y2="4" />
+    <polyline points="7.5 8.5 12 4 16.5 8.5" />
+  </>
+));
+
+export const User = makeCustomSvg("User", () => (
+  <>
+    <circle cx="12" cy="7.5" r="3.8" />
+    <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" />
+  </>
+));
+
+export const UserCog = makeCustomSvg("UserCog", () => (
+  <>
+    <circle cx="9.2" cy="7.5" r="3.6" />
+    <path d="M3 20a6.2 6.2 0 0 1 7.5-6" />
+    <circle cx="17.2" cy="15.5" r="2.6" />
+    <line x1="17.2" y1="11.2" x2="17.2" y2="12.9" />
+    <line x1="17.2" y1="18.1" x2="17.2" y2="19.8" />
+    <line x1="12.9" y1="15.5" x2="14.6" y2="15.5" />
+    <line x1="19.8" y1="15.5" x2="21.5" y2="15.5" />
+  </>
+));
+
+export const UserPlus = makeCustomSvg("UserPlus", () => (
+  <>
+    <circle cx="9.2" cy="7.5" r="3.8" />
+    <path d="M3 20.5a6.5 6.5 0 0 1 12.4 0" />
+    <line x1="19" y1="8.5" x2="19" y2="14.5" />
+    <line x1="16" y1="11.5" x2="22" y2="11.5" />
+  </>
+));
+
+export const Users = makeCustomSvg("Users", () => (
+  <>
+    <circle cx="9" cy="7.5" r="3.6" />
+    <path d="M2.5 20.5a6.5 6.5 0 0 1 13 0" />
+    <path d="M15.8 4.2a3.5 3.5 0 0 1 0 6.6" />
+    <path d="M21.5 20.5a5.8 5.8 0 0 0-3.5-5.3" />
+  </>
+));
+
+export const X = makeCustomSvg("X", () => (
+  <>
+    <line x1="5.5" y1="5.5" x2="18.5" y2="18.5" />
+    <line x1="18.5" y1="5.5" x2="5.5" y2="18.5" />
+  </>
+));
+
+export const Zap = makeCustomSvg("Zap", () => (
+  <polygon points="13 2.5 4.2 13.5 11.2 13.5 9.8 21.5 19.8 10 12.5 10 13 2.5" />
+));

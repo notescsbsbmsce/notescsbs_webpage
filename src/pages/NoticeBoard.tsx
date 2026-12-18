@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
@@ -9,36 +8,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Skeleton } from "@/components/ui/skeleton";
 import { Calendar, Bell, Download, FileText, Pin, ExternalLink } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { isSafeHttpUrl } from "@/lib/admin-utils";
+import { fetchPublicNotices, isSafeHttpUrl, type NoticeRecord } from "@/lib/public-rest";
 
-interface Notice {
-  id: number;
-  title: string;
-  description: string | null;
-  file_url: string | null;
-  type: string;
-  created_at: string;
-}
+type Notice = NoticeRecord;
 
 const NoticeBoard = () => {
   const [selectedNotice, setSelectedNotice] = useState<Notice | null>(null);
 
   const { data: notices, isLoading, error } = useQuery({
     queryKey: ["notices"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("notices")
-        .select("*")
-        .order("created_at", { ascending: false });
-      
-      if (error) {
-        if (error.code === '42P01') {
-          return [];
-        }
-        throw error;
-      }
-      return data as Notice[];
-    },
+    queryFn: fetchPublicNotices,
   });
 
   const getNoticeTheme = (type: string) => {

@@ -5,13 +5,39 @@
 
 import { supabase, getSupabaseClient, hasSplitDatabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import {
+  extractDriveFileId,
+  getCleanFileExtension,
+  getDriveDownloadUrl,
+  getDriveViewUrl,
+  getSubjectModeLabel,
+  isSafeHttpUrl,
+  normalizeSubjectMode,
+  optimizeDriveUrl,
+  type Semester,
+  type Subject,
+  type SubjectMode,
+} from "@/lib/public-rest";
+
+export {
+  extractDriveFileId,
+  getCleanFileExtension,
+  getDriveDownloadUrl,
+  getDriveViewUrl,
+  getSubjectModeLabel,
+  isSafeHttpUrl,
+  normalizeSubjectMode,
+  optimizeDriveUrl,
+  type Semester,
+  type Subject,
+  type SubjectMode,
+};
 
 // ============================================================
 // TYPE DEFINITIONS
 // ============================================================
 
 export type ResourceType = Database["public"]["Enums"]["resource_type"];
-export type SubjectMode = "theory" | "lab" | "tutorial";
 export type AdminRole = "super_admin" | "admin";
 
 export interface Resource {
@@ -23,39 +49,6 @@ export interface Resource {
   year: number | null;
   subject_id: number;
   created_at: string;
-}
-
-export interface Subject {
-  id: number;
-  name: string;
-  code: string;
-  semester_id: number;
-  is_lab: boolean;
-  subject_type?: SubjectMode | string;
-}
-
-export function normalizeSubjectMode(subject: Pick<Subject, "is_lab" | "subject_type">): SubjectMode {
-  if (subject.subject_type === "lab" || subject.subject_type === "tutorial" || subject.subject_type === "theory") {
-    return subject.subject_type;
-  }
-  return subject.is_lab ? "lab" : "theory";
-}
-
-export function getSubjectModeLabel(mode: SubjectMode): string {
-  switch (mode) {
-    case "lab":
-      return "Lab Only";
-    case "tutorial":
-      return "Tutorial";
-    default:
-      return "Theory";
-  }
-}
-
-export interface Semester {
-  id: number;
-  name: string;
-  order: number;
 }
 
 export interface Unit {
@@ -90,106 +83,6 @@ export function isValidDriveLink(url: string): boolean {
   );
 }
 
-/**
- * Extracts the file ID from various Google Drive URL formats
- */
-export function extractDriveFileId(url: string): string | null {
-  if (!url) return null;
-
-  // Format: /file/d/FILE_ID/...
-  const fileMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-  if (fileMatch) return fileMatch[1];
-
-  // Format: ?id=FILE_ID or &id=FILE_ID
-  const idMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  if (idMatch) return idMatch[1];
-
-  // Format: /document/d/FILE_ID/... (Google Docs)
-  const docMatch = url.match(/\/document\/d\/([a-zA-Z0-9_-]+)/);
-  if (docMatch) return docMatch[1];
-
-  // Format: /presentation/d/FILE_ID/... (Google Slides)
-  const slideMatch = url.match(/\/presentation\/d\/([a-zA-Z0-9_-]+)/);
-  if (slideMatch) return slideMatch[1];
-
-  // Format: /spreadsheets/d/FILE_ID/... (Google Sheets)
-  const sheetMatch = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
-  if (sheetMatch) return sheetMatch[1];
-
-  return null;
-}
-
-/**
- * Extract clean lowercase file extension from URL (ignoring query params & hash)
- */
-export function getCleanFileExtension(url: string): string {
-  if (!url) return "";
-  try {
-    const pathname = new URL(url.trim()).pathname;
-    const lastSeg = pathname.split("/").pop() || "";
-    if (!lastSeg.includes(".")) return "";
-    return (lastSeg.split(".").pop() || "").toLowerCase();
-  } catch {
-    const clean = url.split("?")[0].split("#")[0];
-    const lastSeg = clean.split("/").pop() || "";
-    if (!lastSeg.includes(".")) return "";
-    return (lastSeg.split(".").pop() || "").toLowerCase();
-  }
-}
-
-/**
- * Converts any Google Drive / Docs / Slides / Sheets URL to the optimal embed/preview format
- */
-export function optimizeDriveUrl(url: string): string {
-  const trimmed = url.trim();
-  const fileId = extractDriveFileId(trimmed);
-
-  if (!fileId) return trimmed;
-
-  if (trimmed.includes("docs.google.com/presentation")) {
-    return `https://docs.google.com/presentation/d/${fileId}/embed?start=false&loop=false&delayms=3000`;
-  }
-  if (trimmed.includes("docs.google.com/document")) {
-    return `https://docs.google.com/document/d/${fileId}/preview`;
-  }
-  if (trimmed.includes("docs.google.com/spreadsheets")) {
-    return `https://docs.google.com/spreadsheets/d/${fileId}/preview`;
-  }
-
-  return `https://drive.google.com/file/d/${fileId}/preview`;
-}
-
-/**
- * Converts a Google Drive / Docs / Slides URL to a direct download URL
- */
-export function getDriveDownloadUrl(url: string): string {
-  const trimmed = url.trim();
-  const fileId = extractDriveFileId(trimmed);
-  if (!fileId) return url;
-
-  if (trimmed.includes("docs.google.com/presentation")) {
-    return `https://docs.google.com/presentation/d/${fileId}/export/pptx`;
-  }
-  if (trimmed.includes("docs.google.com/document")) {
-    return `https://docs.google.com/document/d/${fileId}/export?format=pdf`;
-  }
-  if (trimmed.includes("docs.google.com/spreadsheets")) {
-    return `https://docs.google.com/spreadsheets/d/${fileId}/export?format=xlsx`;
-  }
-  return `https://drive.google.com/uc?export=download&id=${fileId}`;
-}
-
-/**
- * Gets the Drive view URL (for opening in browser)
- */
-export function getDriveViewUrl(url: string): string {
-  const fileId = extractDriveFileId(url);
-  if (fileId) {
-    return `https://drive.google.com/file/d/${fileId}/view`;
-  }
-  return url;
-}
-
 // ============================================================
 // VALIDATION UTILITIES
 // ============================================================
@@ -199,18 +92,7 @@ export interface ValidationResult {
   errors: string[];
 }
 
-/**
- * Validate that a URL is an http(s) URL (blocks javascript:, data:, etc.)
- */
-export function isSafeHttpUrl(url: string): boolean {
-  if (!url || typeof url !== "string") return false;
-  try {
-    const parsed = new URL(url.trim());
-    return parsed.protocol === "https:" || parsed.protocol === "http:";
-  } catch {
-    return false;
-  }
-}
+// URL validation helper is re-exported from @/lib/public-rest
 
 /**
  * Extract the object path inside the 'resources' Supabase Storage bucket from a public/signed URL
@@ -526,36 +408,38 @@ export async function fetchResourcesBySubject(subjectId: number, semester: numbe
 }
 
 /**
- * Fetch all semesters
- * Note: Since semesters might be split or duplicated, we fetch from both and merge/deduplicate
+ * Fetch all semesters (parallel across split DBs when configured)
  */
 export async function fetchSemesters() {
   try {
-    const { data: oldSems, error: oldError } = await getSupabaseClient(1)
-      .from("semesters")
-      .select("*")
-      .order("order");
-
-    if (oldError) throw oldError;
-
-    if (hasSplitDatabase) {
-      try {
-        const { data: newSems, error: newError } = await getSupabaseClient(4)
-          .from("semesters")
-          .select("*")
-          .order("order");
-
-        if (!newError && newSems && newSems.length > 0) {
-          const allSems = [...(oldSems || []), ...newSems];
-          const uniqueSems = Array.from(new Map(allSems.map(s => [s.id, s])).values());
-          return uniqueSems.sort((a, b) => a.order - b.order) as Semester[];
-        }
-      } catch (e) {
-        console.warn("Could not fetch semesters from new database:", e);
-      }
+    if (!hasSplitDatabase) {
+      const { data, error } = await getSupabaseClient(1)
+        .from("semesters")
+        .select("*")
+        .order("order");
+      if (error) throw error;
+      return (data || []) as Semester[];
     }
 
-    return (oldSems || []) as Semester[];
+    const [oldRes, newRes] = await Promise.allSettled([
+      getSupabaseClient(1).from("semesters").select("*").order("order"),
+      getSupabaseClient(4).from("semesters").select("*").order("order"),
+    ]);
+
+    const merged: Semester[] = [];
+    if (oldRes.status === "fulfilled" && !oldRes.value.error && oldRes.value.data) {
+      merged.push(...(oldRes.value.data as Semester[]));
+    }
+    if (newRes.status === "fulfilled" && !newRes.value.error && newRes.value.data) {
+      merged.push(...(newRes.value.data as Semester[]));
+    }
+
+    if (merged.length === 0 && oldRes.status === "fulfilled" && oldRes.value.error) {
+      throw oldRes.value.error;
+    }
+
+    const uniqueSems = Array.from(new Map(merged.map((s) => [s.id, s])).values());
+    return uniqueSems.sort((a, b) => a.order - b.order);
   } catch (error) {
     console.error("Supabase Error (fetchSemesters):", error);
     throw error;
@@ -563,29 +447,35 @@ export async function fetchSemesters() {
 }
 
 /**
- * Fetch a single semester by ID, checking both databases only when split hosting is enabled
+ * Fetch a single semester by ID (parallel across split DBs when configured)
  */
 export async function fetchSemesterById(id: number) {
   try {
-    const { data: oldData, error: oldError } = await getSupabaseClient(1)
-      .from("semesters")
-      .select("*")
-      .eq("id", id)
-      .maybeSingle();
-
-    if (oldData || !hasSplitDatabase) {
-      if (oldError) throw oldError;
-      return oldData as Semester;
+    if (!hasSplitDatabase) {
+      const { data, error } = await getSupabaseClient(1)
+        .from("semesters")
+        .select("*")
+        .eq("id", id)
+        .maybeSingle();
+      if (error) throw error;
+      return data as Semester;
     }
 
-    const { data: newData, error: newError } = await getSupabaseClient(4)
-      .from("semesters")
-      .select("*")
-      .eq("id", id)
-      .maybeSingle();
+    const [oldRes, newRes] = await Promise.allSettled([
+      getSupabaseClient(1).from("semesters").select("*").eq("id", id).maybeSingle(),
+      getSupabaseClient(4).from("semesters").select("*").eq("id", id).maybeSingle(),
+    ]);
 
-    if (newError) throw newError;
-    return newData as Semester;
+    if (oldRes.status === "fulfilled" && oldRes.value.data) {
+      return oldRes.value.data as Semester;
+    }
+    if (newRes.status === "fulfilled" && newRes.value.data) {
+      return newRes.value.data as Semester;
+    }
+    if (oldRes.status === "fulfilled" && oldRes.value.error) {
+      throw oldRes.value.error;
+    }
+    return null as unknown as Semester;
   } catch (error) {
     console.error("Supabase Error (fetchSemesterById):", error);
     throw error;
@@ -593,29 +483,43 @@ export async function fetchSemesterById(id: number) {
 }
 
 /**
- * Fetch a single subject by ID, checking both databases only when split hosting is enabled
+ * Fetch a single subject by ID (parallel across split DBs when configured)
  */
 export async function fetchSubjectById(id: number) {
   try {
-    const { data: oldData, error: oldError } = await getSupabaseClient(1)
-      .from("subjects")
-      .select("*, semesters(name, order), resources(*)")
-      .eq("id", id)
-      .maybeSingle();
-
-    if (!hasSplitDatabase || (oldData && Array.isArray((oldData as { resources?: unknown[] }).resources) && (oldData as { resources?: unknown[] }).resources!.length > 0)) {
-      if (oldError) throw oldError;
-      return oldData;
+    if (!hasSplitDatabase) {
+      const { data, error } = await getSupabaseClient(1)
+        .from("subjects")
+        .select("*, semesters(name, order), resources(*)")
+        .eq("id", id)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
     }
 
-    const { data: newData, error: newError } = await getSupabaseClient(4)
-      .from("subjects")
-      .select("*, semesters(name, order), resources(*)")
-      .eq("id", id)
-      .maybeSingle();
+    const [oldRes, newRes] = await Promise.allSettled([
+      getSupabaseClient(1)
+        .from("subjects")
+        .select("*, semesters(name, order), resources(*)")
+        .eq("id", id)
+        .maybeSingle(),
+      getSupabaseClient(4)
+        .from("subjects")
+        .select("*, semesters(name, order), resources(*)")
+        .eq("id", id)
+        .maybeSingle(),
+    ]);
 
-    if (newError) throw newError;
-    return newData || oldData;
+    const oldData = oldRes.status === "fulfilled" ? oldRes.value.data : null;
+    const newData = newRes.status === "fulfilled" ? newRes.value.data : null;
+    const hasResources = (row: unknown) =>
+      !!row && Array.isArray((row as { resources?: unknown[] }).resources) && (row as { resources?: unknown[] }).resources!.length > 0;
+
+    if (hasResources(newData)) return newData;
+    if (hasResources(oldData)) return oldData;
+    if (oldData || newData) return oldData || newData;
+    if (oldRes.status === "fulfilled" && oldRes.value.error) throw oldRes.value.error;
+    return null;
   } catch (error) {
     console.error("Supabase Error (fetchSubjectById):", error);
     throw error;

@@ -32,7 +32,7 @@ import { Footer } from "@/components/Footer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { UniversalFileViewer } from "@/components/UniversalFileViewer";
-import { fetchSubjectById, getCleanFileExtension, getDriveDownloadUrl, getSubjectModeLabel, isSafeHttpUrl, normalizeSubjectMode } from "@/lib/admin-utils";
+import { fetchPublicSubjectById, getCleanFileExtension, getDriveDownloadUrl, getSubjectModeLabel, isSafeHttpUrl, normalizeSubjectMode } from "@/lib/public-rest";
 
 // Types for Supabase response compatibility
 interface Resource {
@@ -76,7 +76,7 @@ export default function Subject() {
   const { data: subject, isLoading } = useQuery({
     queryKey: ["subject", subjectId],
     queryFn: async () => {
-      const data = await fetchSubjectById(subjectId) as unknown as SubjectData;
+      const data = await fetchPublicSubjectById(subjectId) as unknown as SubjectData;
       return data;
     },
     enabled: !!subjectId,

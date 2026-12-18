@@ -4,7 +4,7 @@ import {
   getCleanFileExtension,
   isSafeHttpUrl,
   optimizeDriveUrl,
-} from "@/lib/admin-utils";
+} from "@/lib/public-rest";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Code, Download, ExternalLink, FileText, Info, Loader2, ShieldAlert } from "@/components/icons";
 

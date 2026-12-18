@@ -7,7 +7,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Download, FileSpreadsheet, FileJson } from "@/components/icons";
-import { toast } from "sonner";
+import { useToast } from "@/hooks/use-toast";
 
 interface ExportableData {
   visitors: number;
@@ -84,10 +84,11 @@ function toCSV(data: ExportableData, dateRange: { startDate: string; endDate: st
 
 export function AnalyticsExport({ data, dateRange }: AnalyticsExportProps) {
   const [isExporting, setIsExporting] = useState(false);
+  const { toast } = useToast();
 
   const handleExport = (format: "csv" | "json") => {
     if (!data) {
-      toast.error("No data to export");
+      toast({ title: "No data to export", variant: "destructive" });
       return;
     }
 
@@ -101,9 +102,9 @@ export function AnalyticsExport({ data, dateRange }: AnalyticsExportProps) {
         const json = JSON.stringify({ dateRange, ...data }, null, 2);
         downloadFile(json, `analytics-${timestamp}.json`, "application/json");
       }
-      toast.success(`Analytics exported as ${format.toUpperCase()}`);
+      toast({ title: `Analytics exported as ${format.toUpperCase()}` });
     } catch {
-      toast.error("Failed to export analytics");
+      toast({ title: "Failed to export analytics", variant: "destructive" });
     } finally {
       setIsExporting(false);
     }

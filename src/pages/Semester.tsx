@@ -3,8 +3,8 @@ import { SEOHead, buildBreadcrumbJsonLd } from "@/components/SEOHead";
 import { HiddenSemesterSEO } from "@/components/seo/HiddenSemesterSEO";
 import { buildCollectionPageSchema, buildFAQSchema } from "@/config/seo-schemas";
 import { SEMESTER_SEO, getSubjectsBySemester } from "@/config/seo-data";
-import { useQuery } from "@tanstack/react-query";
-import { fetchSemesterById, fetchSubjectsBySemester, normalizeSubjectMode } from "@/lib/admin-utils";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { fetchPublicSemesterById, fetchPublicSubjectsBySemester, normalizeSubjectMode, type Semester as SemesterRecord } from "@/lib/public-rest";
 import { Header } from "@/components/Header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Footer } from "@/components/Footer";
@@ -42,25 +42,32 @@ const getSubjectIcon = (name: string, isLab: boolean) => {
 const Semester = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const semesterId = parseInt(id || "0");
+
+  // Resolve semester immediately from hydrated ["semesters"] list cache when navigating from Home
+  const cachedSemesterList = queryClient.getQueryData<SemesterRecord[]>(["semesters"]);
+  const seededSemester = cachedSemesterList?.find((s) => s.id === semesterId);
+  const seededUpdatedAt = seededSemester
+    ? queryClient.getQueryState(["semesters"])?.dataUpdatedAt
+    : undefined;
 
   const { data: semester, isLoading: semesterLoading } = useQuery({
     queryKey: ["semester", semesterId],
-    queryFn: async () => {
-      return await fetchSemesterById(semesterId);
-    },
-    staleTime: 5 * 60 * 1000,
+    queryFn: () => fetchPublicSemesterById(semesterId),
+    initialData: seededSemester,
+    initialDataUpdatedAt: seededUpdatedAt,
+    staleTime: 10 * 60 * 1000,
   });
 
   const { data: subjects, isLoading: subjectsLoading } = useQuery({
     queryKey: ["subjects", semesterId],
     queryFn: async () => {
       if (!semester) return [];
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return await fetchSubjectsBySemester(semesterId, (semester as any).order);
+      return await fetchPublicSubjectsBySemester(semesterId, semester.order);
     },
     enabled: !!semester,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 10 * 60 * 1000,
   });
 
   const isLoading = semesterLoading || subjectsLoading;

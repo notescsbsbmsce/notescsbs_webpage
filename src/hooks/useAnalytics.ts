@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { insertPublicAnalyticsEvent } from "@/lib/public-rest";
 
 // Simple unique ID generator to avoid extra dependencies
 const generateSessionId = () => {
@@ -37,20 +37,27 @@ export const useAnalytics = () => {
           referrer: document.referrer || null,
         };
 
-        // We use 'as any' because the table might not be in the generated types yet
-        // but Supabase will still allow the insert if the table exists
-        const { error } = await supabase.from("analytics_events" as any).insert([payload]);
-        
-        if (error) {
-          if (import.meta.env.DEV) {
-            console.warn("Analytics: analytics_events table may be missing.", error.message);
-          }
-        }
+        await insertPublicAnalyticsEvent(payload);
       } catch (err) {
-        console.error("Analytics Error:", err);
+        if (import.meta.env.DEV) {
+          console.error("Analytics Error:", err);
+        }
       }
     };
 
-    trackPageview();
+    const scheduleIdle =
+      typeof window !== "undefined" && "requestIdleCallback" in window
+        ? window.requestIdleCallback
+        : (cb: () => void) => window.setTimeout(cb, 1500);
+    const cancelIdle =
+      typeof window !== "undefined" && "cancelIdleCallback" in window
+        ? window.cancelIdleCallback
+        : (id: number) => window.clearTimeout(id);
+
+    const handle = scheduleIdle(() => {
+      void trackPageview();
+    });
+
+    return () => cancelIdle(handle);
   }, [location.pathname]);
 };

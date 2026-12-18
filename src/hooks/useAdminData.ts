@@ -3,6 +3,7 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { clearPublicQueryCache } from "@/lib/query-cache";
 import { supabase, getSupabaseClient } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import type { Resource, ResourceInput, Subject, Semester, Unit } from "@/lib/admin-utils";
@@ -156,6 +157,7 @@ export function useAddResource(subjectId: string, semesterNumber: number) {
       });
       queryClient.invalidateQueries({ queryKey: ["resources", subjectId] });
       queryClient.invalidateQueries({ queryKey: ["all-resources"] });
+      clearPublicQueryCache(queryClient);
     },
     onError: (error: Error) => {
       toast({
@@ -193,6 +195,7 @@ export function useDeleteResource(subjectId: string, semesterNumber: number) {
       });
       queryClient.invalidateQueries({ queryKey: ["resources", subjectId] });
       queryClient.invalidateQueries({ queryKey: ["all-resources"] });
+      clearPublicQueryCache(queryClient);
     },
     onError: (error: Error) => {
       toast({
@@ -235,6 +238,7 @@ export function useUpdateResource(subjectId: string, semesterNumber: number) {
         description: "Resource updated successfully",
       });
       queryClient.invalidateQueries({ queryKey: ["resources", subjectId] });
+      clearPublicQueryCache(queryClient);
     },
     onError: (error: Error) => {
       toast({

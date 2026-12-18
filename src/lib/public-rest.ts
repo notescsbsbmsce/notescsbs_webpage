@@ -1,0 +1,385 @@
+/**
+ * Lightweight zero-SDK client for public read-only catalog queries and public form writes.
+ * Keeps @supabase/supabase-js (~172 kB) out of the critical public bundle while using
+ * Vercel Edge CDN caching (/api/catalog) in production with automatic Supabase REST fallback.
+ */
+
+export type SubjectMode = "theory" | "lab" | "tutorial";
+
+export interface Semester {
+  id: number;
+  name: string;
+  order: number;
+}
+
+export interface Subject {
+  id: number;
+  name: string;
+  code: string;
+  semester_id: number;
+  is_lab: boolean;
+  subject_type?: SubjectMode | string;
+}
+
+export interface Resource {
+  id: number;
+  title: string;
+  file_url: string;
+  type: string;
+  unit: string | null;
+  year: number | null;
+  subject_id: number;
+  created_at: string;
+}
+
+export interface SubjectWithRelations extends Subject {
+  semesters?: { name: string; order?: number } | null;
+  resources?: Resource[];
+}
+
+export interface NoticeRecord {
+  id: number;
+  title: string;
+  description: string | null;
+  file_url: string | null;
+  type: string;
+  created_at: string;
+}
+
+interface RestTarget {
+  url: string;
+  key: string;
+}
+
+function getTargets(): { primary: RestTarget; secondary: RestTarget | null } {
+  const primaryUrl = (
+    import.meta.env.VITE_SUPABASE_URL_OLD ||
+    import.meta.env.VITE_SUPABASE_URL ||
+    ""
+  ).replace(/\/$/, "");
+  const primaryKey =
+    import.meta.env.VITE_SUPABASE_KEY_OLD ||
+    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+    "";
+
+  const secondaryUrl = (import.meta.env.VITE_SUPABASE_URL_NEW || "").replace(/\/$/, "");
+  const secondaryKey = import.meta.env.VITE_SUPABASE_KEY_NEW || "";
+
+  const hasSplit = Boolean(
+    secondaryUrl && secondaryKey && secondaryUrl !== primaryUrl
+  );
+
+  return {
+    primary: { url: primaryUrl, key: primaryKey },
+    secondary: hasSplit ? { url: secondaryUrl, key: secondaryKey } : null,
+  };
+}
+
+// ============================================================
+// PURE SUBJECT & URL UTILITIES (ZERO SDK DEPENDENCY)
+// ============================================================
+
+export function normalizeSubjectMode(
+  subject: Pick<Subject, "is_lab" | "subject_type">
+): SubjectMode {
+  if (
+    subject.subject_type === "lab" ||
+    subject.subject_type === "tutorial" ||
+    subject.subject_type === "theory"
+  ) {
+    return subject.subject_type;
+  }
+  return subject.is_lab ? "lab" : "theory";
+}
+
+export function getSubjectModeLabel(mode: SubjectMode): string {
+  switch (mode) {
+    case "lab":
+      return "Lab Only";
+    case "tutorial":
+      return "Tutorial";
+    default:
+      return "Theory";
+  }
+}
+
+export function isSafeHttpUrl(url: string): boolean {
+  if (!url || typeof url !== "string") return false;
+  try {
+    const parsed = new URL(url.trim());
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+export function extractDriveFileId(url: string): string | null {
+  if (!url) return null;
+
+  const fileMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (fileMatch) return fileMatch[1];
+
+  const idMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (idMatch) return idMatch[1];
+
+  const docMatch = url.match(/\/document\/d\/([a-zA-Z0-9_-]+)/);
+  if (docMatch) return docMatch[1];
+
+  const slideMatch = url.match(/\/presentation\/d\/([a-zA-Z0-9_-]+)/);
+  if (slideMatch) return slideMatch[1];
+
+  const sheetMatch = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+  if (sheetMatch) return sheetMatch[1];
+
+  return null;
+}
+
+export function getCleanFileExtension(url: string): string {
+  if (!url) return "";
+  try {
+    const pathname = new URL(url.trim()).pathname;
+    const lastSeg = pathname.split("/").pop() || "";
+    if (!lastSeg.includes(".")) return "";
+    return (lastSeg.split(".").pop() || "").toLowerCase();
+  } catch {
+    const clean = url.split("?")[0].split("#")[0];
+    const lastSeg = clean.split("/").pop() || "";
+    if (!lastSeg.includes(".")) return "";
+    return (lastSeg.split(".").pop() || "").toLowerCase();
+  }
+}
+
+export function optimizeDriveUrl(url: string): string {
+  const trimmed = url.trim();
+  const fileId = extractDriveFileId(trimmed);
+  if (!fileId) return trimmed;
+
+  if (trimmed.includes("docs.google.com/presentation")) {
+    return `https://docs.google.com/presentation/d/${fileId}/embed?start=false&loop=false&delayms=3000`;
+  }
+  if (trimmed.includes("docs.google.com/document")) {
+    return `https://docs.google.com/document/d/${fileId}/preview`;
+  }
+  if (trimmed.includes("docs.google.com/spreadsheets")) {
+    return `https://docs.google.com/spreadsheets/d/${fileId}/preview`;
+  }
+  return `https://drive.google.com/file/d/${fileId}/preview`;
+}
+
+export function getDriveDownloadUrl(url: string): string {
+  const trimmed = url.trim();
+  const fileId = extractDriveFileId(trimmed);
+  if (!fileId) return url;
+
+  if (trimmed.includes("docs.google.com/presentation")) {
+    return `https://docs.google.com/presentation/d/${fileId}/export/pptx`;
+  }
+  if (trimmed.includes("docs.google.com/document")) {
+    return `https://docs.google.com/document/d/${fileId}/export?format=pdf`;
+  }
+  if (trimmed.includes("docs.google.com/spreadsheets")) {
+    return `https://docs.google.com/spreadsheets/d/${fileId}/export?format=xlsx`;
+  }
+  return `https://drive.google.com/uc?export=download&id=${fileId}`;
+}
+
+export function getDriveViewUrl(url: string): string {
+  const fileId = extractDriveFileId(url);
+  if (fileId) {
+    return `https://drive.google.com/file/d/${fileId}/view`;
+  }
+  return url;
+}
+
+// ============================================================
+// EDGE CDN + SUPABASE REST FETCHERS
+// ============================================================
+
+async function tryEdgeCatalog<T>(query: string): Promise<T | null> {
+  if (import.meta.env.DEV) return null;
+  try {
+    const res = await fetch(`/api/catalog?${query}`, {
+      headers: { Accept: "application/json" },
+    });
+    const contentType = res.headers.get("content-type") || "";
+    if (!res.ok || !contentType.includes("application/json")) return null;
+    const body = (await res.json()) as { data?: T };
+    return body && "data" in body ? (body.data ?? null) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchRest<T>(target: RestTarget, pathAndQuery: string): Promise<T> {
+  if (!target.url || !target.key) {
+    throw new Error("Supabase REST configuration missing");
+  }
+  const res = await fetch(`${target.url}/rest/v1/${pathAndQuery}`, {
+    headers: {
+      apikey: target.key,
+      Authorization: `Bearer ${target.key}`,
+      Accept: "application/json",
+    },
+  });
+  if (!res.ok) {
+    throw new Error(`REST request failed (${res.status})`);
+  }
+  return (await res.json()) as T;
+}
+
+export async function fetchPublicSemesters(): Promise<Semester[]> {
+  const cached = await tryEdgeCatalog<Semester[]>("type=semesters");
+  if (cached) return cached;
+
+  const { primary, secondary } = getTargets();
+  if (!secondary) {
+    return fetchRest<Semester[]>(primary, "semesters?select=*&order=order.asc");
+  }
+
+  const results = await Promise.allSettled([
+    fetchRest<Semester[]>(primary, "semesters?select=*&order=order.asc"),
+    fetchRest<Semester[]>(secondary, "semesters?select=*&order=order.asc"),
+  ]);
+
+  const merged: Semester[] = [];
+  for (const r of results) {
+    if (r.status === "fulfilled" && Array.isArray(r.value)) {
+      merged.push(...r.value);
+    }
+  }
+  if (merged.length === 0 && results[0].status === "rejected") {
+    throw results[0].reason;
+  }
+  const unique = Array.from(new Map(merged.map((s) => [s.id, s])).values());
+  return unique.sort((a, b) => a.order - b.order);
+}
+
+export async function fetchPublicSemesterById(id: number): Promise<Semester | null> {
+  const cached = await tryEdgeCatalog<Semester | null>(`type=semester&id=${id}`);
+  if (cached !== null) return cached;
+
+  const { primary, secondary } = getTargets();
+  if (!secondary) {
+    const rows = await fetchRest<Semester[]>(primary, `semesters?select=*&id=eq.${id}&limit=1`);
+    return rows[0] ?? null;
+  }
+
+  const results = await Promise.allSettled([
+    fetchRest<Semester[]>(primary, `semesters?select=*&id=eq.${id}&limit=1`),
+    fetchRest<Semester[]>(secondary, `semesters?select=*&id=eq.${id}&limit=1`),
+  ]);
+  for (const r of results) {
+    if (r.status === "fulfilled" && r.value[0]) {
+      return r.value[0];
+    }
+  }
+  return null;
+}
+
+export async function fetchPublicSubjectsBySemester(
+  semesterId: number,
+  semesterNumber: number
+): Promise<Subject[]> {
+  const cached = await tryEdgeCatalog<Subject[]>(
+    `type=subjects&semesterId=${semesterId}&order=${semesterNumber}`
+  );
+  if (cached) return cached;
+
+  const { primary, secondary } = getTargets();
+  const target = semesterNumber >= 4 && secondary ? secondary : primary;
+  return fetchRest<Subject[]>(
+    target,
+    `subjects?select=*&semester_id=eq.${semesterId}&order=code.asc`
+  );
+}
+
+export async function fetchPublicSubjectById(
+  id: number
+): Promise<SubjectWithRelations | null> {
+  const cached = await tryEdgeCatalog<SubjectWithRelations | null>(`type=subject&id=${id}`);
+  if (cached) return cached;
+
+  const { primary, secondary } = getTargets();
+  const path = `subjects?select=*,semesters(name,order),resources(*)&id=eq.${id}&limit=1`;
+
+  if (!secondary) {
+    const rows = await fetchRest<SubjectWithRelations[]>(primary, path);
+    return rows[0] ?? null;
+  }
+
+  const results = await Promise.allSettled([
+    fetchRest<SubjectWithRelations[]>(primary, path),
+    fetchRest<SubjectWithRelations[]>(secondary, path),
+  ]);
+
+  const primaryRow = results[0].status === "fulfilled" ? results[0].value[0] ?? null : null;
+  const secondaryRow = results[1].status === "fulfilled" ? results[1].value[0] ?? null : null;
+
+  const hasResources = (row: SubjectWithRelations | null) =>
+    Boolean(row && Array.isArray(row.resources) && row.resources.length > 0);
+
+  if (hasResources(secondaryRow)) return secondaryRow;
+  if (hasResources(primaryRow)) return primaryRow;
+  return primaryRow || secondaryRow;
+}
+
+export async function fetchPublicNotices(): Promise<NoticeRecord[]> {
+  const cached = await tryEdgeCatalog<NoticeRecord[]>("type=notices");
+  if (cached) return cached;
+
+  const { primary } = getTargets();
+  try {
+    return await fetchRest<NoticeRecord[]>(primary, "notices?select=*&order=created_at.desc");
+  } catch (err) {
+    if (err instanceof Error && err.message.includes("404")) {
+      return [];
+    }
+    throw err;
+  }
+}
+
+export async function insertPublicSubscriber(
+  rawEmail: string
+): Promise<"inserted" | "duplicate"> {
+  const { primary } = getTargets();
+  if (!primary.url || !primary.key) {
+    throw new Error("Supabase REST configuration missing");
+  }
+
+  const res = await fetch(`${primary.url}/rest/v1/subscribers`, {
+    method: "POST",
+    headers: {
+      apikey: primary.key,
+      Authorization: `Bearer ${primary.key}`,
+      "Content-Type": "application/json",
+      Prefer: "return=minimal",
+    },
+    body: JSON.stringify([{ email: rawEmail.trim().toLowerCase() }]),
+  });
+
+  if (res.ok) return "inserted";
+  if (res.status === 409) return "duplicate";
+
+  const errText = await res.text().catch(() => "");
+  if (errText.includes("23505")) return "duplicate";
+  throw new Error(errText || `Subscriber insert failed (${res.status})`);
+}
+
+export async function insertPublicAnalyticsEvent(
+  payload: Record<string, unknown>
+): Promise<void> {
+  const { primary } = getTargets();
+  if (!primary.url || !primary.key) return;
+
+  await fetch(`${primary.url}/rest/v1/analytics_events`, {
+    method: "POST",
+    keepalive: true,
+    headers: {
+      apikey: primary.key,
+      Authorization: `Bearer ${primary.key}`,
+      "Content-Type": "application/json",
+      Prefer: "return=minimal",
+    },
+    body: JSON.stringify([payload]),
+  });
+}

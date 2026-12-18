@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#3b82f6" />
-    <link rel="icon" type="image/png" href="/newlogo.png" />
-    <link rel="apple-touch-icon" href="/newlogo.png" />
+    <link rel="icon" type="image/png" href="/logo-sm.png" />
+    <link rel="apple-touch-icon" href="/logo-sm.png" />
     <meta name="google-site-verification" content="XZVEE03vf-otD9SoWv7imPWO1N1UxZYtBlnYekxD6fo" />
 
     <!-- GEO Targeting (Bengaluru, Karnataka, India - BMSCE) -->
@@ -24,6 +24,9 @@
     <link rel="preconnect" href="https://xqlvzzfyspbbpghjoeue.supabase.co" crossorigin />
     <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
     <link rel="dns-prefetch" href="https://drive.google.com" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&display=swap" /></noscript>
 
     <title>Notes CSBS | BMSCE CSBS Academic Repository | Lecture Notes, PYQs & Study Materials</title>
     <meta name="description" content="NOTESCSBS is the definitive, meticulously organized repository for CSBS academic assets at BMS College of Engineering. Access lecture notes, previous year question papers (PYQs), and premium study materials for all 8 semesters. Built by Tushar Jain." />
@@ -125,24 +128,7 @@
     </script>
 
     <script>
-      // 1. Force unregister any existing service workers (FIXES CACHE ERRORS)
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(function(registrations) {
-          for(let registration of registrations) {
-            registration.unregister().then(function() {
-              console.log('Old ServiceWorker unregistered');
-              // Clear caches too
-              if ('caches' in window) {
-                caches.keys().then(function(names) {
-                  for (let name of names) caches.delete(name);
-                });
-              }
-            });
-          }
-        });
-      }
-
-      // 2. Set Theme as per device preference (unless user explicitly overrides)
+      // Set Theme as per device preference (unless user explicitly overrides)
       (function() {
         try {
           var stored = localStorage.getItem('theme');

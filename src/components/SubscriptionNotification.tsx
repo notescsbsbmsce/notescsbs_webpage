@@ -3,7 +3,7 @@ import { X, Mail, CheckCircle2 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { insertPublicSubscriber } from "@/lib/public-rest";
 
 export function SubscriptionNotification() {
   const [isVisible, setIsVisible] = useState(false);
@@ -47,12 +47,10 @@ export function SubscriptionNotification() {
         mode: "no-cors",
       });
 
-      // Insert directly; unique constraint (23505) prevents duplicates without probing PII via SELECT
-      const { error: insertError } = await supabase
-        .from("subscribers")
-        .insert([{ email: email.trim().toLowerCase() }]);
+      // Insert directly via lightweight REST client; 23505 prevents duplicates without probing PII via SELECT
+      const status = await insertPublicSubscriber(email);
 
-      if (insertError?.code === "23505") {
+      if (status === "duplicate") {
         toast({
           title: "Already Registered",
           description: "This email is already in the institutional registry.",
