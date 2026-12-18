@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
@@ -14,11 +15,24 @@ type Notice = NoticeRecord;
 
 const NoticeBoard = () => {
   const [selectedNotice, setSelectedNotice] = useState<Notice | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const { data: notices, isLoading, error } = useQuery({
     queryKey: ["notices"],
     queryFn: fetchPublicNotices,
   });
+
+  useEffect(() => {
+    const noticeId = searchParams.get("notice");
+    if (!noticeId || !notices || notices.length === 0) return;
+    const match = notices.find((n) => String(n.id) === noticeId);
+    if (match) {
+      setSelectedNotice(match);
+      const next = new URLSearchParams(searchParams);
+      next.delete("notice");
+      setSearchParams(next, { replace: true });
+    }
+  }, [notices, searchParams, setSearchParams]);
 
   const getNoticeTheme = (type: string) => {
     switch (type.toLowerCase()) {

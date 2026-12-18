@@ -46,6 +46,19 @@ export interface NoticeRecord {
   created_at: string;
 }
 
+export interface AppNotification {
+  id: number;
+  title: string;
+  message: string;
+  category: "announcement" | "resource" | "exam" | "urgent" | string;
+  target_url: string | null;
+  subject_id: number | null;
+  resource_id: number | null;
+  sender_name: string | null;
+  is_auto: boolean;
+  created_at: string;
+}
+
 interface RestTarget {
   url: string;
   key: string;
@@ -384,5 +397,45 @@ export async function insertPublicAnalyticsEvent(
       Prefer: "return=minimal",
     },
     body: JSON.stringify([payload]),
+  });
+}
+
+export async function fetchPublicNotifications(limit = 20): Promise<AppNotification[]> {
+  const { primary } = getTargets();
+  if (!primary.url || !primary.key) return [];
+  try {
+    return await fetchRest<AppNotification[]>(
+      primary,
+      `notifications?select=*&order=created_at.desc&limit=${limit}`
+    );
+  } catch {
+    return [];
+  }
+}
+
+export async function upsertPublicPushSubscription(payload: {
+  endpoint: string;
+  p256dh?: string | null;
+  auth?: string | null;
+  platform?: string;
+  userAgent?: string;
+}): Promise<void> {
+  const { primary } = getTargets();
+  if (!primary.url || !primary.key) return;
+
+  await fetch(`${primary.url}/rest/v1/rpc/upsert_push_subscription`, {
+    method: "POST",
+    headers: {
+      apikey: primary.key,
+      Authorization: `Bearer ${primary.key}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      _endpoint: payload.endpoint,
+      _p256dh: payload.p256dh ?? null,
+      _auth: payload.auth ?? null,
+      _platform: payload.platform ?? "web",
+      _user_agent: payload.userAgent ?? null,
+    }),
   });
 }

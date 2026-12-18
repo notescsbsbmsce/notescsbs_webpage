@@ -3,6 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { MobileNav } from "@/components/MobileNav";
+import { CapacitorAppBridge } from "@/components/CapacitorAppBridge";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { hydratePublicQueryCache, subscribePublicQueryCache } from "./lib/query-cache";
 
@@ -52,11 +53,17 @@ const LiveNotificationListener = lazy(() =>
   }))
 );
 
+const NotificationPermissionPrompt = lazy(() =>
+  import("./components/NotificationPermissionPrompt").then((m) => ({
+    default: m.NotificationPermissionPrompt,
+  }))
+);
+
 function DeferredLiveNotifications() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setReady(true), 3000);
+    const timer = window.setTimeout(() => setReady(true), 2500);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -64,6 +71,7 @@ function DeferredLiveNotifications() {
   return (
     <Suspense fallback={null}>
       <LiveNotificationListener />
+      <NotificationPermissionPrompt />
     </Suspense>
   );
 }
@@ -185,6 +193,7 @@ const App = () => (
       >
         <AnalyticsWrapper>
           <ScrollToTop />
+          <CapacitorAppBridge />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Suspense fallback={<PageLoader />}><Auth /></Suspense>} />

@@ -16,7 +16,9 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { SubjectManager } from "@/components/admin/SubjectManager";
 import { ResourceWorkspace } from "@/components/admin/ResourceWorkspace";
+import { NotificationSender } from "@/components/admin/NotificationSender";
 import {
+  Bell,
   BookOpen,
   ChevronRight,
   Crown,
@@ -37,7 +39,7 @@ const Admin = () => {
   const role = authData?.role ?? null;
   const isSuperAdmin = role === "super_admin";
 
-  const [activeView, setActiveView] = useState<"upload" | "library" | "subjects">("upload");
+  const [activeView, setActiveView] = useState<"upload" | "library" | "subjects" | "notifications">("upload");
   const [selectedSemester, setSelectedSemester] = useState<string>("");
   const [selectedSubject, setSelectedSubject] = useState<string>("");
   const [isSidebarCompact, setIsSidebarCompact] = useState<boolean>(() => {
@@ -195,7 +197,7 @@ const Admin = () => {
                     onClick={() => navigate("/super-admin")}
                     variant="outline"
                     size="sm"
-                    className="rounded-xl text-xs border-amber-500/30 text-amber-500"
+                    className="rounded-xl text-xs border-primary/30 text-primary hover:bg-primary/10"
                   >
                     Super Admin
                   </Button>
@@ -228,6 +230,13 @@ const Admin = () => {
                 label="My Subjects"
                 onClick={() => setActiveView("subjects")}
               />
+              <SidebarItem
+                compact={isSidebarCompact}
+                active={activeView === "notifications"}
+                icon={Bell}
+                label="Send Alerts"
+                onClick={() => setActiveView("notifications")}
+              />
             </nav>
           </div>
 
@@ -246,7 +255,7 @@ const Admin = () => {
                     onClick={() => navigate("/super-admin")}
                     variant="outline"
                     size="icon"
-                    className="w-10 h-10 rounded-xl border-amber-500/30 text-amber-500 hover:bg-amber-500/10"
+                    className="w-10 h-10 rounded-xl border-primary/30 text-primary hover:bg-primary/10"
                     title="Open Super Admin (/super-admin)"
                   >
                     <Crown className="h-4 w-4" />
@@ -281,7 +290,7 @@ const Admin = () => {
                     onClick={() => navigate("/super-admin")}
                     variant="outline"
                     size="sm"
-                    className="w-full justify-start rounded-xl gap-2 text-xs font-bold border-amber-500/30 text-amber-500 hover:bg-amber-500/10 overflow-hidden"
+                    className="w-full justify-start rounded-xl gap-2 text-xs font-bold border-primary/30 text-primary hover:bg-primary/10 overflow-hidden"
                   >
                     <Crown className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate">Super Admin Portal</span>
@@ -302,7 +311,7 @@ const Admin = () => {
 
         <main className="flex-1 p-4 sm:p-6 lg:p-12 space-y-8">
           {/* Quick Allotted Subjects Strip for Teachers */}
-          {role === "admin" && activeView !== "subjects" && (
+          {role === "admin" && (activeView === "upload" || activeView === "library") && (
             <div className="max-w-6xl mx-auto space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">
@@ -367,9 +376,16 @@ const Admin = () => {
               isSuperAdmin={isSuperAdmin}
               assignedSubjectIds={assignedSubjectIds}
             />
+          ) : activeView === "notifications" && user ? (
+            <NotificationSender
+              isSuperAdmin={isSuperAdmin}
+              userEmail={user.email || ""}
+              userId={user.id}
+              subjects={allottedSubjects}
+            />
           ) : (
             <ResourceWorkspace
-              mode={activeView}
+              mode={activeView === "library" ? "library" : "upload"}
               semesters={semesters}
               isSuperAdmin={isSuperAdmin}
               assignedSubjectIds={assignedSubjectIds}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getSupabaseClient, supabase } from "@/integrations/supabase/client";
+import { getSupabaseClient, hasSplitDatabase, supabase } from "@/integrations/supabase/client";
 import {
   deleteStorageFileByUrl,
   getSubjectModeLabel,
@@ -221,6 +221,7 @@ export function ResourceWorkspace({
   const addResourceMutation = useMutation({
     mutationFn: async (resourcesData: { title: string; fileUrl: string }[]) => {
       const client = getSupabaseClient(semesterNumber);
+      const inserted: { id?: number; title: string; fileUrl: string }[] = [];
       for (const res of resourcesData) {
         const payload = {
           subject_id: parseInt(selectedSubject),
@@ -233,18 +234,77 @@ export function ResourceWorkspace({
               : null,
           year: year && Number.isFinite(parseInt(year)) ? parseInt(year) : null,
         };
-        const { error } = await client.from("resources").insert(payload);
+        const { data, error } = await client
+          .from("resources")
+          .insert(payload)
+          .select("id")
+          .maybeSingle();
         if (error) throw error;
+        inserted.push({ id: data?.id, ...res });
       }
+      return inserted;
     },
-    onSuccess: () => {
-      toast({ title: "Asset Deployed", description: "The resource is now live in the registry." });
+    onSuccess: (resourcesData) => {
+      toast({ title: "Asset Deployed", description: "Students have been notified automatically." });
+      const first = resourcesData[0];
+      const firstTitle = first?.title || "New Resource";
+      const subName = selectedSubjectObj?.name || "Subject";
+      const subCode = selectedSubjectObj?.code || "Resource";
+      const section =
+        resourceType === "notes"
+          ? "notes"
+          : resourceType === "lab"
+            ? "lab"
+            : resourceType === "book"
+              ? "books"
+              : "pyq";
+      const pushTitle =
+        resourcesData.length > 1
+          ? `${subCode}: ${resourcesData.length} New Files Added`
+          : `${subCode}: ${firstTitle}`;
+      const pushMsg = `${subName} (${resourceType.toUpperCase()}) has been updated on NOTESCSBS.`;
+      const targetUrl =
+        first?.id && resourcesData.length === 1
+          ? `/subject/${selectedSubject}?section=${section}&resource=${first.id}`
+          : `/subject/${selectedSubject}?section=${section}`;
+
+      // Mirror notification row if resource was stored on secondary split DB
+      if (hasSplitDatabase && semesterNumber >= 4 && selectedSubject) {
+        const db = supabase as unknown as {
+          from: (t: string) => { insert: (rows: Record<string, unknown>[]) => Promise<unknown> };
+        };
+        void db.from("notifications").insert([
+          {
+            title: pushTitle,
+            message: pushMsg,
+            category: "resource",
+            target_url: targetUrl,
+            subject_id: parseInt(selectedSubject, 10),
+            resource_id: first?.id ?? null,
+            sender_name: "New Resource",
+            is_auto: true,
+          },
+        ]);
+      }
+
+      // Dispatch Web Push notification in background when VAPID keys are configured
+      void supabase.functions.invoke("send-push-notification", {
+        body: {
+          title: pushTitle,
+          message: pushMsg,
+          targetUrl,
+          category: "resource",
+        },
+      }).catch(() => undefined);
+
       setTitle("");
       setFileUrl("");
       setYear("");
       setSelectedFiles([]);
       if (fileInputRef.current) fileInputRef.current.value = "";
       queryClient.invalidateQueries({ queryKey: ["resources", selectedSubject] });
+      void queryClient.invalidateQueries({ queryKey: ["public-notifications"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin-notifications"] });
       clearPublicQueryCache(queryClient);
     },
     onError: (err: Error) => {
@@ -257,12 +317,61 @@ export function ResourceWorkspace({
       const client = getSupabaseClient(semesterNumber);
       const { error } = await client.from("resources").update(data).eq("id", id);
       if (error) throw error;
+      return { id, data };
     },
-    onSuccess: () => {
-      toast({ title: "Asset Updated", description: "The resource metadata has been modified." });
+    onSuccess: ({ id, data }) => {
+      toast({
+        title: "Asset Updated",
+        description: "The resource metadata has been modified & students notified.",
+      });
+      const updatedTitle = data.title || editResource?.title || "Resource";
+      const updatedType = data.type || editResource?.type || "notes";
+      const subName = selectedSubjectObj?.name || "Subject";
+      const subCode = selectedSubjectObj?.code || "Resource";
+      const section =
+        updatedType === "notes"
+          ? "notes"
+          : updatedType === "lab"
+            ? "lab"
+            : updatedType === "book"
+              ? "books"
+              : "pyq";
+      const targetUrl = `/subject/${selectedSubject}?section=${section}&resource=${id}`;
+      const pushTitle = `Updated · ${subCode}: ${updatedTitle}`;
+      const pushMsg = `${subName} (${String(updatedType).toUpperCase()}) was updated on NOTESCSBS.`;
+
+      if (hasSplitDatabase && semesterNumber >= 4 && selectedSubject) {
+        const db = supabase as unknown as {
+          from: (t: string) => { insert: (rows: Record<string, unknown>[]) => Promise<unknown> };
+        };
+        void db.from("notifications").insert([
+          {
+            title: pushTitle,
+            message: pushMsg,
+            category: "resource",
+            target_url: targetUrl,
+            subject_id: parseInt(selectedSubject, 10),
+            resource_id: id,
+            sender_name: "Resource Updated",
+            is_auto: true,
+          },
+        ]);
+      }
+
+      void supabase.functions.invoke("send-push-notification", {
+        body: {
+          title: pushTitle,
+          message: pushMsg,
+          targetUrl,
+          category: "resource",
+        },
+      }).catch(() => undefined);
+
       setIsEditOpen(false);
       setEditResource(null);
       queryClient.invalidateQueries({ queryKey: ["resources", selectedSubject] });
+      void queryClient.invalidateQueries({ queryKey: ["public-notifications"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin-notifications"] });
       clearPublicQueryCache(queryClient);
     },
     onError: (error: Error) => {

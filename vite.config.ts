@@ -12,6 +12,9 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
+      strategies: "injectManifest",
+      srcDir: "src",
+      filename: "sw.ts",
       registerType: "autoUpdate",
       injectRegister: "script-defer",
       includeAssets: ["logo-sm.png"],
@@ -37,61 +40,9 @@ export default defineConfig({
           },
         ],
       },
-      workbox: {
-        cleanupOutdatedCaches: true,
-        clientsClaim: true,
-        skipWaiting: true,
-        // Let runtime NetworkFirst handle navigations so fresh deploys never load stale HTML
-        navigateFallback: null,
+      injectManifest: {
         globPatterns: ["**/*.{css,html,ico,svg}", "logo-sm.png"],
         globIgnores: ["**/PptxViewer*", "**/newlogo.png"],
-        runtimeCaching: [
-          {
-            urlPattern: ({ request }) => request.mode === "navigate",
-            handler: "NetworkFirst",
-            options: {
-              cacheName: "pages-shell",
-              networkTimeoutSeconds: 3,
-              expiration: {
-                maxEntries: 25,
-                maxAgeSeconds: 24 * 60 * 60,
-              },
-            },
-          },
-          {
-            urlPattern: /\/assets\/.*\.(?:js|css)$/i,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "hashed-assets",
-              expiration: {
-                maxEntries: 80,
-                maxAgeSeconds: 30 * 24 * 60 * 60,
-              },
-            },
-          },
-          {
-            urlPattern: /\/api\/catalog/i,
-            handler: "StaleWhileRevalidate",
-            options: {
-              cacheName: "edge-catalog",
-              expiration: {
-                maxEntries: 60,
-                maxAgeSeconds: 12 * 60 * 60,
-              },
-            },
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\/.*/i,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "google-fonts",
-              expiration: {
-                maxEntries: 20,
-                maxAgeSeconds: 365 * 24 * 60 * 60,
-              },
-            },
-          },
-        ],
       },
     }),
   ],

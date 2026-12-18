@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, lazy, Suspense } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { SEOHead, buildBreadcrumbJsonLd } from "@/components/SEOHead";
 import { useQuery } from "@tanstack/react-query";
 import { HiddenSubjectSEO } from "@/components/seo/HiddenSubjectSEO";
@@ -69,11 +69,13 @@ const getFileExtension = (url: string) => {
 export default function Subject() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const subjectId = parseInt(id || "0");
   const [activeSection, setActiveSection] = useState<"notes" | "lab" | "pyq" | "books">("notes");
   const [selectedUnitFilter, setSelectedUnitFilter] = useState<string>("all");
   const [previewFile, setPreviewFile] = useState<{ url: string; title: string; unit?: string } | null>(null);
   const initializedSubjectRef = useRef<number | null>(null);
+  const openedDeepLinkRef = useRef<string | null>(null);
 
   const { data: subject, isLoading } = useQuery({
     queryKey: ["subject", subjectId],
@@ -96,18 +98,69 @@ export default function Subject() {
   const textbookResources = resources.filter(r => r.type === 'book');
 
   useEffect(() => {
-    if (!subject || initializedSubjectRef.current === subject.id) return;
-    initializedSubjectRef.current = subject.id;
-    const mode = normalizeSubjectMode({ is_lab: !!subject.is_lab, subject_type: subject.subject_type });
-    if (mode === "lab") {
-      const subRes = subject.resources || [];
-      const hasLab = subRes.some((r) => r.type === "lab");
-      const hasNotes = subRes.some((r) => r.type === "notes");
-      setActiveSection(hasLab || !hasNotes ? "lab" : "notes");
-    } else {
-      setActiveSection("notes");
+    if (!subject) return;
+    const sectionParam = searchParams.get("section");
+    const resourceParam = searchParams.get("resource");
+
+    if (initializedSubjectRef.current !== subject.id) {
+      initializedSubjectRef.current = subject.id;
+      if (
+        sectionParam === "notes" ||
+        sectionParam === "lab" ||
+        sectionParam === "pyq" ||
+        sectionParam === "books"
+      ) {
+        setActiveSection(sectionParam);
+      } else {
+        const mode = normalizeSubjectMode({
+          is_lab: !!subject.is_lab,
+          subject_type: subject.subject_type,
+        });
+        if (mode === "lab") {
+          const subRes = subject.resources || [];
+          const hasLab = subRes.some((r) => r.type === "lab");
+          const hasNotes = subRes.some((r) => r.type === "notes");
+          setActiveSection(hasLab || !hasNotes ? "lab" : "notes");
+        } else {
+          setActiveSection("notes");
+        }
+      }
     }
-  }, [subject]);
+
+    if (resourceParam && openedDeepLinkRef.current !== `${subject.id}:${resourceParam}`) {
+      const targetRes = (subject.resources || []).find(
+        (r) => String(r.id) === resourceParam
+      );
+      if (targetRes) {
+        openedDeepLinkRef.current = `${subject.id}:${resourceParam}`;
+        const sectionForRes =
+          targetRes.type === "notes"
+            ? "notes"
+            : targetRes.type === "lab"
+              ? "lab"
+              : targetRes.type === "book"
+                ? "books"
+                : "pyq";
+        setActiveSection(sectionForRes);
+        if (targetRes.type === "notes" && targetRes.unit) {
+          const uNum = targetRes.unit.replace("Unit ", "").trim();
+          if (/^[1-5]$/.test(uNum)) {
+            setSelectedUnitFilter(uNum);
+          }
+        }
+        setPreviewFile({
+          url: targetRes.file_url,
+          title: targetRes.title,
+          unit: targetRes.unit,
+        });
+
+        // Clean URL query after opening so closing the dialog doesn't re-open it
+        const nextParams = new URLSearchParams(searchParams);
+        nextParams.delete("resource");
+        setSearchParams(nextParams, { replace: true });
+      }
+    }
+  }, [subject, searchParams, setSearchParams]);
 
   // Grouping PYQs by exam cycle (Year + Session)
   const groupPYQs = () => {

@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ThemeToggle } from "./ThemeToggle";
+import { NotificationBell } from "./NotificationBell";
 import { Users, Mail, Home, Bell } from "@/components/icons";
 
 const navItems = [
@@ -105,7 +106,8 @@ export function Header({ hideNav = false }: { hideNav?: boolean }) {
             </nav>
           )}
 
-          <div className={`flex items-center gap-2 sm:gap-3 shrink-0 ${isPortalRoute ? "" : "md:pl-4 md:border-l md:border-border"}`}>
+          <div className={`flex items-center gap-1 sm:gap-2 shrink-0 ${isPortalRoute ? "" : "md:pl-4 md:border-l md:border-border"}`}>
+            {!isPortalRoute && <NotificationBell />}
             <ThemeToggle />
           </div>
         </div>

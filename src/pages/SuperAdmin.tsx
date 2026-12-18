@@ -19,6 +19,7 @@ import { SubjectManager } from "@/components/admin/SubjectManager";
 import { TeacherAdminManager } from "@/components/admin/TeacherAdminManager";
 import { ResourceWorkspace } from "@/components/admin/ResourceWorkspace";
 import { SecurityCenter } from "@/components/admin/SecurityCenter";
+import { NotificationSender } from "@/components/admin/NotificationSender";
 import {
   Bell,
   BookOpen,
@@ -36,6 +37,7 @@ import {
   PanelLeftOpen,
   Shield,
   ShieldCheck,
+  Sparkles,
   Trash,
   UserCog,
   Users,
@@ -62,6 +64,7 @@ type SuperAdminView =
   | "upload"
   | "library"
   | "notices"
+  | "notifications"
   | "community"
   | "security";
 
@@ -278,9 +281,9 @@ const SuperAdmin = () => {
               {!isSidebarCompact && (
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <Crown className="h-4 w-4 text-amber-500 shrink-0" />
-                    <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-500 truncate">
-                      Super Admin Console
+                    <Crown className="h-4 w-4 text-primary shrink-0" />
+                    <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">
+                      Super Admin
                     </h2>
                   </div>
                   <p className="text-xl font-bold tracking-tight truncate">Master Control</p>
@@ -320,6 +323,7 @@ const SuperAdmin = () => {
               <SidebarItem compact={isSidebarCompact} active={activeView === "upload"} icon={FilePlus} label="Deploy Asset" onClick={() => setActiveView("upload")} />
               <SidebarItem compact={isSidebarCompact} active={activeView === "library"} icon={Library} label="Archive Manager" onClick={() => setActiveView("library")} />
               <SidebarItem compact={isSidebarCompact} active={activeView === "notices"} icon={Bell} label="Notice Board" onClick={() => setActiveView("notices")} />
+              <SidebarItem compact={isSidebarCompact} active={activeView === "notifications"} icon={Sparkles} label="Send Alerts" onClick={() => setActiveView("notifications")} />
               <SidebarItem compact={isSidebarCompact} active={activeView === "community"} icon={Users} label="Community Hub" onClick={() => setActiveView("community")} />
               <SidebarItem compact={isSidebarCompact} active={activeView === "security"} icon={ShieldCheck} label="Security" onClick={() => setActiveView("security")} />
             </nav>
@@ -331,7 +335,7 @@ const SuperAdmin = () => {
               <div className="flex flex-col items-center gap-2">
                 <div
                   title={`Super Admin: ${user?.email || ""}`}
-                  className="w-10 h-10 rounded-full bg-amber-500/15 flex items-center justify-center border border-amber-500/30 text-amber-500 font-bold text-xs uppercase"
+                  className="w-10 h-10 rounded-full bg-primary/15 flex items-center justify-center border border-primary/30 text-primary font-bold text-xs uppercase"
                 >
                   {user?.email?.charAt(0)}
                 </div>
@@ -356,12 +360,12 @@ const SuperAdmin = () => {
               </div>
             ) : (
               <>
-                <div className="flex items-center gap-3 p-3 rounded-2xl bg-amber-500/5 border border-amber-500/20">
-                  <div className="w-10 h-10 rounded-full bg-amber-500/15 flex items-center justify-center border border-amber-500/30 text-amber-500 font-bold text-xs uppercase shrink-0">
+                <div className="flex items-center gap-3 p-3 rounded-2xl bg-primary/5 border border-primary/20">
+                  <div className="w-10 h-10 rounded-full bg-primary/15 flex items-center justify-center border border-primary/30 text-primary font-bold text-xs uppercase shrink-0">
                     {user?.email?.charAt(0)}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[10px] font-bold text-amber-500 uppercase tracking-widest leading-none mb-1">
+                    <p className="text-[10px] font-bold text-primary uppercase tracking-widest leading-none mb-1">
                       Super Admin
                     </p>
                     <p className="text-xs font-bold text-foreground/80 truncate">{user?.email}</p>
@@ -401,6 +405,14 @@ const SuperAdmin = () => {
             <SecurityCenter
               userEmail={user.email || ""}
               onJumpToTeachers={() => setActiveView("teachers")}
+            />
+          )}
+
+          {activeView === "notifications" && user && (
+            <NotificationSender
+              isSuperAdmin={true}
+              userEmail={user.email || ""}
+              userId={user.id}
             />
           )}
 
@@ -678,15 +690,15 @@ const SidebarItem = ({ active, compact = false, icon: Icon, label, onClick }: Si
       compact ? "lg:justify-center lg:px-2 px-4 py-3" : "justify-between px-4 sm:px-5 py-3"
     } ${
       active
-        ? "bg-amber-500/10 border border-amber-500/20 text-amber-500 font-black shadow-sm"
-        : "hover:bg-muted/20 text-muted-foreground font-bold hover:text-foreground"
+        ? "bg-primary text-primary-foreground font-bold shadow-md shadow-primary/25"
+        : "hover:bg-muted/40 text-muted-foreground font-semibold hover:text-foreground"
     }`}
   >
     <div className="flex items-center gap-3">
-      <Icon className={`h-4 w-4 shrink-0 ${active ? "text-amber-500" : "opacity-40 group-hover:opacity-100"}`} />
+      <Icon className={`h-4 w-4 shrink-0 ${active ? "text-primary-foreground" : "opacity-60 group-hover:opacity-100"}`} />
       <span className={`text-[11px] uppercase tracking-widest ${compact ? "lg:hidden" : ""}`}>{label}</span>
     </div>
-    {active && !compact && <ChevronRight className="h-3 w-3 shrink-0" />}
+    {active && !compact && <ChevronRight className="h-3.5 w-3.5 shrink-0 text-primary-foreground" />}
   </button>
 );
 

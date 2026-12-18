@@ -26,17 +26,25 @@ serviceAccountKey.json
 supabase/.temp/
 supabase/.branches/
 
-# Local scripts and markdown notes (keep README.md)
+# Local scripts, SQL dumps/migrations, and markdown notes (keep README.md)
 script.txt
+*.sql
 *.md
 !README.md
 
-# Mobile app & build artifacts
+# Mobile app, signing secrets, bundles & build artifacts
 mobile notes csbs/
+android/
 android_build/
+release/
 *.apk
 *.aab
 *.ipa
+*.bundle
+*.jks
+*.keystore
+keystore.properties
+local.properties
 
 # Editor directories and files
 .vscode/*
