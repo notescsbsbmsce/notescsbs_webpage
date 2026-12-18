@@ -175,28 +175,9 @@ const SuperAdmin = () => {
       const noticeTargetUrl = inserted?.id ? `/notices?notice=${inserted.id}` : "/notices";
       const notifCategory = payload.type.toLowerCase() === "time table" ? "exam" : "announcement";
 
+      // Postgres trigger `trg_auto_notify_notice_added` already inserts the in-app notification row;
+      // only invoke Web Push here to avoid duplicate notification rows.
       try {
-        await (
-          supabase as unknown as {
-            from: (t: string) => {
-              insert: (rows: Record<string, unknown>[]) => Promise<{ error: unknown }>;
-            };
-          }
-        )
-          .from("notifications")
-          .insert([
-            {
-              title: noticeTitleText,
-              message: noticeBodyText,
-              category: notifCategory,
-              target_url: noticeTargetUrl,
-              subject_id: null,
-              created_by: user?.id ?? null,
-              sender_name: "Notice Board",
-              is_auto: true,
-            },
-          ]);
-
         await supabase.functions.invoke("send-push-notification", {
           body: {
             title: noticeTitleText,
@@ -206,7 +187,7 @@ const SuperAdmin = () => {
           },
         });
       } catch {
-        // Notice is published; ignore secondary notification failures
+        // Notice is published; ignore secondary Web Push failures
       }
     },
     onSuccess: () => {
