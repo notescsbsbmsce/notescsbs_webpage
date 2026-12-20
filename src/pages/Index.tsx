@@ -13,7 +13,7 @@ import { Header } from "@/components/Header";
 import { SemesterCard } from "@/components/SemesterCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Footer } from "@/components/Footer";
-import { BookOpen, GraduationCap, Mail, Sparkles, ArrowRight, CheckCircle2, Zap } from "@/components/icons";
+import { BookOpen, GraduationCap, Mail, ArrowRight, CheckCircle2, Zap } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
@@ -298,11 +298,6 @@ const Index = () => {
           />
 
           <div className="container mx-auto px-6 relative z-10 text-center">
-            <div className="inline-flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2 rounded-full bg-white/5 border border-white/10 text-primary text-[9px] sm:text-[10px] font-black uppercase tracking-[0.2em] sm:tracking-[0.3em] mb-8 sm:mb-12 animate-fade-in shadow-2xl shadow-black/20">
-              <Sparkles className="h-3 sm:h-3.5 w-3 sm:w-3.5" />
-              BMSCE Curated Resources
-            </div>
-            
             <h1 className="text-4xl sm:text-6xl md:text-[10rem] font-black mb-6 sm:mb-10 tracking-tighter animate-fade-in [animation-delay:200ms] leading-[0.85] sm:leading-[0.8] text-foreground">
               Empowering<br/>
               <span className="italic font-serif text-primary">Excellence.</span>

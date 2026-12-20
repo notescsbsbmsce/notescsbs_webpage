@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { MobileNav } from "@/components/MobileNav";
 import { CapacitorAppBridge } from "@/components/CapacitorAppBridge";
+import { Snowfall } from "@/components/Snowfall";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { hydratePublicQueryCache, subscribePublicQueryCache } from "./lib/query-cache";
 
@@ -229,6 +230,7 @@ const App = () => (
             <Route path="*" element={<Suspense fallback={<PageLoader />}><NotFound /></Suspense>} />
           </Routes>
           <MobileNav />
+          <Snowfall />
           <DeferredLiveNotifications />
         </AnalyticsWrapper>
       </BrowserRouter>
