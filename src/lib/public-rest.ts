@@ -1,4 +1,4 @@
-import { getPersistentItem, setPersistentItem } from "@/lib/native-prefs";
+import { getPersistentItem, removePersistentItem, setPersistentItem } from "@/lib/native-prefs";
 
 /**
  * Lightweight zero-SDK client for public read-only catalog queries and public form writes.
@@ -396,8 +396,28 @@ export async function fetchPublicNotices(): Promise<NoticeRecord[]> {
 export const EMAIL_SUBSCRIBED_EVENT = "notescsbs:email-subscribed";
 const SUBSCRIBED_STORAGE_KEY = "hasSeenSubscription";
 const SUBSCRIBED_EMAIL_KEY = "notescsbs_subscribed_email";
+const PENDING_EMAIL_SYNC_KEY = "notescsbs_pending_email_sync";
+const LAST_SYNCED_KEY = "notescsbs_last_synced_at";
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const GOOGLE_FORM_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLSc-uW3LdcGfrmXbL7EC-7SUwNcFSJoIj0gV6XJCA6UVePqshA/formResponse";
+
+export function isValidEmailAddress(raw: string): boolean {
+  return EMAIL_REGEX.test(raw.trim());
+}
+
+export function getLastSyncedAt(): number {
+  const raw = getPersistentItem(LAST_SYNCED_KEY);
+  return raw ? parseInt(raw, 10) || 0 : 0;
+}
+
+export function recordLastSyncedAt(ts = Date.now()): void {
+  setPersistentItem(LAST_SYNCED_KEY, String(ts));
+}
+
+export function hasPendingEmailSync(): boolean {
+  return Boolean(getPersistentItem(PENDING_EMAIL_SYNC_KEY));
+}
 
 export function isEmailAlreadySubscribed(): boolean {
   return (
@@ -412,7 +432,7 @@ export function getSubscribedEmail(): string {
 
 export function markEmailSubscribed(email?: string): void {
   setPersistentItem(SUBSCRIBED_STORAGE_KEY, "true");
-  if (email && email.trim()) {
+  if (email && isValidEmailAddress(email)) {
     setPersistentItem(SUBSCRIBED_EMAIL_KEY, email.trim().toLowerCase());
   }
   try {
@@ -422,31 +442,75 @@ export function markEmailSubscribed(email?: string): void {
   }
 }
 
-/**
- * Submits email to the existing institutional Google Form (Google Sheet shown in Super Admin)
- * AND Supabase `subscribers` table, then persists state in localStorage + Android SharedPreferences
- * so the user is never asked again even after app updates or WebView cache resets.
- */
-export async function submitInstitutionalEmail(
-  rawEmail: string
-): Promise<"inserted" | "duplicate" | "form_only"> {
-  const cleanEmail = rawEmail.trim().toLowerCase();
+function sendToGoogleForm(cleanEmail: string): void {
   const params = new URLSearchParams();
   params.append("entry.2024456662", cleanEmail);
   params.append("submit", "Submit");
-
   void fetch(`${GOOGLE_FORM_URL}?${params.toString()}`, {
     method: "POST",
     mode: "no-cors",
   }).catch(() => undefined);
+}
+
+/**
+ * Submits a validated email to the existing institutional Google Form (Google Sheet shown in Super Admin)
+ * AND Supabase `subscribers` table. If offline or unreachable, queues the email in persistent
+ * storage (localStorage + Android SharedPreferences) for automatic flush on reconnect.
+ */
+export async function submitInstitutionalEmail(
+  rawEmail: string
+): Promise<"invalid" | "inserted" | "duplicate" | "queued_offline"> {
+  const cleanEmail = rawEmail.trim().toLowerCase();
+  if (!isValidEmailAddress(cleanEmail)) {
+    return "invalid";
+  }
+
+  if (typeof navigator !== "undefined" && !navigator.onLine) {
+    setPersistentItem(PENDING_EMAIL_SYNC_KEY, cleanEmail);
+    markEmailSubscribed(cleanEmail);
+    return "queued_offline";
+  }
 
   try {
     const status = await insertPublicSubscriber(cleanEmail);
+    sendToGoogleForm(cleanEmail);
+    removePersistentItem(PENDING_EMAIL_SYNC_KEY);
     markEmailSubscribed(cleanEmail);
+    recordLastSyncedAt();
     return status;
   } catch {
+    setPersistentItem(PENDING_EMAIL_SYNC_KEY, cleanEmail);
     markEmailSubscribed(cleanEmail);
-    return "form_only";
+    return "queued_offline";
+  }
+}
+
+/**
+ * Automatically retries any offline-queued email registration once connectivity returns.
+ */
+export async function flushPendingEmailSync(): Promise<boolean> {
+  const pending = getPersistentItem(PENDING_EMAIL_SYNC_KEY);
+  if (!pending || !isValidEmailAddress(pending)) {
+    if (pending) removePersistentItem(PENDING_EMAIL_SYNC_KEY);
+    return false;
+  }
+  if (typeof navigator !== "undefined" && !navigator.onLine) {
+    return false;
+  }
+
+  try {
+    await insertPublicSubscriber(pending);
+    sendToGoogleForm(pending);
+    removePersistentItem(PENDING_EMAIL_SYNC_KEY);
+    recordLastSyncedAt();
+    try {
+      window.dispatchEvent(new CustomEvent(EMAIL_SUBSCRIBED_EVENT));
+    } catch {
+      // ignore
+    }
+    return true;
+  } catch {
+    return false;
   }
 }
 

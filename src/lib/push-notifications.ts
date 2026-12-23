@@ -327,6 +327,27 @@ export function getLastNotificationSyncTime(): number {
   }
 }
 
+export const NOTIFICATION_ACTION_PROMPT_EVENT = "notescsbs:request-notif-after-action";
+export type NotificationActionReason = "download" | "resource";
+
+/**
+ * Checks real runtime notification permission after a download or resource open.
+ * If the user has not allowed notifications yet, dispatches an immediate prompt event.
+ */
+export async function triggerNotificationPromptOnAction(
+  reason: NotificationActionReason
+): Promise<void> {
+  const perm = await refreshNativePermissionState();
+  if (perm === "granted" || perm === "unsupported") return;
+  try {
+    window.dispatchEvent(
+      new CustomEvent(NOTIFICATION_ACTION_PROMPT_EVENT, { detail: { reason } })
+    );
+  } catch {
+    // ignore event errors
+  }
+}
+
 export function setLastNotificationSyncTime(timestamp = Date.now()): void {
   try {
     localStorage.setItem(LAST_SYNC_KEY, String(timestamp));

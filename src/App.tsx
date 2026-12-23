@@ -7,6 +7,8 @@ import { CapacitorAppBridge } from "@/components/CapacitorAppBridge";
 import { Snowfall } from "@/components/Snowfall";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { hydratePublicQueryCache, subscribePublicQueryCache } from "./lib/query-cache";
+import { APP_PROFILE_EVENT, applyAccentColor, getStudentProfile } from "./lib/app-profile";
+import { flushPendingEmailSync, recordLastSyncedAt } from "./lib/public-rest";
 
 import { useAnalytics } from "./hooks/useAnalytics";
 import Index from "./pages/Index";
@@ -185,9 +187,40 @@ const queryClient = new QueryClient({
 hydratePublicQueryCache(queryClient);
 subscribePublicQueryCache(queryClient);
 
+function AccentColorSync() {
+  useEffect(() => {
+    const sync = () => applyAccentColor(getStudentProfile().accentColor);
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    window.addEventListener(APP_PROFILE_EVENT, sync);
+
+    const onOnline = () => {
+      void flushPendingEmailSync();
+      recordLastSyncedAt();
+    };
+    if (typeof navigator === "undefined" || navigator.onLine) {
+      void flushPendingEmailSync();
+      recordLastSyncedAt();
+    }
+    window.addEventListener("online", onOnline);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener(APP_PROFILE_EVENT, sync);
+      window.removeEventListener("online", onOnline);
+    };
+  }, []);
+  return null;
+}
+
 const App = () => (
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
+      <AccentColorSync />
       <Toaster />
       <BrowserRouter
         future={{

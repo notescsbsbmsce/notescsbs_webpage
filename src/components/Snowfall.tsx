@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { APP_PROFILE_EVENT, getStudentProfile } from "@/lib/app-profile";
 
 type Flake = {
   x: number;
@@ -141,8 +142,16 @@ function buildSnowSprites(rgb: string): HTMLCanvasElement[] {
 
 export function Snowfall({ color, maxFlakes = 95 }: SnowfallProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [enabled, setEnabled] = useState<boolean>(() => getStudentProfile().snowEnabled);
 
   useEffect(() => {
+    const syncSnow = () => setEnabled(getStudentProfile().snowEnabled);
+    window.addEventListener(APP_PROFILE_EVENT, syncSnow);
+    return () => window.removeEventListener(APP_PROFILE_EVENT, syncSnow);
+  }, []);
+
+  useEffect(() => {
+    if (!enabled) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -262,7 +271,9 @@ export function Snowfall({ color, maxFlakes = 95 }: SnowfallProps) {
       window.cancelAnimationFrame(frameId);
       window.removeEventListener("resize", resize);
     };
-  }, [color, maxFlakes]);
+  }, [color, maxFlakes, enabled]);
+
+  if (!enabled) return null;
 
   return (
     <canvas

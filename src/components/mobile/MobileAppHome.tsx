@@ -21,6 +21,7 @@ import {
 import {
   APP_PROFILE_EVENT,
   getAllSubjectProgress,
+  getExamCountdownDays,
   getLastOpenedFile,
   getStudentProfile,
   getStudyFocusLabel,
@@ -36,13 +37,14 @@ import {
   ArrowRight,
   Bell,
   BookMarked,
+  Calendar,
   CheckCircle2,
   Clock,
   FileText,
   GraduationCap,
   Layers,
   Search,
-  Sparkles,
+  Settings,
   X,
 } from "@/components/icons";
 
@@ -197,13 +199,14 @@ export function MobileAppHome({ semesters, isLoadingSemesters }: MobileAppHomePr
     );
   }
 
+  const countdownDays = getExamCountdownDays(profile.examCountdown);
   const greetingHeading = profile.name
-    ? `${getGreeting()}, ${profile.name}`
-    : `${getGreeting()} · Study Mode`;
+    ? `Hi, ${profile.name}!`
+    : `${getGreeting()}!`;
 
   return (
     <div className="container mx-auto px-4 pt-4 pb-24 space-y-5">
-      {/* Personalized Greeting + Active Semester Pill */}
+      {/* Personalized Greeting + Settings Button */}
       <section className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[11px] font-black uppercase tracking-[0.18em] text-primary truncate">
@@ -217,12 +220,40 @@ export function MobileAppHome({ semesters, isLoadingSemesters }: MobileAppHomePr
         </div>
         <Link
           to="/hub"
+          aria-label="Open Settings and About Us"
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-card border border-border text-xs font-bold text-foreground shadow-sm active:scale-95 transition-transform shrink-0"
         >
-          <Sparkles className="h-3.5 w-3.5 text-primary" />
-          <span>Tune</span>
+          <Settings className="h-3.5 w-3.5 text-primary" />
+          <span>Settings</span>
         </Link>
       </section>
+
+      {/* Optional Personal Exam Countdown Banner */}
+      {profile.examCountdown && countdownDays !== null && countdownDays >= 0 && (
+        <section>
+          <Link
+            to="/hub"
+            className="w-full p-3.5 rounded-2xl border border-amber-500/25 bg-gradient-to-r from-amber-500/10 via-card to-card flex items-center justify-between gap-3 shadow-sm"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+                <Calendar className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-black uppercase tracking-widest text-amber-500">
+                  Upcoming Goal
+                </p>
+                <p className="text-sm font-bold text-foreground truncate">
+                  {profile.examCountdown.label}
+                </p>
+              </div>
+            </div>
+            <span className="px-3 py-1 rounded-full bg-amber-500 text-white text-xs font-black shrink-0">
+              {countdownDays === 0 ? "Today" : `${countdownDays}d left`}
+            </span>
+          </Link>
+        </section>
+      )}
 
       {/* Instant App-Wide Search */}
       <section className="relative">

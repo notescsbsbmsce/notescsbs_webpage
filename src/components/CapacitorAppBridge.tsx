@@ -3,7 +3,12 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Capacitor } from "@capacitor/core";
 import { useToast } from "@/hooks/use-toast";
-import { fetchPublicNotices, fetchPublicNotifications } from "@/lib/public-rest";
+import {
+  fetchPublicNotices,
+  fetchPublicNotifications,
+  flushPendingEmailSync,
+  recordLastSyncedAt,
+} from "@/lib/public-rest";
 import {
   getLastNotificationSyncTime,
   isPushPromptDismissed,
@@ -74,6 +79,7 @@ export function CapacitorAppBridge() {
       try {
         const lastSync = getLastNotificationSyncTime();
         const now = Date.now();
+        void flushPendingEmailSync();
         const [notifs] = await Promise.all([
           fetchPublicNotifications(10),
           queryClient.invalidateQueries({ queryKey: ["notices"] }),
@@ -93,6 +99,7 @@ export function CapacitorAppBridge() {
           }
         }
         setLastNotificationSyncTime(now);
+        recordLastSyncedAt(now);
       } catch {
         // Ignore network errors during background resume sync
       }

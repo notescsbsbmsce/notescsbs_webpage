@@ -1,5 +1,9 @@
 import { useState } from "react";
-import type { Semester } from "@/lib/public-rest";
+import {
+  isEmailAlreadySubscribed,
+  submitInstitutionalEmail,
+  type Semester,
+} from "@/lib/public-rest";
 import {
   getStudentProfile,
   updateStudentProfile,
@@ -8,6 +12,7 @@ import {
 import { requestAndRegisterNotifications } from "@/lib/push-notifications";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
 import {
   ArrowRight,
   Bell,
@@ -15,6 +20,7 @@ import {
   CheckCircle2,
   FlaskConical,
   GraduationCap,
+  Mail,
   Sparkles,
   Zap,
 } from "@/components/icons";
@@ -25,19 +31,23 @@ interface MobileOnboardingProps {
 }
 
 export function MobileOnboarding({ semesters = [], onComplete }: MobileOnboardingProps) {
+  const { toast } = useToast();
   const initial = getStudentProfile();
+  const alreadySubscribed = isEmailAlreadySubscribed();
+
   const [step, setStep] = useState<1 | 2>(1);
   const [name, setName] = useState(initial.name);
+  const [email, setEmail] = useState("");
   const [selectedSemId, setSelectedSemId] = useState<number | null>(
     initial.activeSemesterId ?? (semesters[4]?.id || semesters[0]?.id || null)
   );
   const [studyFocus, setStudyFocus] = useState<StudyFocusMode>(initial.studyFocus);
   const [topics, setTopics] = useState(initial.alertTopics);
-  const [enablingAlerts, setEnablingAlerts] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const selectedSem = semesters.find((s) => s.id === selectedSemId) || semesters[0];
 
-  const saveProfile = () => {
+  const persistProfileAndEmail = async () => {
     updateStudentProfile({
       name: name.trim(),
       activeSemesterId: selectedSem ? selectedSem.id : selectedSemId,
@@ -47,23 +57,52 @@ export function MobileOnboarding({ semesters = [], onComplete }: MobileOnboardin
       alertTopics: topics,
       onboardingDone: true,
     });
+
+    const cleanEmail = email.trim();
+    if (!alreadySubscribed && cleanEmail) {
+      const status = await submitInstitutionalEmail(cleanEmail);
+      if (status === "invalid") {
+        toast({
+          title: "Email Skipped",
+          description: "That email looked invalid — you can add it anytime in Settings.",
+        });
+      } else {
+        toast({
+          title:
+            status === "duplicate"
+              ? "Email Already Registered"
+              : status === "queued_offline"
+                ? "Email Saved Offline"
+                : "Updates Email Saved",
+          description:
+            status === "queued_offline"
+              ? "Will sync automatically once you are back online."
+              : "Synced with the NOTESCSBS academic updates registry.",
+        });
+      }
+    }
   };
 
   const handleFinishWithAlerts = async () => {
-    setEnablingAlerts(true);
+    setSubmitting(true);
     try {
-      saveProfile();
+      await persistProfileAndEmail();
       await requestAndRegisterNotifications();
       window.dispatchEvent(new CustomEvent("notescsbs:notif-perm-changed"));
     } finally {
-      setEnablingAlerts(false);
+      setSubmitting(false);
       onComplete();
     }
   };
 
-  const handleSkipAll = () => {
-    saveProfile();
-    onComplete();
+  const handleFinishWithoutAlerts = async () => {
+    setSubmitting(true);
+    try {
+      await persistProfileAndEmail();
+    } finally {
+      setSubmitting(false);
+      onComplete();
+    }
   };
 
   return (
@@ -76,7 +115,7 @@ export function MobileOnboarding({ semesters = [], onComplete }: MobileOnboardin
           </span>
           <button
             type="button"
-            onClick={handleSkipAll}
+            onClick={() => void handleFinishWithoutAlerts()}
             className="text-xs font-bold text-muted-foreground hover:text-foreground"
           >
             Skip
@@ -87,16 +126,16 @@ export function MobileOnboarding({ semesters = [], onComplete }: MobileOnboardin
           <div className="space-y-5">
             <div>
               <h1 className="text-2xl font-black tracking-tight text-foreground">
-                Personalize Your Study App
+                Welcome to NOTESCSBS
               </h1>
               <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                Pick your active semester so NOTESCSBS opens straight into your subjects every time.
+                No account or password needed. Tell us your name and semester to personalize your home screen locally.
               </p>
             </div>
 
             <div className="space-y-1.5">
               <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                First Name (Optional)
+                Your First Name
               </label>
               <Input
                 value={name}
@@ -183,12 +222,28 @@ export function MobileOnboarding({ semesters = [], onComplete }: MobileOnboardin
             </div>
             <div>
               <h2 className="text-2xl font-black tracking-tight text-foreground">
-                Stay Ahead of Exams &amp; Timetables
+                Updates &amp; Real-Time Alerts
               </h2>
               <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                Choose which instant alerts you want from NOTESCSBS teachers and admins.
+                Optional email for academic updates (saved once to the NOTESCSBS registry &amp; never asked again) plus real device notifications.
               </p>
             </div>
+
+            {!alreadySubscribed && (
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
+                  <Mail className="h-3.5 w-3.5 text-primary" />
+                  Email for Academic Updates (Optional)
+                </label>
+                <Input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="yourname@bmsce.ac.in"
+                  className="h-11 rounded-xl bg-muted/30 text-sm"
+                />
+              </div>
+            )}
 
             <div className="space-y-2.5">
               {[
@@ -225,16 +280,17 @@ export function MobileOnboarding({ semesters = [], onComplete }: MobileOnboardin
             <div className="space-y-2">
               <Button
                 type="button"
-                onClick={handleFinishWithAlerts}
-                disabled={enablingAlerts}
+                onClick={() => void handleFinishWithAlerts()}
+                disabled={submitting}
                 className="w-full h-12 rounded-2xl font-black"
               >
-                {enablingAlerts ? "Activating..." : "Enable Alerts & Open App"}
+                {submitting ? "Saving..." : "Enable Alerts & Open App"}
               </Button>
               <Button
                 type="button"
                 variant="ghost"
-                onClick={handleSkipAll}
+                onClick={() => void handleFinishWithoutAlerts()}
+                disabled={submitting}
                 className="w-full h-10 rounded-xl text-xs text-muted-foreground"
               >
                 Continue without alerts for now

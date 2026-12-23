@@ -18,19 +18,22 @@ import {
   optimizeDriveUrl,
   type NoticeRecord,
 } from "@/lib/public-rest";
+import { triggerNotificationPromptOnAction } from "@/lib/push-notifications";
 
-const openExternalInNewTab = async (url: string) => {
+const openExternalInNewTab = async (url: string, reason: "download" | "resource" = "resource") => {
   if (!isSafeHttpUrl(url)) return;
   if (Capacitor.isNativePlatform()) {
     try {
       const { Browser } = await import("@capacitor/browser");
       await Browser.open({ url });
+      void triggerNotificationPromptOnAction(reason);
       return;
     } catch {
       // Fallback to window.open
     }
   }
   window.open(url, "_blank", "noopener,noreferrer");
+  void triggerNotificationPromptOnAction(reason);
 };
 
 const isImageAttachment = (url: string) => /\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(url.trim());
@@ -327,7 +330,7 @@ const NoticeBoard = () => {
                             <Button
                               type="button"
                               variant="outline"
-                              onClick={() => void openExternalInNewTab(getDriveDownloadUrl(rawUrl))}
+                              onClick={() => void openExternalInNewTab(getDriveDownloadUrl(rawUrl), "download")}
                               className="w-full sm:w-auto h-12 px-6 rounded-xl font-bold gap-2 text-sm"
                             >
                               <Download className="h-4 w-4" /> Download

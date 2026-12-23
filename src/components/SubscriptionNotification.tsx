@@ -60,6 +60,15 @@ export function SubscriptionNotification() {
     try {
       const status = await submitInstitutionalEmail(email);
 
+      if (status === "invalid") {
+        toast({
+          title: "Invalid Email",
+          description: "Please enter a valid email address.",
+          variant: "destructive",
+        });
+        return;
+      }
+
       if (status === "duplicate") {
         toast({
           title: "Already Registered",
@@ -67,6 +76,13 @@ export function SubscriptionNotification() {
         });
         setIsVisible(false);
         return;
+      }
+
+      if (status === "queued_offline") {
+        toast({
+          title: "Saved Offline",
+          description: "Your email will sync automatically when you're back online.",
+        });
       }
 
       setIsSuccess(true);

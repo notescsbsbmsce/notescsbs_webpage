@@ -5,9 +5,9 @@ import { Capacitor } from "@capacitor/core";
 import {
   EMAIL_SUBSCRIBED_EVENT,
   fetchPublicSemesters,
-  insertPublicSubscriber,
   isEmailAlreadySubscribed,
   markEmailSubscribed,
+  submitInstitutionalEmail,
 } from "@/lib/public-rest";
 import { Header } from "@/components/Header";
 import { SemesterCard } from "@/components/SemesterCard";
@@ -57,24 +57,24 @@ const Index = () => {
     setIsSubmitting(true);
     
     try {
-      // Construct the direct form submission parameters
-      const formResponseUrl = "https://docs.google.com/forms/d/e/1FAIpQLSc-uW3LdcGfrmXbL7EC-7SUwNcFSJoIj0gV6XJCA6UVePqshA/formResponse";
-      const params = new URLSearchParams();
-      params.append("entry.2024456662", email);
-      params.append("submit", "Submit");
-
-      // Execute a silent, background submission to the institutional registry
-      // 'no-cors' ensures the data is transmitted even if the response is opaque
-      fetch(`${formResponseUrl}?${params.toString()}`, {
-        method: "POST",
-        mode: "no-cors",
-      });
-
-      const status = await insertPublicSubscriber(email);
+      const status = await submitInstitutionalEmail(email);
+      if (status === "invalid") {
+        toast({
+          title: "Invalid Email",
+          description: "Please enter a valid email address.",
+          variant: "destructive",
+        });
+        return;
+      }
       if (status === "duplicate") {
         toast({
           title: "Already Registered",
           description: "This email is already in the institutional registry.",
+        });
+      } else if (status === "queued_offline") {
+        toast({
+          title: "Saved Offline",
+          description: "Your email is queued and will sync once you reconnect.",
         });
       } else {
         toast({
@@ -83,16 +83,14 @@ const Index = () => {
         });
       }
       setEmail("");
-      markEmailSubscribed();
       setHasSubscribed(true);
-    } catch (err) {
-      // If local sync fails, we still consider it a success as long as the form is captured
+    } catch {
       toast({
         title: "Enrollment Confirmed",
         description: "Institutional registry updated successfully.",
       });
       setEmail("");
-      markEmailSubscribed();
+      markEmailSubscribed(email);
       setHasSubscribed(true);
     } finally {
       setIsSubmitting(false);

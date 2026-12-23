@@ -24,7 +24,9 @@ import {
   CheckCircle2,
   Layers,
   Eye,
-  Presentation
+  Presentation,
+  Share2,
+  Pencil
 } from "@/components/icons";
 import {
   APP_LIBRARY_EVENT,
@@ -38,10 +40,13 @@ import {
   APP_PROFILE_EVENT,
   getCompletedResourceIds,
   getStudentProfile,
+  getSubjectQuickNote,
   isResourceCompleted,
   recordLastOpenedFile,
+  saveSubjectQuickNote,
   toggleResourceCompleted,
 } from "@/lib/app-profile";
+import { triggerNotificationPromptOnAction } from "@/lib/push-notifications";
 import { useToast } from "@/hooks/use-toast";
 import {
   Dialog,
@@ -108,6 +113,8 @@ export default function Subject() {
   const [resourceSaved, setResourceSaved] = useState(false);
   const [fileCompleted, setFileCompleted] = useState(false);
   const [completedCount, setCompletedCount] = useState(0);
+  const [quickNote, setQuickNote] = useState("");
+  const [showQuickNote, setShowQuickNote] = useState(false);
   const initializedSubjectRef = useRef<number | null>(null);
   const openedDeepLinkRef = useRef<string | null>(null);
 
@@ -130,6 +137,7 @@ export default function Subject() {
   useEffect(() => {
     if (!subject) return;
     setSubjectSaved(isSubjectSaved(subject.id));
+    setQuickNote(getSubjectQuickNote(subject.id));
     recordRecentSubject({
       id: subject.id,
       name: subject.name,
@@ -174,7 +182,28 @@ export default function Subject() {
       subjectName: subject.name,
       subjectCode: subject.code,
     });
+    const timer = window.setTimeout(() => {
+      void triggerNotificationPromptOnAction("resource");
+    }, 650);
+    return () => window.clearTimeout(timer);
   }, [subject, previewFile, activeSection]);
+
+  const handleShareLink = async (title: string, url: string) => {
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title, url });
+        return;
+      } catch {
+        // user cancelled share sheet
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast({ title: "Link Copied", description: "Share it directly with your classmates." });
+    } catch {
+      toast({ title: "Share Link Ready", description: url });
+    }
+  };
   const noteResources = resources.filter(r => r.type === 'notes').sort((a, b) => (a.unit || '').localeCompare(b.unit || ''));
   const labResources = resources.filter(r => r.type === 'lab');
   const pyqResources = resources.filter(r => ['cie1', 'cie2', 'cie3', 'see'].includes(r.type));
@@ -429,6 +458,21 @@ export default function Subject() {
                     )}
                     <Button
                       type="button"
+                      variant="outline"
+                      size="icon"
+                      aria-label="Share subject"
+                      onClick={() =>
+                        void handleShareLink(
+                          `${subject.name} (${subject.code}) · NOTESCSBS`,
+                          `https://notescsbs.vercel.app/subject/${subject.id}`
+                        )
+                      }
+                      className="rounded-xl h-9 w-9 shrink-0"
+                    >
+                      <Share2 className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button
+                      type="button"
                       variant={subjectSaved ? "default" : "outline"}
                       size="sm"
                       onClick={() => {
@@ -464,6 +508,52 @@ export default function Subject() {
                       ? `Unified access to both theory units, PYQs, textbooks, and practical lab manuals & programs for ${subject?.name}.`
                       : `Centralized access to all academic modules, verified question papers, and textbook references for ${subject?.name}.`}
                 </p>
+
+                {/* Private Local Quick Note Scratchpad */}
+                <div className="mt-6 pt-5 border-t border-border/50">
+                  <button
+                    type="button"
+                    onClick={() => setShowQuickNote((prev) => !prev)}
+                    className="inline-flex items-center gap-2 text-xs font-bold text-primary hover:underline"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                    <span>
+                      {showQuickNote
+                        ? "Hide Private Note"
+                        : quickNote.trim()
+                          ? "View / Edit My Quick Note"
+                          : "Add Private Study Note (Saved on Device)"}
+                    </span>
+                  </button>
+                  {showQuickNote && (
+                    <div className="mt-3 max-w-2xl space-y-2">
+                      <textarea
+                        value={quickNote}
+                        onChange={(e) => setQuickNote(e.target.value)}
+                        onBlur={() => saveSubjectQuickNote(subject.id, quickNote)}
+                        placeholder="e.g. Module 3 numericals are 10M sure questions, check CIE-2 2024 Q4..."
+                        rows={3}
+                        className="w-full rounded-2xl border border-border bg-background/80 p-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 resize-y"
+                      />
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] text-muted-foreground">
+                          Stored privately on your phone — no login needed.
+                        </span>
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={() => {
+                            saveSubjectQuickNote(subject.id, quickNote);
+                            toast({ title: "Quick Note Saved Locally" });
+                          }}
+                          className="h-8 rounded-xl px-4 text-xs font-bold"
+                        >
+                          Save Note
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             </header>
 
@@ -896,7 +986,12 @@ export default function Subject() {
                   variant="ghost" 
                   size="sm" 
                   className="rounded-xl h-10 px-5 text-[11px] font-black uppercase tracking-widest text-foreground/70 hover:text-primary hover:bg-primary/5 border border-transparent hover:border-primary/10"
-                  onClick={() => previewFile?.url && isSafeHttpUrl(previewFile.url) && window.open(previewFile.url, '_blank', 'noopener,noreferrer')}
+                  onClick={() => {
+                    if (previewFile?.url && isSafeHttpUrl(previewFile.url)) {
+                      window.open(previewFile.url, '_blank', 'noopener,noreferrer');
+                      void triggerNotificationPromptOnAction("resource");
+                    }
+                  }}
                 >
                   <ExternalLink className="h-4 w-4 mr-2" />
                   Source
@@ -905,7 +1000,12 @@ export default function Subject() {
                   variant="default" 
                   size="sm" 
                   className="rounded-xl h-10 px-6 text-[11px] font-black uppercase tracking-widest shadow-xl shadow-primary/20 transition-all hover:scale-105 active:scale-95"
-                  onClick={() => previewFile?.url && isSafeHttpUrl(previewFile.url) && window.open(getDriveDownloadUrl(previewFile.url), '_blank', 'noopener,noreferrer')}
+                  onClick={() => {
+                    if (previewFile?.url && isSafeHttpUrl(previewFile.url)) {
+                      window.open(getDriveDownloadUrl(previewFile.url), '_blank', 'noopener,noreferrer');
+                      void triggerNotificationPromptOnAction("download");
+                    }
+                  }}
                 >
                   <Download className="h-4 w-4 mr-2" />
                   Download
@@ -984,14 +1084,24 @@ export default function Subject() {
                 <Button 
                   variant="outline" 
                   className="flex-1 h-11 rounded-2xl bg-muted/20 border-border text-[10px] font-black uppercase tracking-widest"
-                  onClick={() => previewFile?.url && isSafeHttpUrl(previewFile.url) && window.open(previewFile.url, '_blank', 'noopener,noreferrer')}
+                  onClick={() => {
+                    if (previewFile?.url && isSafeHttpUrl(previewFile.url)) {
+                      window.open(previewFile.url, '_blank', 'noopener,noreferrer');
+                      void triggerNotificationPromptOnAction("resource");
+                    }
+                  }}
                 >
                   <ExternalLink className="h-4 w-4 mr-2 text-primary" />
                   View Original
                 </Button>
                 <Button 
                   className="flex-1 h-11 rounded-2xl shadow-xl shadow-primary/20 text-[10px] font-black uppercase tracking-widest"
-                  onClick={() => previewFile?.url && isSafeHttpUrl(previewFile.url) && window.open(getDriveDownloadUrl(previewFile.url), '_blank', 'noopener,noreferrer')}
+                  onClick={() => {
+                    if (previewFile?.url && isSafeHttpUrl(previewFile.url)) {
+                      window.open(getDriveDownloadUrl(previewFile.url), '_blank', 'noopener,noreferrer');
+                      void triggerNotificationPromptOnAction("download");
+                    }
+                  }}
                 >
                   <Download className="h-4 w-4 mr-2" />
                   Save Locally
