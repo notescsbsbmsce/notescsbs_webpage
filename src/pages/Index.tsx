@@ -21,6 +21,7 @@ import { SEOHead, buildBreadcrumbJsonLd } from "@/components/SEOHead";
 import { buildOrganizationSchema, buildEducationalOrgSchema, buildWebSiteSchema, buildFAQSchema, buildHowToSchema, buildCourseSchema, buildArticleSchema, buildCollectionPageSchema, buildSiteNavigationSchema, buildDatasetSchema, buildDefinedTermSchema, buildSpeakableSchema, buildSoftwareApplicationSchema } from "@/config/seo-schemas";
 
 const AEOContent = lazy(() => import("@/components/AEOContent").then((m) => ({ default: m.AEOContent })));
+const MobileAppHome = lazy(() => import("@/components/mobile/MobileAppHome").then((m) => ({ default: m.MobileAppHome })));
 const SubscriptionNotification = lazy(() => import("@/components/SubscriptionNotification").then((m) => ({ default: m.SubscriptionNotification })));
 const HiddenSEOLayer = lazy(() => import("@/components/seo/HiddenSEOLayer").then((m) => ({ default: m.HiddenSEOLayer })));
 const HiddenSubjectSEO = lazy(() => import("@/components/seo/HiddenSubjectSEO").then((m) => ({ default: m.HiddenSubjectSEO })));
@@ -281,6 +282,12 @@ const Index = () => {
       <Header />
       
       <main className="flex-1">
+        {isNativeApp ? (
+          <Suspense fallback={<div className="container mx-auto px-4 pt-6 space-y-4"><Skeleton className="h-12 rounded-2xl" /><Skeleton className="h-28 rounded-2xl" /><Skeleton className="h-44 rounded-3xl" /></div>}>
+            <MobileAppHome semesters={semesters} isLoadingSemesters={isLoading} />
+          </Suspense>
+        ) : (
+        <>
         {/* Premium Hero Section */}
         <section className="relative pt-16 sm:pt-28 pb-20 sm:pb-40 overflow-hidden bg-background">
           {/* Background Elements - Adaptive zero-blur radial gradients for fast GPU paint */}
@@ -436,6 +443,8 @@ const Index = () => {
               </div>
             </div>
           </section>
+        )}
+        </>
         )}
       </main>
       

@@ -1,5 +1,7 @@
+import { CatalogError } from "./NotFound";
 import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { Capacitor } from "@capacitor/core";
 import { SEOHead, buildBreadcrumbJsonLd } from "@/components/SEOHead";
 import { useQuery } from "@tanstack/react-query";
 import { HiddenSubjectSEO } from "@/components/seo/HiddenSubjectSEO";
@@ -17,11 +19,30 @@ import {
   FileText,
   Code,
   FlaskConical,
+  BookMarked,
   BookOpen,
+  CheckCircle2,
   Layers,
   Eye,
   Presentation
 } from "@/components/icons";
+import {
+  APP_LIBRARY_EVENT,
+  isResourceSaved,
+  isSubjectSaved,
+  recordRecentSubject,
+  toggleSavedResource,
+  toggleSavedSubject,
+} from "@/lib/app-bookmarks";
+import {
+  APP_PROFILE_EVENT,
+  getCompletedResourceIds,
+  getStudentProfile,
+  isResourceCompleted,
+  recordLastOpenedFile,
+  toggleResourceCompleted,
+} from "@/lib/app-profile";
+import { useToast } from "@/hooks/use-toast";
 import {
   Dialog,
   DialogContent,
@@ -70,14 +91,27 @@ export default function Subject() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const subjectId = parseInt(id || "0");
+  const subjectId = id && /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id)) ? Number(id) : 0;
+  const isNativeApp = Capacitor.isNativePlatform();
+  const { toast } = useToast();
   const [activeSection, setActiveSection] = useState<"notes" | "lab" | "pyq" | "books">("notes");
   const [selectedUnitFilter, setSelectedUnitFilter] = useState<string>("all");
-  const [previewFile, setPreviewFile] = useState<{ url: string; title: string; unit?: string } | null>(null);
+  const [pyqFilter, setPyqFilter] = useState<"all" | "cie1" | "cie2" | "cie3" | "see">("all");
+  const [previewFile, setPreviewFile] = useState<{
+    id?: string;
+    type?: string;
+    url: string;
+    title: string;
+    unit?: string;
+  } | null>(null);
+  const [subjectSaved, setSubjectSaved] = useState(false);
+  const [resourceSaved, setResourceSaved] = useState(false);
+  const [fileCompleted, setFileCompleted] = useState(false);
+  const [completedCount, setCompletedCount] = useState(0);
   const initializedSubjectRef = useRef<number | null>(null);
   const openedDeepLinkRef = useRef<string | null>(null);
 
-  const { data: subject, isLoading } = useQuery({
+  const { data: subject, error: catalogError, isLoading } = useQuery({
     queryKey: ["subject", subjectId],
     queryFn: async () => {
       const data = await fetchPublicSubjectById(subjectId) as unknown as SubjectData;
@@ -92,6 +126,55 @@ export default function Subject() {
     : "theory";
 
   const resources: Resource[] = subject?.resources || [];
+
+  useEffect(() => {
+    if (!subject) return;
+    setSubjectSaved(isSubjectSaved(subject.id));
+    recordRecentSubject({
+      id: subject.id,
+      name: subject.name,
+      code: subject.code,
+      semesterId: subject.semester_id,
+      mode: normalizeSubjectMode({ is_lab: !!subject.is_lab, subject_type: subject.subject_type }),
+    });
+  }, [subject]);
+
+  useEffect(() => {
+    const syncSaved = () => {
+      if (subject) {
+        setSubjectSaved(isSubjectSaved(subject.id));
+        setCompletedCount(getCompletedResourceIds(subject.id).length);
+      }
+      if (previewFile) {
+        const key = previewFile.id || previewFile.url;
+        setResourceSaved(isResourceSaved(key));
+        if (subject) {
+          setFileCompleted(isResourceCompleted(subject.id, key));
+        }
+      }
+    };
+    syncSaved();
+    window.addEventListener(APP_LIBRARY_EVENT, syncSaved);
+    window.addEventListener(APP_PROFILE_EVENT, syncSaved);
+    return () => {
+      window.removeEventListener(APP_LIBRARY_EVENT, syncSaved);
+      window.removeEventListener(APP_PROFILE_EVENT, syncSaved);
+    };
+  }, [subject, previewFile]);
+
+  useEffect(() => {
+    if (!subject || !previewFile) return;
+    recordLastOpenedFile({
+      id: previewFile.id || previewFile.url,
+      url: previewFile.url,
+      title: previewFile.title,
+      type: previewFile.type || activeSection,
+      unit: previewFile.unit,
+      subjectId: subject.id,
+      subjectName: subject.name,
+      subjectCode: subject.code,
+    });
+  }, [subject, previewFile, activeSection]);
   const noteResources = resources.filter(r => r.type === 'notes').sort((a, b) => (a.unit || '').localeCompare(b.unit || ''));
   const labResources = resources.filter(r => r.type === 'lab');
   const pyqResources = resources.filter(r => ['cie1', 'cie2', 'cie3', 'see'].includes(r.type));
@@ -116,10 +199,17 @@ export default function Subject() {
           is_lab: !!subject.is_lab,
           subject_type: subject.subject_type,
         });
-        if (mode === "lab") {
-          const subRes = subject.resources || [];
-          const hasLab = subRes.some((r) => r.type === "lab");
-          const hasNotes = subRes.some((r) => r.type === "notes");
+        const subRes = subject.resources || [];
+        const hasLab = subRes.some((r) => r.type === "lab");
+        const hasNotes = subRes.some((r) => r.type === "notes");
+        const hasPyqs = subRes.some((r) => ["cie1", "cie2", "cie3", "see"].includes(r.type));
+        const focus = getStudentProfile().studyFocus;
+
+        if (focus === "exam" && hasPyqs) {
+          setActiveSection("pyq");
+        } else if (focus === "lab" && (mode === "lab" || hasLab)) {
+          setActiveSection("lab");
+        } else if (mode === "lab") {
           setActiveSection(hasLab || !hasNotes ? "lab" : "notes");
         } else {
           setActiveSection("notes");
@@ -129,7 +219,7 @@ export default function Subject() {
 
     if (resourceParam && openedDeepLinkRef.current !== `${subject.id}:${resourceParam}`) {
       const targetRes = (subject.resources || []).find(
-        (r) => String(r.id) === resourceParam
+        (r) => String(r.id) === resourceParam || r.file_url === resourceParam
       );
       if (targetRes) {
         openedDeepLinkRef.current = `${subject.id}:${resourceParam}`;
@@ -149,6 +239,8 @@ export default function Subject() {
           }
         }
         setPreviewFile({
+          id: targetRes.id,
+          type: targetRes.type,
           url: targetRes.file_url,
           title: targetRes.title,
           unit: targetRes.unit,
@@ -166,6 +258,7 @@ export default function Subject() {
   const groupPYQs = () => {
     const groups: Record<string, Resource[]> = {};
     pyqResources.forEach(res => {
+      if (pyqFilter !== "all" && res.type !== pyqFilter) return;
       const year = res.year || 'Unknown';
       const key = `${res.type}_${year}`;
       if (!groups[key]) groups[key] = [];
@@ -211,6 +304,9 @@ export default function Subject() {
     // Only strip the technical subject prefix if it exists, but keep the user's chosen name
     return title.replace(`Subject_${subjectId}_`, '').replace(/\.pdf$/i, '').replace(/\.pptx?$/i, '');
   };
+
+  if (catalogError) return <CatalogError error={catalogError} />;
+  if (!isLoading && !subject) return <CatalogError />;
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-primary/20 selection:text-primary transition-colors duration-300">
@@ -259,23 +355,23 @@ export default function Subject() {
       
       <main className="flex-1 container mx-auto px-4 sm:px-6 py-8 sm:py-12 max-w-7xl animate-fade-in">
         {/* Navigation Breadcrumb & Back Button */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 mb-8 sm:mb-12">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-5 mb-6 sm:mb-10">
           <Button 
             variant="outline" 
             size="sm" 
-            className="rounded-xl h-10 px-4 group bg-muted/20 border-border hover:bg-primary/10 transition-all font-bold gap-2"
+            className="rounded-xl h-9 px-3.5 group bg-muted/20 border-border hover:bg-primary/10 transition-all font-bold gap-1.5 shrink-0"
             onClick={() => navigate(-1)}
           >
             <ChevronLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
-            Back
+            <span>Back</span>
           </Button>
 
-          <nav className="flex items-center gap-2 text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground">
-            <span>Curriculum</span>
-            <ChevronRight className="h-3 w-3" />
-            <span>BMSCE</span>
-            <ChevronRight className="h-3 w-3" />
-            <span className="text-foreground font-black">Academic Focus</span>
+          <nav aria-label="Breadcrumb" className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.18em] uppercase text-muted-foreground whitespace-nowrap">
+            <span className="whitespace-nowrap">Curriculum</span>
+            <ChevronRight className="h-3 w-3 shrink-0" />
+            <span className="whitespace-nowrap">Sem {subject?.semester_id || ""}</span>
+            <ChevronRight className="h-3 w-3 shrink-0" />
+            <span className="text-foreground font-black truncate max-w-[160px] sm:max-w-xs">{subject?.code || "Subject"}</span>
           </nav>
         </div>
 
@@ -307,21 +403,56 @@ export default function Subject() {
               <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-purple-accent/5 rounded-full blur-[80px] pointer-events-none"></div>
               
               <div className="relative z-10">
-                <div className="flex flex-wrap items-center gap-2 mb-6">
-                  <span className="inline-block px-4 py-1.5 rounded-full bg-primary/10 text-[11px] font-black uppercase tracking-widest text-primary shadow-sm border border-primary/20">
-                    {subject?.code || 'CSBS-CORE'}
-                  </span>
-                  {subjectMode !== "theory" && (
-                    <span
-                      className={`inline-block px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-widest shadow-sm border ${
-                        subjectMode === "lab"
-                          ? "bg-pink-500/10 text-pink-500 border-pink-500/20"
-                          : "bg-indigo-500/10 text-indigo-500 border-indigo-500/20"
-                      }`}
-                    >
-                      {getSubjectModeLabel(subjectMode)}
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-block px-4 py-1.5 rounded-full bg-primary/10 text-[11px] font-black uppercase tracking-widest text-primary shadow-sm border border-primary/20">
+                      {subject?.code || 'CSBS-CORE'}
                     </span>
-                  )}
+                    {subjectMode !== "theory" && (
+                      <span
+                        className={`inline-block px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-widest shadow-sm border ${
+                          subjectMode === "lab"
+                            ? "bg-pink-500/10 text-pink-500 border-pink-500/20"
+                            : "bg-indigo-500/10 text-indigo-500 border-indigo-500/20"
+                        }`}
+                      >
+                        {getSubjectModeLabel(subjectMode)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {resources.length > 0 && completedCount > 0 && (
+                      <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 text-[11px] font-bold">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        {completedCount}/{resources.length} studied
+                      </span>
+                    )}
+                    <Button
+                      type="button"
+                      variant={subjectSaved ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => {
+                        const saved = toggleSavedSubject({
+                          id: subject.id,
+                          name: subject.name,
+                          code: subject.code,
+                          semesterId: subject.semester_id,
+                          mode: subjectMode,
+                        });
+                        setSubjectSaved(saved);
+                        toast({
+                          title: saved ? "Subject Saved" : "Removed from Saved",
+                          description: saved
+                            ? "Pinned to your Saved Library for quick access."
+                            : "Removed from your Saved Library.",
+                        });
+                      }}
+                      className="rounded-xl h-9 px-3.5 text-xs font-bold gap-1.5"
+                    >
+                      <BookMarked className="h-3.5 w-3.5" />
+                      <span>{subjectSaved ? "Saved" : "Save"}</span>
+                    </Button>
+                  </div>
                 </div>
                 <h1 className="text-3xl sm:text-5xl md:text-8xl font-black mb-6 sm:mb-8 tracking-tighter italic font-serif text-foreground leading-[0.9]">
                   {subject?.name}
@@ -429,7 +560,7 @@ export default function Subject() {
                               <button 
                                 key={res.id}
                                 className="w-full flex items-center justify-between p-4 rounded-[18px] bg-card hover:bg-primary/5 text-xs font-black text-foreground hover:text-primary transition-all border border-transparent hover:border-primary/10 group/item shadow-sm hover:translate-x-1"
-                                onClick={() => setPreviewFile({ url: res.file_url, title: res.title, unit: res.unit })}
+                                onClick={() => setPreviewFile({ id: res.id, type: res.type, url: res.file_url, title: res.title, unit: res.unit })}
                               >
                                 <span className="truncate pr-4 tracking-tight opacity-70 group-hover/item:opacity-100">{formatTitle(res.title)}</span>
                                 <div className="flex items-center gap-2 opacity-30 group-hover/item:opacity-100 transition-all font-serif italic text-xs">
@@ -471,7 +602,7 @@ export default function Subject() {
                       {labResources.map((res) => (
                         <button
                           key={res.id}
-                          onClick={() => setPreviewFile({ url: res.file_url, title: res.title, unit: res.unit })}
+                          onClick={() => setPreviewFile({ id: res.id, type: res.type, url: res.file_url, title: res.title, unit: res.unit })}
                           className="group text-left p-6 rounded-2xl sm:rounded-3xl bg-card border border-border hover:border-pink-500/40 hover:shadow-xl transition-all flex flex-col justify-between gap-6"
                         >
                           <div className="flex items-start justify-between gap-4">
@@ -506,8 +637,34 @@ export default function Subject() {
               )}
 
               {activeSection === "pyq" && (
-                <section className="animate-fade-in">
-                  <h2 className="text-xl sm:text-2xl md:text-3xl font-black mb-6 sm:mb-10 border-b border-border pb-4 text-foreground">Examination Papers</h2>
+                <section className="animate-fade-in space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-border pb-4">
+                    <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-foreground">Examination Papers</h2>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(
+                        [
+                          { key: "all", label: "All Papers" },
+                          { key: "cie1", label: "CIE 1" },
+                          { key: "cie2", label: "CIE 2" },
+                          { key: "cie3", label: "CIE 3" },
+                          { key: "see", label: "SEE" },
+                        ] as const
+                      ).map((tab) => (
+                        <button
+                          key={tab.key}
+                          type="button"
+                          onClick={() => setPyqFilter(tab.key)}
+                          className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-colors ${
+                            pyqFilter === tab.key
+                              ? "bg-primary text-primary-foreground border-primary"
+                              : "bg-card text-muted-foreground border-border hover:text-foreground"
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                   {/* Mobile: Card layout, Desktop: Table layout */}
                   <div className="hidden md:block rounded-[40px] bg-card border border-border overflow-hidden shadow-xl">
                     <table className="w-full text-left border-collapse">
@@ -519,7 +676,7 @@ export default function Subject() {
                         </tr>
                       </thead>
                       <tbody>
-                        {pyqResources.length > 0 ? Object.entries(groupPYQs()).map(([cycle, group]) => {
+                        {Object.keys(groupPYQs()).length > 0 ? Object.entries(groupPYQs()).map(([cycle, group]) => {
                           const [type, year] = cycle.split('_');
                           return (
                             <tr key={cycle} className="group border-b border-border/40 hover:bg-muted/10 transition-all">
@@ -549,7 +706,7 @@ export default function Subject() {
                                     <button 
                                       key={res.id}
                                       className="flex items-center justify-between gap-6 px-6 py-4 rounded-[20px] bg-muted/40 hover:bg-primary/10 text-sm font-black text-foreground hover:text-primary transition-all border border-transparent hover:border-primary/20 hover:scale-105 shadow-sm hover:shadow-lg min-w-[240px] group/item"
-                                      onClick={() => setPreviewFile({ url: res.file_url, title: res.title, unit: res.unit })}
+                                      onClick={() => setPreviewFile({ id: res.id, type: res.type, url: res.file_url, title: res.title, unit: res.unit })}
                                     >
                                       <span className="truncate pr-4 tracking-tight">{formatTitle(res.title)}</span>
                                       <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest opacity-40 group-hover/item:opacity-100 transition-opacity">
@@ -571,7 +728,7 @@ export default function Subject() {
 
                   {/* Mobile PYQ Cards */}
                   <div className="md:hidden space-y-4">
-                    {pyqResources.length > 0 ? Object.entries(groupPYQs()).map(([cycle, group]) => {
+                    {Object.keys(groupPYQs()).length > 0 ? Object.entries(groupPYQs()).map(([cycle, group]) => {
                       const [type, year] = cycle.split('_');
                       return (
                         <div key={cycle} className="p-5 rounded-2xl border border-border bg-card space-y-4">
@@ -593,7 +750,7 @@ export default function Subject() {
                               <button 
                                 key={res.id}
                                 className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-muted/40 hover:bg-primary/10 text-sm font-black text-foreground hover:text-primary transition-all border border-transparent hover:border-primary/20"
-                                onClick={() => setPreviewFile({ url: res.file_url, title: res.title, unit: res.unit })}
+                                onClick={() => setPreviewFile({ id: res.id, type: res.type, url: res.file_url, title: res.title, unit: res.unit })}
                               >
                                 <span className="truncate text-xs">{formatTitle(res.title)}</span>
                                 <Eye className="h-4 w-4 shrink-0 opacity-50" />
@@ -635,7 +792,7 @@ export default function Subject() {
                               <button 
                                 key={res.id}
                                 className="w-full flex items-center justify-between px-6 py-4 rounded-[20px] bg-muted/40 hover:bg-primary/10 text-sm font-black text-foreground hover:text-primary transition-all border border-transparent hover:border-primary/20 group/item shadow-sm"
-                                onClick={() => setPreviewFile({ url: res.file_url, title: res.title })}
+                                onClick={() => setPreviewFile({ id: res.id, type: res.type, url: res.file_url, title: res.title })}
                               >
                                 <span className="truncate pr-4 tracking-tight">{formatTitle(res.title)}</span>
                                 <div className="flex items-center gap-2 opacity-40 group-hover/item:opacity-100 transition-all">
@@ -693,7 +850,48 @@ export default function Subject() {
             </div>
             
             <div className="flex items-center gap-4">
-              <div className="hidden md:flex items-center gap-3 mr-4 p-1.5 rounded-2xl bg-muted/20 border border-border/50">
+              <div className="hidden md:flex items-center gap-2 mr-4 p-1.5 rounded-2xl bg-muted/20 border border-border/50">
+                {previewFile && subject && (
+                  <>
+                    <Button
+                      variant={fileCompleted ? "secondary" : "ghost"}
+                      size="sm"
+                      className={`rounded-xl h-10 px-4 text-[11px] font-black uppercase tracking-widest ${fileCompleted ? "text-emerald-500" : ""}`}
+                      onClick={() => {
+                        const done = toggleResourceCompleted(
+                          subject.id,
+                          previewFile.id || previewFile.url
+                        );
+                        setFileCompleted(done);
+                        toast({ title: done ? "Marked as Studied" : "Removed Studied Check" });
+                      }}
+                    >
+                      <CheckCircle2 className="h-4 w-4 mr-1.5" />
+                      {fileCompleted ? "Studied" : "Mark Done"}
+                    </Button>
+                    <Button
+                      variant={resourceSaved ? "secondary" : "ghost"}
+                      size="sm"
+                      className="rounded-xl h-10 px-4 text-[11px] font-black uppercase tracking-widest"
+                      onClick={() => {
+                        const next = toggleSavedResource({
+                          id: previewFile.id || previewFile.url,
+                          title: previewFile.title,
+                          fileUrl: previewFile.url,
+                          type: previewFile.type || activeSection,
+                          unit: previewFile.unit,
+                          subjectId: subject.id,
+                          subjectName: subject.name,
+                        });
+                        setResourceSaved(next);
+                        toast({ title: next ? "Saved to Library" : "Removed from Saved" });
+                      }}
+                    >
+                      <BookMarked className="h-4 w-4 mr-1.5" />
+                      {resourceSaved ? "Saved" : "Bookmark"}
+                    </Button>
+                  </>
+                )}
                 <Button 
                   variant="ghost" 
                   size="sm" 
@@ -741,7 +939,48 @@ export default function Subject() {
             </div>
 
             {/* Context Footer (Mobile Only Sync) */}
-            <div className="md:hidden w-full p-3 sm:p-4 bg-card border-t border-border/40 flex items-center justify-between gap-3 shrink-0 z-[110]">
+            <div className="md:hidden w-full p-3 sm:p-4 bg-card border-t border-border/40 flex items-center justify-between gap-2 shrink-0 z-[110]">
+                {previewFile && subject && (
+                  <>
+                    <Button
+                      variant={fileCompleted ? "default" : "outline"}
+                      size="icon"
+                      aria-label="Mark studied"
+                      className={`h-11 w-11 rounded-2xl shrink-0 ${fileCompleted ? "bg-emerald-600 hover:bg-emerald-700 text-white" : ""}`}
+                      onClick={() => {
+                        const done = toggleResourceCompleted(
+                          subject.id,
+                          previewFile.id || previewFile.url
+                        );
+                        setFileCompleted(done);
+                        toast({ title: done ? "Marked as Studied" : "Removed Studied Check" });
+                      }}
+                    >
+                      <CheckCircle2 className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant={resourceSaved ? "default" : "outline"}
+                      size="icon"
+                      aria-label="Bookmark resource"
+                      className="h-11 w-11 rounded-2xl shrink-0"
+                      onClick={() => {
+                        const next = toggleSavedResource({
+                          id: previewFile.id || previewFile.url,
+                          title: previewFile.title,
+                          fileUrl: previewFile.url,
+                          type: previewFile.type || activeSection,
+                          unit: previewFile.unit,
+                          subjectId: subject.id,
+                          subjectName: subject.name,
+                        });
+                        setResourceSaved(next);
+                        toast({ title: next ? "Saved to Library" : "Removed from Saved" });
+                      }}
+                    >
+                      <BookMarked className="h-4 w-4" />
+                    </Button>
+                  </>
+                )}
                 <Button 
                   variant="outline" 
                   className="flex-1 h-11 rounded-2xl bg-muted/20 border-border text-[10px] font-black uppercase tracking-widest"
@@ -762,7 +1001,7 @@ export default function Subject() {
         </DialogContent>
       </Dialog>
       
-      {subject && (
+      {!isNativeApp && subject && (
         <HiddenSubjectSEO subjectCode={subject.code.toUpperCase()} semester={subject.semester_id} />
       )}
       <Footer />

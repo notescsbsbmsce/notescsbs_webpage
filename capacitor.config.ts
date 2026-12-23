@@ -5,8 +5,17 @@ const config: CapacitorConfig = {
   appName: "NOTESCSBS",
   webDir: "dist",
   server: {
+    url: "https://notescsbs.vercel.app",
+    cleartext: false,
+    errorPath: "offline.html",
     androidScheme: "https",
-    allowNavigation: ["*.supabase.co", "drive.google.com", "docs.google.com", "view.officeapps.live.com"],
+    allowNavigation: [
+      "notescsbs.vercel.app",
+      "*.supabase.co",
+      "drive.google.com",
+      "docs.google.com",
+      "view.officeapps.live.com",
+    ],
   },
   android: {
     path: "mobile notes csbs/android",

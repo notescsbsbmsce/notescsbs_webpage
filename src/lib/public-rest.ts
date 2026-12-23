@@ -1,3 +1,5 @@
+import { getPersistentItem, setPersistentItem } from "@/lib/native-prefs";
+
 /**
  * Lightweight zero-SDK client for public read-only catalog queries and public form writes.
  * Keeps @supabase/supabase-js (~172 kB) out of the critical public bundle while using
@@ -295,6 +297,9 @@ export async function fetchPublicSemesterById(id: number): Promise<Semester | nu
       return r.value[0];
     }
   }
+  for (const result of results) {
+    if (result.status === "rejected") throw result.reason;
+  }
   return null;
 }
 
@@ -342,6 +347,11 @@ export async function fetchPublicSubjectById(
 
   if (hasResources(secondaryRow)) return secondaryRow;
   if (hasResources(primaryRow)) return primaryRow;
+  if (!primaryRow && !secondaryRow) {
+    for (const result of results) {
+      if (result.status === "rejected") throw result.reason;
+    }
+  }
   return primaryRow || secondaryRow;
 }
 
@@ -385,21 +395,58 @@ export async function fetchPublicNotices(): Promise<NoticeRecord[]> {
 
 export const EMAIL_SUBSCRIBED_EVENT = "notescsbs:email-subscribed";
 const SUBSCRIBED_STORAGE_KEY = "hasSeenSubscription";
+const SUBSCRIBED_EMAIL_KEY = "notescsbs_subscribed_email";
+const GOOGLE_FORM_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLSc-uW3LdcGfrmXbL7EC-7SUwNcFSJoIj0gV6XJCA6UVePqshA/formResponse";
 
 export function isEmailAlreadySubscribed(): boolean {
+  return (
+    getPersistentItem(SUBSCRIBED_STORAGE_KEY) === "true" ||
+    Boolean(getPersistentItem(SUBSCRIBED_EMAIL_KEY))
+  );
+}
+
+export function getSubscribedEmail(): string {
+  return getPersistentItem(SUBSCRIBED_EMAIL_KEY) || "";
+}
+
+export function markEmailSubscribed(email?: string): void {
+  setPersistentItem(SUBSCRIBED_STORAGE_KEY, "true");
+  if (email && email.trim()) {
+    setPersistentItem(SUBSCRIBED_EMAIL_KEY, email.trim().toLowerCase());
+  }
   try {
-    return localStorage.getItem(SUBSCRIBED_STORAGE_KEY) === "true";
+    window.dispatchEvent(new CustomEvent(EMAIL_SUBSCRIBED_EVENT));
   } catch {
-    return false;
+    // ignore window event errors
   }
 }
 
-export function markEmailSubscribed(): void {
+/**
+ * Submits email to the existing institutional Google Form (Google Sheet shown in Super Admin)
+ * AND Supabase `subscribers` table, then persists state in localStorage + Android SharedPreferences
+ * so the user is never asked again even after app updates or WebView cache resets.
+ */
+export async function submitInstitutionalEmail(
+  rawEmail: string
+): Promise<"inserted" | "duplicate" | "form_only"> {
+  const cleanEmail = rawEmail.trim().toLowerCase();
+  const params = new URLSearchParams();
+  params.append("entry.2024456662", cleanEmail);
+  params.append("submit", "Submit");
+
+  void fetch(`${GOOGLE_FORM_URL}?${params.toString()}`, {
+    method: "POST",
+    mode: "no-cors",
+  }).catch(() => undefined);
+
   try {
-    localStorage.setItem(SUBSCRIBED_STORAGE_KEY, "true");
-    window.dispatchEvent(new CustomEvent(EMAIL_SUBSCRIBED_EVENT));
+    const status = await insertPublicSubscriber(cleanEmail);
+    markEmailSubscribed(cleanEmail);
+    return status;
   } catch {
-    // ignore storage error
+    markEmailSubscribed(cleanEmail);
+    return "form_only";
   }
 }
 

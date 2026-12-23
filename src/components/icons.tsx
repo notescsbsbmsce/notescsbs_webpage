@@ -603,6 +603,27 @@ export const Section = makeDuotoneSvg("Section", () => (
   </>
 ));
 
+export const Settings = makeDuotoneSvg("Settings", () => (
+  <>
+    <path
+      d="M12 8.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4Z"
+      fill="currentColor"
+      fillOpacity="0.2"
+    />
+    <path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.7-1.3-1.6-2.8-2 .8a7.5 7.5 0 0 0-2.6-1.5l-.3-2.1h-3.2l-.3 2.1a7.5 7.5 0 0 0-2.6 1.5l-2-.8-1.6 2.8L4.6 10.5a7.6 7.6 0 0 0 0 3l-1.7 1.3 1.6 2.8 2-.8a7.5 7.5 0 0 0 2.6 1.5l.3 2.1h3.2l.3-2.1a7.5 7.5 0 0 0 2.6-1.5l2 .8 1.6-2.8-1.7-1.3Z" />
+  </>
+));
+
+export const Share2 = makeDuotoneSvg("Share2", () => (
+  <>
+    <circle cx="18" cy="5.5" r="2.6" fill="currentColor" fillOpacity="0.22" />
+    <circle cx="6" cy="12" r="2.6" fill="currentColor" fillOpacity="0.22" />
+    <circle cx="18" cy="18.5" r="2.6" fill="currentColor" fillOpacity="0.22" />
+    <line x1="8.3" y1="10.8" x2="15.7" y2="6.8" />
+    <line x1="8.3" y1="13.2" x2="15.7" y2="17.2" />
+  </>
+));
+
 export const Shield = makeDuotoneSvg("Shield", () => (
   <path d="M12 2.8 4.2 6v6.2c0 4.6 3.2 8 7.8 9.2 4.6-1.2 7.8-4.6 7.8-9.2V6L12 2.8Z" fill="currentColor" fillOpacity="0.15" />
 ));

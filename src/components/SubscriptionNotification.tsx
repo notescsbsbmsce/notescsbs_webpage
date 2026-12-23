@@ -6,9 +6,9 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import {
   EMAIL_SUBSCRIBED_EVENT,
-  insertPublicSubscriber,
   isEmailAlreadySubscribed,
   markEmailSubscribed,
+  submitInstitutionalEmail,
 } from "@/lib/public-rest";
 
 export function SubscriptionNotification() {
@@ -58,38 +58,24 @@ export function SubscriptionNotification() {
     setIsSubmitting(true);
     
     try {
-      // Construct the direct form submission parameters
-      const formResponseUrl = "https://docs.google.com/forms/d/e/1FAIpQLSc-uW3LdcGfrmXbL7EC-7SUwNcFSJoIj0gV6XJCA6UVePqshA/formResponse";
-      const params = new URLSearchParams();
-      params.append("entry.2024456662", email);
-      params.append("submit", "Submit");
-
-      fetch(`${formResponseUrl}?${params.toString()}`, {
-        method: "POST",
-        mode: "no-cors",
-      });
-
-      // Insert directly via lightweight REST client; 23505 prevents duplicates without probing PII via SELECT
-      const status = await insertPublicSubscriber(email);
+      const status = await submitInstitutionalEmail(email);
 
       if (status === "duplicate") {
         toast({
           title: "Already Registered",
           description: "This email is already in the institutional registry.",
         });
-        handleDismiss();
+        setIsVisible(false);
         return;
       }
-      
+
       setIsSuccess(true);
-      markEmailSubscribed();
       setTimeout(() => {
         setIsVisible(false);
       }, 3000);
-
-    } catch (err) {
+    } catch {
       setIsSuccess(true);
-      markEmailSubscribed();
+      markEmailSubscribed(email);
       setTimeout(() => {
         setIsVisible(false);
       }, 3000);

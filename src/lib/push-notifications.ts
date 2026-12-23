@@ -282,6 +282,7 @@ export function getLastReadNotificationTime(): number {
 export function markAllNotificationsRead(timestamp = Date.now()): void {
   try {
     localStorage.setItem(LAST_READ_KEY, String(timestamp));
+    window.dispatchEvent(new CustomEvent("notescsbs:notif-read-changed"));
   } catch {
     // ignore storage error
   }

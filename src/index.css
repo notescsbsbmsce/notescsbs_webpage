@@ -181,13 +181,6 @@
   -webkit-overflow-scrolling: touch;
 }
 
-/* Touch-friendly tap targets */
-@media (max-width: 767px) {
-  button, a, [role="button"] {
-    min-height: 44px;
-  }
-}
-
 /* Hide scrollbar for sliding nav */
 .scrollbar-hide::-webkit-scrollbar {
   display: none;

@@ -87,12 +87,15 @@ const Contributors = lazyWithRetry(() => import("./pages/Contributors"), "contri
 const Privacy = lazyWithRetry(() => import("./pages/Privacy"), "privacy");
 const Keywords = lazyWithRetry(() => import("./pages/Keywords"), "keywords");
 const NoticeBoard = lazyWithRetry(() => import("./pages/NoticeBoard"), "notices");
+const CoursesExplorer = lazyWithRetry(() => import("./pages/CoursesExplorer"), "courses");
+const SavedLibrary = lazyWithRetry(() => import("./pages/SavedLibrary"), "saved");
+const StudentHub = lazyWithRetry(() => import("./pages/StudentHub"), "hub");
 const NotFound = lazyWithRetry(() => import("./pages/NotFound"), "not-found");
 
 // Helper to determine if a pathname matches an SEO keyword route
 const isSeoPath = (pathname: string): boolean => {
   const p = pathname.toLowerCase();
-  const standardRoutes = ["/auth", "/admin", "/super-admin", "/semester", "/subject", "/contributors", "/privacy", "/keywords", "/notices"];
+  const standardRoutes = ["/auth", "/admin", "/super-admin", "/semester", "/subject", "/contributors", "/privacy", "/keywords", "/notices", "/courses", "/saved", "/hub"];
   if (standardRoutes.some(route => p === route || p.startsWith(route + "/"))) {
     return false;
   }
@@ -226,6 +229,9 @@ const App = () => (
             <Route path="/privacy" element={<Suspense fallback={<PageLoader />}><Privacy /></Suspense>} />
             <Route path="/keywords" element={<Suspense fallback={<PageLoader />}><Keywords /></Suspense>} />
             <Route path="/notices" element={<Suspense fallback={<PageLoader />}><NoticeBoard /></Suspense>} />
+            <Route path="/courses" element={<Suspense fallback={<PageLoader />}><CoursesExplorer /></Suspense>} />
+            <Route path="/saved" element={<Suspense fallback={<PageLoader />}><SavedLibrary /></Suspense>} />
+            <Route path="/hub" element={<Suspense fallback={<PageLoader />}><StudentHub /></Suspense>} />
             <Route path="/404" element={<Suspense fallback={<PageLoader />}><NotFound /></Suspense>} />
             <Route path="*" element={<Suspense fallback={<PageLoader />}><NotFound /></Suspense>} />
           </Routes>

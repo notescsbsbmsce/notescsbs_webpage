@@ -1,20 +1,22 @@
+import { CatalogError } from "./NotFound";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, Link as RouterLink, useNavigate } from "react-router-dom";
+import { Capacitor } from "@capacitor/core";
 import { SEOHead, buildBreadcrumbJsonLd } from "@/components/SEOHead";
 import { HiddenSemesterSEO } from "@/components/seo/HiddenSemesterSEO";
 import { buildCollectionPageSchema, buildFAQSchema } from "@/config/seo-schemas";
 import { SEMESTER_SEO, getSubjectsBySemester } from "@/config/seo-data";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchPublicSemesterById, fetchPublicSubjectsBySemester, normalizeSubjectMode, type Semester as SemesterRecord } from "@/lib/public-rest";
+import { APP_LIBRARY_EVENT, getSavedSubjects, toggleSavedSubject } from "@/lib/app-bookmarks";
 import { Header } from "@/components/Header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { 
   BookMarked, 
   FlaskConical, 
-  ArrowRight, 
-  Download, 
-  Calendar,
   Layers,
   Database,
   Cpu,
@@ -23,7 +25,9 @@ import {
   ShieldCheck,
   ChevronRight,
   ChevronLeft,
-  GraduationCap
+  GraduationCap,
+  Search,
+  X
 } from "@/components/icons";
 
 // Helper to get icons for subjects based on name/code
@@ -43,7 +47,8 @@ const Semester = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const semesterId = parseInt(id || "0");
+  const semesterId = id && /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id)) ? Number(id) : 0;
+  const isNativeApp = Capacitor.isNativePlatform();
 
   // Resolve semester immediately from hydrated ["semesters"] list cache when navigating from Home
   const cachedSemesterList = queryClient.getQueryData<SemesterRecord[]>(["semesters"]);
@@ -52,7 +57,8 @@ const Semester = () => {
     ? queryClient.getQueryState(["semesters"])?.dataUpdatedAt
     : undefined;
 
-  const { data: semester, isLoading: semesterLoading } = useQuery({
+  const { data: semester, error: catalogError, isLoading: semesterLoading } = useQuery({
+    enabled: !!semesterId,
     queryKey: ["semester", semesterId],
     queryFn: () => fetchPublicSemesterById(semesterId),
     initialData: seededSemester,
@@ -60,7 +66,7 @@ const Semester = () => {
     staleTime: 10 * 60 * 1000,
   });
 
-  const { data: subjects, isLoading: subjectsLoading } = useQuery({
+  const { data: subjects, error: subjectsError, isLoading: subjectsLoading } = useQuery({
     queryKey: ["subjects", semesterId],
     queryFn: async () => {
       if (!semester) return [];
@@ -70,13 +76,48 @@ const Semester = () => {
     staleTime: 10 * 60 * 1000,
   });
 
+  const [savedIds, setSavedIds] = useState<Set<number>>(
+    () => new Set(getSavedSubjects().map((s) => s.id))
+  );
+  const [subjectSearch, setSubjectSearch] = useState("");
+  const [subjectFilter, setSubjectFilter] = useState<"all" | "theory" | "integrated" | "lab" | "saved">("all");
+
+  useEffect(() => {
+    const sync = () => setSavedIds(new Set(getSavedSubjects().map((s) => s.id)));
+    window.addEventListener(APP_LIBRARY_EVENT, sync);
+    return () => window.removeEventListener(APP_LIBRARY_EVENT, sync);
+  }, []);
+
   const isLoading = semesterLoading || subjectsLoading;
-  const theorySubjects = subjects?.filter((s) => normalizeSubjectMode(s) === "theory") || [];
-  const integratedSubjects = subjects?.filter((s) => normalizeSubjectMode(s) === "integrated") || [];
-  const labSubjects = subjects?.filter((s) => normalizeSubjectMode(s) === "lab") || [];
+
+  const filteredSubjects = useMemo(() => {
+    const q = subjectSearch.trim().toLowerCase();
+    return (subjects || []).filter((s) => {
+      const mode = normalizeSubjectMode(s);
+      if (subjectFilter === "saved" && !savedIds.has(s.id)) return false;
+      if (
+        subjectFilter !== "all" &&
+        subjectFilter !== "saved" &&
+        mode !== subjectFilter
+      ) {
+        return false;
+      }
+      if (q && !s.name.toLowerCase().includes(q) && !s.code.toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+  }, [subjects, subjectSearch, subjectFilter, savedIds]);
+
+  const theorySubjects = filteredSubjects.filter((s) => normalizeSubjectMode(s) === "theory");
+  const integratedSubjects = filteredSubjects.filter((s) => normalizeSubjectMode(s) === "integrated");
+  const labSubjects = filteredSubjects.filter((s) => normalizeSubjectMode(s) === "lab");
 
   // Extract semester number for display
   const semNumber = semester?.name.match(/\d+/)?.[0] || "";
+
+  if (catalogError || subjectsError) return <CatalogError error={catalogError || subjectsError} />;
+  if (!isLoading && !semester) return <CatalogError />;
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-primary/30 selection:text-primary transition-colors duration-300">
@@ -108,33 +149,83 @@ const Semester = () => {
       
       <main className="flex-1 container mx-auto px-4 sm:px-6 py-8 sm:py-12 max-w-7xl">
         {/* Breadcrumb & Back Button */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 mb-8 sm:mb-12">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-5 mb-6 sm:mb-10">
           <Button 
             variant="outline" 
             size="sm" 
-            className="rounded-xl h-10 px-4 group bg-muted/20 border-border hover:bg-primary/10 transition-all font-bold gap-2"
+            className="rounded-xl h-9 px-3.5 group bg-muted/20 border-border hover:bg-primary/10 transition-all font-bold gap-1.5 shrink-0"
             onClick={() => navigate(-1)}
           >
             <ChevronLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
-            Back
+            <span>Back</span>
           </Button>
 
-          <nav className="flex items-center gap-2 text-[10px] font-bold tracking-widest uppercase text-muted-foreground">
-            <RouterLink to="/" className="hover:text-primary transition-colors">Home</RouterLink>
-            <ChevronRight className="h-3 w-3" />
-            <span className="text-foreground font-black">{semester?.name || `Semester ${semNumber}`}</span>
+          <nav aria-label="Breadcrumb" className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-widest uppercase text-muted-foreground whitespace-nowrap">
+            <RouterLink to="/" className="hover:text-primary transition-colors whitespace-nowrap">Home</RouterLink>
+            <ChevronRight className="h-3 w-3 shrink-0" />
+            <span className="text-foreground font-black whitespace-nowrap">{semester?.name || `Semester ${semNumber}`}</span>
           </nav>
         </div>
 
         {/* Hero Section */}
-        <header className="mb-12 sm:mb-20">
-          <h1 className="text-4xl sm:text-5xl md:text-9xl font-black mb-6 sm:mb-8 tracking-tighter text-foreground leading-[0.85]">
+        <header className="mb-8 sm:mb-12">
+          <h1 className="text-4xl sm:text-5xl md:text-8xl font-black mb-4 sm:mb-6 tracking-tighter text-foreground leading-[0.88]">
             Semester <span className="italic font-serif text-primary">{semNumber}</span>
           </h1>
-          <p className="text-base sm:text-xl md:text-2xl text-muted-foreground max-w-2xl font-serif italic opacity-80 leading-relaxed font-medium">
+          <p className="text-sm sm:text-lg md:text-xl text-muted-foreground max-w-2xl font-serif italic opacity-80 leading-relaxed font-medium">
             Academic Excellence. Curated BMSCE resources, verified by the council.
           </p>
         </header>
+
+        {/* Subject Search & Filters */}
+        {!isLoading && subjects && subjects.length > 0 && (
+          <div className="mb-10 space-y-3">
+            <div className="relative flex items-center max-w-md">
+              <Search className="h-4 w-4 text-muted-foreground absolute left-3.5 pointer-events-none" />
+              <Input
+                type="search"
+                value={subjectSearch}
+                onChange={(e) => setSubjectSearch(e.target.value)}
+                placeholder="Filter subjects by name or code..."
+                className="h-11 pl-10 pr-10 rounded-2xl bg-card border-border text-sm"
+              />
+              {subjectSearch && (
+                <button
+                  type="button"
+                  onClick={() => setSubjectSearch("")}
+                  aria-label="Clear subject filter"
+                  className="absolute right-3 p-1 rounded-full text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {(
+                [
+                  { key: "all", label: "All Subjects" },
+                  { key: "theory", label: "Theory" },
+                  { key: "integrated", label: "Integrated" },
+                  { key: "lab", label: "Labs" },
+                  { key: "saved", label: "Saved" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setSubjectFilter(tab.key)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-colors ${
+                    subjectFilter === tab.key
+                      ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                      : "bg-card text-muted-foreground border-border hover:text-foreground"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {isLoading ? (
           <div className="space-y-12">
@@ -145,19 +236,35 @@ const Semester = () => {
           </div>
         ) : (
           <div className="space-y-24">
-            {(!subjects || subjects.length === 0) && (
+            {(!subjects || subjects.length === 0) ? (
               <div className="py-24 text-center rounded-[40px] border border-dashed border-border bg-card/40">
                 <p className="text-lg font-bold text-foreground">No subjects found for this semester yet.</p>
                 <p className="text-sm text-muted-foreground mt-2">Check back later or return to the homepage.</p>
+              </div>
+            ) : filteredSubjects.length === 0 && (
+              <div className="py-16 text-center rounded-3xl border border-dashed border-border bg-card/40 space-y-3">
+                <p className="text-base font-bold text-foreground">No subjects match your current filter.</p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setSubjectSearch("");
+                    setSubjectFilter("all");
+                  }}
+                  className="rounded-xl"
+                >
+                  Reset Filters
+                </Button>
               </div>
             )}
 
             {/* Theory Subjects */}
             {theorySubjects.length > 0 && (
             <section>
-              <div className="flex items-center justify-between mb-10 border-b border-primary/20 pb-4">
-                <h2 className="text-2xl md:text-3xl font-black text-foreground">Theory Subjects</h2>
-                <span className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">{theorySubjects.length} Resources Available</span>
+              <div className="flex items-center justify-between gap-3 mb-8 border-b border-primary/20 pb-3">
+                <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-foreground">Theory Subjects</h2>
+                <span className="px-2.5 py-1 rounded-full bg-muted text-[10px] font-bold tracking-wider text-muted-foreground uppercase shrink-0">{theorySubjects.length} Courses</span>
               </div>
               
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
@@ -173,8 +280,32 @@ const Semester = () => {
                     <div className="relative z-10">
                       <div className="flex items-center justify-between mb-6">
                         <span className="text-[10px] font-bold text-muted-foreground tracking-widest uppercase">{subject.code}</span>
-                        <div className="text-muted-foreground group-hover:text-primary transition-colors">
-                          {getSubjectIcon(subject.name, false)}
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              toggleSavedSubject({
+                                id: subject.id,
+                                name: subject.name,
+                                code: subject.code,
+                                semesterId,
+                                mode: normalizeSubjectMode(subject),
+                              });
+                            }}
+                            aria-label={savedIds.has(subject.id) ? "Remove bookmark" : "Save subject"}
+                            className={`p-1.5 rounded-lg transition-colors ${
+                              savedIds.has(subject.id)
+                                ? "bg-primary/15 text-primary"
+                                : "text-muted-foreground/60 hover:text-primary hover:bg-primary/10"
+                            }`}
+                          >
+                            <BookMarked className="h-4 w-4" />
+                          </button>
+                          <div className="text-muted-foreground group-hover:text-primary transition-colors">
+                            {getSubjectIcon(subject.name, false)}
+                          </div>
                         </div>
                       </div>
                       <h3 className="text-xl md:text-2xl font-bold leading-tight mb-8 group-hover:text-primary transition-colors text-foreground">
@@ -209,8 +340,32 @@ const Semester = () => {
                       <div className="relative z-10">
                         <div className="flex items-center justify-between mb-6">
                           <span className="text-[10px] font-bold text-indigo-500 tracking-widest uppercase">{subject.code}</span>
-                          <div className="text-indigo-500/70 group-hover:text-indigo-500 transition-colors">
-                            <Layers className="h-5 w-5" />
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                toggleSavedSubject({
+                                  id: subject.id,
+                                  name: subject.name,
+                                  code: subject.code,
+                                  semesterId,
+                                  mode: normalizeSubjectMode(subject),
+                                });
+                              }}
+                              aria-label={savedIds.has(subject.id) ? "Remove bookmark" : "Save subject"}
+                              className={`p-1.5 rounded-lg transition-colors ${
+                                savedIds.has(subject.id)
+                                  ? "bg-indigo-500/15 text-indigo-500"
+                                  : "text-muted-foreground/60 hover:text-indigo-500 hover:bg-indigo-500/10"
+                              }`}
+                            >
+                              <BookMarked className="h-4 w-4" />
+                            </button>
+                            <div className="text-indigo-500/70 group-hover:text-indigo-500 transition-colors">
+                              <Layers className="h-5 w-5" />
+                            </div>
                           </div>
                         </div>
                         <h3 className="text-xl md:text-2xl font-bold leading-tight mb-8 group-hover:text-indigo-500 transition-colors text-foreground">
@@ -245,56 +400,47 @@ const Semester = () => {
                     <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl sm:rounded-3xl bg-pink-accent/10 flex items-center justify-center text-pink-accent group-hover:scale-110 transition-transform shadow-xl shadow-pink-accent/5 shrink-0">
                       {getSubjectIcon(subject.name, true)}
                     </div>
-                    <div>
+                    <div className="flex-1 min-w-0">
                       <span className="text-[10px] font-black text-pink-accent/70 tracking-[0.2em] uppercase">{subject.code}</span>
                       <h3 className="text-xl md:text-2xl font-black group-hover:text-primary transition-colors text-foreground font-serif leading-tight mt-1">
                         {subject.name}
                       </h3>
                       <p className="text-xs text-muted-foreground mt-2 font-medium opacity-60">Verified lab manual & experimental procedures.</p>
                     </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        toggleSavedSubject({
+                          id: subject.id,
+                          name: subject.name,
+                          code: subject.code,
+                          semesterId,
+                          mode: normalizeSubjectMode(subject),
+                        });
+                      }}
+                      aria-label={savedIds.has(subject.id) ? "Remove bookmark" : "Save subject"}
+                      className={`p-2 rounded-xl transition-colors shrink-0 ${
+                        savedIds.has(subject.id)
+                          ? "bg-pink-500/15 text-pink-500"
+                          : "text-muted-foreground/60 hover:text-pink-500 hover:bg-pink-500/10"
+                      }`}
+                    >
+                      <BookMarked className="h-4 w-4" />
+                    </button>
                   </RouterLink>
                 ))}
               </div>
             </section>
             )}
 
-            {/* Bottom Promo Grid */}
-            <section className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-8 pb-12">
-              <div className="lg:col-span-2 rounded-2xl sm:rounded-[40px] p-6 sm:p-10 bg-gradient-to-br from-indigo-500/10 via-card to-primary/5 border border-border hover:shadow-2xl transition-all relative overflow-hidden group">
-                <div className="relative z-10">
-                  <h2 className="text-2xl sm:text-3xl md:text-5xl font-black mb-4 sm:mb-6 text-foreground">Exam Ready?</h2>
-                  <p className="text-sm sm:text-lg text-muted-foreground max-w-lg mb-6 sm:mb-10">
-                    Access our curated collection of previous year question papers and model answer sheets for all Semester {semNumber} subjects.
-                  </p>
-                  <Button size="lg" className="h-12 sm:h-14 px-6 sm:px-8 rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90 font-black gap-2 sm:gap-3 group shadow-lg shadow-primary/20 text-sm sm:text-base">
-                    Download Question Bank
-                    <Download className="h-5 w-5" />
-                  </Button>
-                </div>
-                <div className="absolute bottom-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
-                  <BookMarked className="w-48 h-48" />
-                </div>
-              </div>
-              
-              <div className="rounded-2xl sm:rounded-[40px] p-6 sm:p-10 bg-card border border-border flex flex-col items-center justify-center text-center group hover:shadow-2xl transition-all">
-                <div className="w-16 h-16 rounded-3xl bg-primary/10 flex items-center justify-center text-primary mb-8 group-hover:scale-110 transition-transform">
-                  <Calendar className="h-8 w-8" />
-                </div>
-                <h3 className="text-3xl font-black mb-4 text-foreground">Schedule</h3>
-                <p className="text-muted-foreground mb-10">
-                  Internal assessments and laboratory exams start in 14 days.
-                </p>
-                <Button variant="link" className="text-primary font-black uppercase tracking-widest gap-2 hover:no-underline hover:text-primary/80 transition-all">
-                  View Calendar
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </div>
-            </section>
+
           </div>
         )}
       </main>
       
-      <HiddenSemesterSEO semester={semesterId} />
+      {!isNativeApp && <HiddenSemesterSEO semester={semesterId} />}
       <Footer />
     </div>
   );

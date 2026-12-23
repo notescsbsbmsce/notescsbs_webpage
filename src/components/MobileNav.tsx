@@ -1,17 +1,60 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Home, Users, Mail, Bell } from "@/components/icons";
+import { useQuery } from "@tanstack/react-query";
+import { Capacitor } from "@capacitor/core";
+import { Home, Users, Mail, Bell, BookMarked, GraduationCap, Sparkles } from "@/components/icons";
+import { fetchPublicNotifications, type AppNotification } from "@/lib/public-rest";
+import { getLastReadNotificationTime } from "@/lib/push-notifications";
+import { APP_LIBRARY_EVENT, getTotalSavedCount } from "@/lib/app-bookmarks";
 
 const INTERACTIVE_SELECTOR = "a, button, input, textarea, select, [role='button']";
 
+interface NavItemConfig {
+  label: string;
+  href: string;
+  icon: React.ReactNode;
+  isExternal?: boolean;
+  badgeCount?: number;
+}
+
 export function MobileNav() {
   const location = useLocation();
+  const isNativeApp = Capacitor.isNativePlatform();
   const [visible, setVisible] = useState(true);
+  const [lastReadMs, setLastReadMs] = useState<number>(() => getLastReadNotificationTime());
+  const [savedCount, setSavedCount] = useState<number>(() => getTotalSavedCount());
   const lastScrollY = useRef(0);
   const lastTapRef = useRef<{ time: number; x: number; y: number }>({ time: 0, x: 0, y: 0 });
 
   const isPortal =
     location.pathname.startsWith("/admin") || location.pathname.startsWith("/super-admin");
+
+  const { data: notifications = [] } = useQuery<AppNotification[]>({
+    queryKey: ["public-notifications"],
+    queryFn: () => fetchPublicNotifications(20),
+    staleTime: 60 * 1000,
+    enabled: !isPortal,
+  });
+
+  const unreadCount = useMemo(
+    () => notifications.filter((n) => new Date(n.created_at).getTime() > lastReadMs).length,
+    [notifications, lastReadMs]
+  );
+
+  useEffect(() => {
+    const syncRead = () => setLastReadMs(getLastReadNotificationTime());
+    const syncSaved = () => setSavedCount(getTotalSavedCount());
+    window.addEventListener("notescsbs:notif-read-changed", syncRead);
+    window.addEventListener(APP_LIBRARY_EVENT, syncSaved);
+    window.addEventListener("storage", syncRead);
+    window.addEventListener("storage", syncSaved);
+    return () => {
+      window.removeEventListener("notescsbs:notif-read-changed", syncRead);
+      window.removeEventListener(APP_LIBRARY_EVENT, syncSaved);
+      window.removeEventListener("storage", syncRead);
+      window.removeEventListener("storage", syncSaved);
+    };
+  }, []);
 
   useEffect(() => {
     setVisible(true);
@@ -85,12 +128,40 @@ export function MobileNav() {
     return null;
   }
 
-  const navItems = [
-    { label: "Home", href: "/", icon: <Home className="h-5 w-5" /> },
-    { label: "Notices", href: "/notices", icon: <Bell className="h-5 w-5" /> },
-    { label: "Contributors", href: "/contributors", icon: <Users className="h-5 w-5" /> },
-    { label: "Feedback", href: "mailto:notescsbsbmsce@gmail.com", icon: <Mail className="h-5 w-5" />, isExternal: true },
-  ];
+  const navItems: NavItemConfig[] = isNativeApp
+    ? [
+        { label: "Home", href: "/", icon: <Home className="h-5 w-5" /> },
+        { label: "Courses", href: "/courses", icon: <GraduationCap className="h-5 w-5" /> },
+        {
+          label: "Notices",
+          href: "/notices",
+          icon: <Bell className="h-5 w-5" />,
+          badgeCount: unreadCount,
+        },
+        {
+          label: "Saved",
+          href: "/saved",
+          icon: <BookMarked className="h-5 w-5" />,
+          badgeCount: savedCount,
+        },
+        { label: "Hub", href: "/hub", icon: <Sparkles className="h-5 w-5" /> },
+      ]
+    : [
+        { label: "Home", href: "/", icon: <Home className="h-5 w-5" /> },
+        {
+          label: "Notices",
+          href: "/notices",
+          icon: <Bell className="h-5 w-5" />,
+          badgeCount: unreadCount,
+        },
+        { label: "Contributors", href: "/contributors", icon: <Users className="h-5 w-5" /> },
+        {
+          label: "Feedback",
+          href: "mailto:notescsbsbmsce@gmail.com",
+          icon: <Mail className="h-5 w-5" />,
+          isExternal: true,
+        },
+      ];
 
   return (
     <nav
@@ -123,7 +194,7 @@ export function MobileNav() {
           <Link
             key={item.label}
             to={item.href}
-            className={`flex flex-col items-center gap-1 transition-all px-2.5 sm:px-3 py-1.5 rounded-xl active:scale-90 relative ${
+            className={`flex flex-col items-center gap-1 transition-all px-1.5 sm:px-3 py-1.5 rounded-xl active:scale-90 relative min-w-0 ${
               isActive
                 ? "text-primary font-bold bg-primary/10 dark:bg-primary/15"
                 : "text-muted-foreground hover:text-primary"
@@ -132,8 +203,15 @@ export function MobileNav() {
             {isActive && (
               <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-primary rounded-full" />
             )}
-            {item.icon}
-            <span className="text-[10px] font-bold uppercase tracking-wider">{item.label}</span>
+            <div className="relative">
+              {item.icon}
+              {item.badgeCount && item.badgeCount > 0 ? (
+                <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-primary text-primary-foreground text-[9px] font-black flex items-center justify-center leading-none">
+                  {item.badgeCount > 9 ? "9+" : item.badgeCount}
+                </span>
+              ) : null}
+            </div>
+            <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider truncate">{item.label}</span>
           </Link>
         );
       })}

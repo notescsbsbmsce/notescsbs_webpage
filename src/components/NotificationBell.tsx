@@ -46,8 +46,16 @@ export function NotificationBell() {
         setOpen(false);
       }
     };
+    const onNativeBack = (e: Event) => {
+      e.preventDefault();
+      setOpen(false);
+    };
     document.addEventListener("mousedown", onPointerDown);
-    return () => document.removeEventListener("mousedown", onPointerDown);
+    window.addEventListener("notescsbs:native-back-intercept", onNativeBack);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("notescsbs:native-back-intercept", onNativeBack);
+    };
   }, [open]);
 
   const unreadCount = useMemo(
