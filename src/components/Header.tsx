@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ThemeToggle } from "./ThemeToggle";
 import { NotificationBell } from "./NotificationBell";
+import { BrandLogo } from "./BrandLogo";
 import { Users, Mail, Home, Bell } from "@/components/icons";
 
 const navItems = [
@@ -49,9 +50,8 @@ export function Header({ hideNav = false }: { hideNav?: boolean }) {
       <div className="container mx-auto flex h-16 sm:h-20 items-center justify-between px-4 sm:px-8">
         <Link to="/" className="flex items-center gap-3 transition-all hover:scale-105 active:scale-95 group shrink-0">
           <div className="relative">
-            <div className="absolute inset-0 bg-primary/20 blur-xl rounded-full group-hover:bg-primary/30 transition-all"></div>
-            <img src="/logo-sm.png" alt="NOTESCSBS Logo" title="Notes CSBS - BMSCE CSBS Academic Repository" width={40} height={40} decoding="async" fetchPriority="high" className="relative h-9 w-9 sm:h-10 sm:w-10 object-contain dark:hidden" />
-            <img src="/logo-sm-dark.png" alt="NOTESCSBS Logo" title="Notes CSBS - BMSCE CSBS Academic Repository" width={40} height={40} decoding="async" fetchPriority="high" className="relative h-9 w-9 sm:h-10 sm:w-10 object-contain hidden dark:block" />
+            <div className="absolute inset-0 bg-primary/15 blur-xl rounded-full group-hover:bg-primary/25 transition-all"></div>
+            <BrandLogo className="relative h-9 w-9 sm:h-10 sm:w-10" />
           </div>
           <div className="flex flex-col">
             <span className="font-extrabold text-foreground text-lg sm:text-xl leading-tight tracking-tight uppercase">NOTES<span className="text-primary italic">CSBS</span></span>

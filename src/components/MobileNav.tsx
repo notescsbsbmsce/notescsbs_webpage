@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Capacitor } from "@capacitor/core";
-import { Home, Users, Mail, Bell, BookMarked, GraduationCap, Sparkles } from "@/components/icons";
+import { Home, Users, Mail, Bell, BookMarked, GraduationCap, HubIcon } from "@/components/icons";
 import { fetchPublicNotifications, type AppNotification } from "@/lib/public-rest";
 import { getLastReadNotificationTime } from "@/lib/push-notifications";
 import { APP_LIBRARY_EVENT, getTotalSavedCount } from "@/lib/app-bookmarks";
@@ -228,7 +228,7 @@ export function MobileNav() {
           icon: <BookMarked className="h-5 w-5" />,
           badgeCount: location.pathname === "/saved" ? 0 : savedCount,
         },
-        { label: "Hub", href: "/hub", icon: <Sparkles className="h-5 w-5" /> },
+        { label: "Hub", href: "/hub", icon: <HubIcon className="h-5 w-5" /> },
       ]
     : [
         { label: "Home", href: "/", icon: <Home className="h-5 w-5" /> },

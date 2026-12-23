@@ -1,7 +1,6 @@
 import { getPersistentItem, setPersistentItem } from "@/lib/native-prefs";
 
 export type StudyFocusMode = "regular" | "exam" | "lab";
-export type AccentThemeKey = "cobalt" | "emerald" | "amber" | "violet";
 
 export const APP_PROFILE_EVENT = "notescsbs:app-profile-changed";
 
@@ -21,8 +20,6 @@ export interface StudentProfile {
   activeSemesterOrder: number | null;
   activeSemesterName: string;
   studyFocus: StudyFocusMode;
-  accentColor: AccentThemeKey;
-  snowEnabled: boolean;
   examCountdown: ExamCountdown | null;
   onboardingDone: boolean;
   alertTopics: {
@@ -44,54 +41,12 @@ export interface LastOpenedFile {
   openedAt: number;
 }
 
-const ACCENT_PALETTES: Record<AccentThemeKey, { light: string; dark: string; label: string; swatch: string }> = {
-  cobalt: {
-    light: "221 83% 53%",
-    dark: "217 91% 60%",
-    label: "Cobalt",
-    swatch: "#2563eb",
-  },
-  emerald: {
-    light: "158 64% 38%",
-    dark: "158 64% 52%",
-    label: "Emerald",
-    swatch: "#10b981",
-  },
-  amber: {
-    light: "32 95% 44%",
-    dark: "38 92% 58%",
-    label: "Amber",
-    swatch: "#f59e0b",
-  },
-  violet: {
-    light: "262 83% 58%",
-    dark: "263 90% 68%",
-    label: "Violet",
-    swatch: "#8b5cf6",
-  },
-};
-
-export const ACCENT_OPTIONS = (Object.keys(ACCENT_PALETTES) as AccentThemeKey[]).map((key) => ({
-  key,
-  label: ACCENT_PALETTES[key].label,
-  swatch: ACCENT_PALETTES[key].swatch,
-}));
-
-export function applyAccentColor(accent: AccentThemeKey): void {
-  if (typeof document === "undefined") return;
-  const palette = ACCENT_PALETTES[accent] || ACCENT_PALETTES.cobalt;
-  const isDark = document.documentElement.classList.contains("dark");
-  document.documentElement.style.setProperty("--primary", isDark ? palette.dark : palette.light);
-}
-
 const DEFAULT_PROFILE: StudentProfile = {
   name: "",
   activeSemesterId: null,
   activeSemesterOrder: null,
   activeSemesterName: "",
   studyFocus: "regular",
-  accentColor: "cobalt",
-  snowEnabled: true,
   examCountdown: null,
   onboardingDone: false,
   alertTopics: {
@@ -143,9 +98,6 @@ export function updateStudentProfile(patch: Partial<StudentProfile>): StudentPro
     },
   };
   writeStorage(PROFILE_KEY, next);
-  if (patch.accentColor) {
-    applyAccentColor(next.accentColor);
-  }
   return next;
 }
 

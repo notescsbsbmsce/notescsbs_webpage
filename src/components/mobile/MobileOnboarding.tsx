@@ -12,6 +12,7 @@ import {
 import { requestAndRegisterNotifications } from "@/lib/push-notifications";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useToast } from "@/hooks/use-toast";
 import {
   ArrowRight,
@@ -21,7 +22,6 @@ import {
   FlaskConical,
   GraduationCap,
   Mail,
-  Sparkles,
   Zap,
 } from "@/components/icons";
 
@@ -109,10 +109,10 @@ export function MobileOnboarding({ semesters = [], onComplete }: MobileOnboardin
     <div className="container mx-auto px-4 pt-4 pb-24 max-w-lg animate-fade-in">
       <div className="rounded-3xl border border-border bg-card p-5 sm:p-7 shadow-xl space-y-6">
         <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-widest">
-            <Sparkles className="h-3 w-3" />
-            Step {step} of 2
-          </span>
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-widest">
+            <BrandLogo className="h-4 w-4" />
+            <span>Step {step} of 2</span>
+          </div>
           <button
             type="button"
             onClick={() => void handleFinishWithoutAlerts()}

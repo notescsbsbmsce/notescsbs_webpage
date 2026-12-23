@@ -4,10 +4,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { MobileNav } from "@/components/MobileNav";
 import { CapacitorAppBridge } from "@/components/CapacitorAppBridge";
-import { Snowfall } from "@/components/Snowfall";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { hydratePublicQueryCache, subscribePublicQueryCache } from "./lib/query-cache";
-import { APP_PROFILE_EVENT, applyAccentColor, getStudentProfile } from "./lib/app-profile";
 import { flushPendingEmailSync, recordLastSyncedAt } from "./lib/public-rest";
 
 import { useAnalytics } from "./hooks/useAnalytics";
@@ -187,16 +185,10 @@ const queryClient = new QueryClient({
 hydratePublicQueryCache(queryClient);
 subscribePublicQueryCache(queryClient);
 
-function AccentColorSync() {
+function StartupSync() {
   useEffect(() => {
-    const sync = () => applyAccentColor(getStudentProfile().accentColor);
-    sync();
-    const observer = new MutationObserver(sync);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-    window.addEventListener(APP_PROFILE_EVENT, sync);
+    // Clear any legacy inline accent override left by older app versions.
+    document.documentElement.style.removeProperty("--primary");
 
     const onOnline = () => {
       void flushPendingEmailSync();
@@ -209,8 +201,6 @@ function AccentColorSync() {
     window.addEventListener("online", onOnline);
 
     return () => {
-      observer.disconnect();
-      window.removeEventListener(APP_PROFILE_EVENT, sync);
       window.removeEventListener("online", onOnline);
     };
   }, []);
@@ -220,7 +210,7 @@ function AccentColorSync() {
 const App = () => (
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
-      <AccentColorSync />
+      <StartupSync />
       <Toaster />
       <BrowserRouter
         future={{
@@ -265,11 +255,12 @@ const App = () => (
             <Route path="/courses" element={<Suspense fallback={<PageLoader />}><CoursesExplorer /></Suspense>} />
             <Route path="/saved" element={<Suspense fallback={<PageLoader />}><SavedLibrary /></Suspense>} />
             <Route path="/hub" element={<Suspense fallback={<PageLoader />}><StudentHub /></Suspense>} />
+            <Route path="/settings" element={<Navigate to="/hub" replace />} />
+            <Route path="/about" element={<Navigate to="/hub?tab=about" replace />} />
             <Route path="/404" element={<Suspense fallback={<PageLoader />}><NotFound /></Suspense>} />
             <Route path="*" element={<Suspense fallback={<PageLoader />}><NotFound /></Suspense>} />
           </Routes>
           <MobileNav />
-          <Snowfall />
           <DeferredLiveNotifications />
         </AnalyticsWrapper>
       </BrowserRouter>
