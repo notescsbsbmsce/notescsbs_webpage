@@ -4,7 +4,7 @@ import { isAppCompanionMode } from "@/lib/app-mode";
 
 const favorites = "https://www.google.com/preferences/favorites?q=notescsbs.vercel.app";
 const groups = [
-  ["Study", ["Browse courses", "/courses"], ["Notice board", "/notices"], ["Blog", "/blog"]],
+  ["Study", ["Browse courses", "/courses"], ["Syllabus", "/syllabus"], ["Notice board", "/notices"], ["Blog", "/blog"], ["Study with AI", "/connect"]],
   ["Community", ["Add to Google Favorites", favorites], ["Send feedback", "mailto:notescsbsbmsce@gmail.com"], ["Contributors", "/contributors"], ["Report a broken link", "mailto:notescsbsbmsce@gmail.com?subject=Broken%20link"]],
   ["Privacy & rights", ["Privacy policy", "/privacy"], ["Data requests", "/privacy#requests"], ["Copyright concerns", "/privacy#copyright"]],
 ] as const;
@@ -23,6 +23,7 @@ export function Footer() {
         <a href={favorites} className="hover:underline">Add to Google Favorites</a>
         <div className="flex items-center gap-4">
           <a href="mailto:notescsbsbmsce@gmail.com">Feedback</a>
+          <Link to="/connect" className="text-primary">Study with AI</Link>
           <Link to="/blog" className="rounded-md border px-2 py-1 text-xs hover:text-foreground">Blog</Link>
           <Link to="/hub" className="hover:text-foreground font-medium">
             Settings

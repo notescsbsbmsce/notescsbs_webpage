@@ -4,7 +4,7 @@ import { BookOpen, FileText, FlaskConical, GraduationCap, Library, ExternalLink,
 import { useToast } from "@/hooks/use-toast";
 import { isSafeHttpUrl } from "@/lib/admin-utils";
 
-type ResourceType = "notes" | "lab" | "cie1" | "cie2" | "cie3" | "see" | "book";
+type ResourceType = "notes" | "lab" | "syllabus" | "cie1" | "cie2" | "cie3" | "see" | "book";
 
 interface ResourceCardProps {
   id: number;
@@ -52,6 +52,11 @@ const TYPE_CONFIG: Record<ResourceType, { label: string; color: string; icon: Re
     label: "Book",
     color: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-300/30",
     icon: <Library className="h-4 w-4" />,
+  },
+  syllabus: {
+    label: "Syllabus",
+    color: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-300/30",
+    icon: <FileText className="h-4 w-4" />,
   },
 };
 

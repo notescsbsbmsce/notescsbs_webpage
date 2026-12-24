@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { cleanUiDashes } from "@/lib/public-rest";
 import { ArrowRight, Bell, BookOpen, X } from "@/components/icons";
 import { showLocalOsNotification } from "@/lib/push-notifications";
 
@@ -44,8 +45,8 @@ function createFeed() {
           };
           dispatch({
             key: `notif-${row.id}`,
-            title: row.title,
-            description: row.message,
+            title: cleanUiDashes(row.title),
+            description: cleanUiDashes(row.message),
             category: row.category || "announcement",
             targetUrl: row.target_url || undefined,
           });
@@ -67,8 +68,8 @@ function createFeed() {
           };
           dispatch({
             key: `notice-${row.id}`,
-            title: `${row.type || "Notice"}: ${row.title}`,
-            description: row.description || "New notice posted on Notice Board.",
+            title: `${row.type || "Notice"}: ${cleanUiDashes(row.title)}`,
+            description: cleanUiDashes(row.description) || "New notice posted on Notice Board.",
             category: row.type || "Notice",
             targetUrl: `/notices?notice=${row.id}`,
           });

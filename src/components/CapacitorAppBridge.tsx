@@ -105,25 +105,29 @@ export function CapacitorAppBridge() {
 
     const setup = async () => {
       try {
-        const [{ App }, { SplashScreen }, { StatusBar, Style }, { LocalNotifications }] =
+        const [{ App }, { SplashScreen }, { LocalNotifications }] =
           await Promise.all([
             import("@capacitor/app"),
             import("@capacitor/splash-screen"),
-            import("@capacitor/status-bar"),
             import("@capacitor/local-notifications"),
           ]);
 
         void SplashScreen.hide().catch(() => undefined);
 
+        // Native MainActivity owns window decor, edge-to-edge padding, bar colors,
+        // and light/dark icon contrast cleanly (avoids @capacitor/status-bar legacy race).
         const applyStatusBarTheme = () => {
           const isDark = document.documentElement.classList.contains("dark");
-          void StatusBar.setOverlaysWebView({ overlay: false }).catch(() => undefined);
-          void StatusBar.setStyle({ style: isDark ? Style.Dark : Style.Light }).catch(
-            () => undefined
-          );
-          void StatusBar.setBackgroundColor({ color: isDark ? "#121416" : "#F7F8FA" }).catch(
-            () => undefined
-          );
+          try {
+            const bridge = (
+              window as unknown as {
+                NotesCsbsNative?: { setSystemBarTheme?: (dark: boolean) => void };
+              }
+            ).NotesCsbsNative;
+            bridge?.setSystemBarTheme?.(isDark);
+          } catch {
+            // Ignore when running outside native Android shell
+          }
         };
 
         applyStatusBarTheme();

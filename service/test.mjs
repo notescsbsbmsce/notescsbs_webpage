@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {Client} from '@modelcontextprotocol/sdk/client/index.js';
+import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import handler from '../api/mcp.mjs';
+import {publicFile} from './library.mjs';
+const server=createServer(handler);
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const address=new URL(process.env.MCP_TEST_URL || 'http://127.0.0.1:'+server.address().port+'/api/mcp');
+const client=new Client({name:'smoke-test',version:'1.1.0'});
+try{
+  assert.equal(publicFile('https://drive.google.com.example.com/file/d/1234567890/view'),null);
+  assert.equal((await fetch(address)).status,405);
+  assert.equal((await fetch(address,{method:'POST',headers:{Origin:'https://untrusted.example'}})).status,403);
+  await client.connect(new StreamableHTTPClientTransport(address));
+  const list=await client.listTools();
+  console.log(list.tools.map(t=>t.name));
+  assert.ok(list.tools.every(t=>t.annotations.readOnlyHint));
+  const invalid=await client.callTool({name:'fetch',arguments:{id:'https://example.org'}});
+  assert.ok(invalid.isError);
+  const call=async(name,args)=>{
+    const result=await client.callTool({name,arguments:args});
+    assert.ok(!result.isError,result.content[0].text.slice(0,80));
+    return JSON.parse(result.content[0].text);
+  };
+  const {results}=await call('search',{query:'ERP',types:['cie1','cie2','cie3'],year:2026});
+  console.log('Papers',results.map(r=>r.type));
+  for(const type of ['cie1','cie2','cie3']){
+    const match=results.find(r=>r.type===type);
+    assert.ok(match);
+    const data=await call('fetch',{id:match.id});
+    console.log(type,data.pages?.[0]?.text.length,data.error);
+    assert.ok(data.pages[0].text.length>300);
+  }
+    const subjects=await call('list_subjects',{semester:4});
+    if(!subjects.some(s=>s.code==='21CS41'))throw Error('Semester lookup failed');
+    for(const [query,type,keyword,unit] of [
+      ['DBMS','notes','part2',1],['21CSL34','lab','C Programs'],
+      ['21CS42','syllabus'],['21CS51','syllabus'],['21MBA563','question_bank'],
+      ['21CS31','slides','Presentation'],['21CS33','slides','PPT'],['21CS31','book','Book 1']
+    ]){
+      const {results}=await call('search',{query,types:[type],keyword,unit});
+      const match=results.find(r=>r.categories.includes(type));
+      if(!match)throw Error('Missing '+query+' '+type);
+      const doc=await call('fetch',{id:match.id});
+      const size=doc.pages?.reduce((n,p)=>n+p.text.length,0);
+      if(!size)throw Error('Empty '+query+' '+type);
+      console.log(query,type,doc.format,size,'characters in first batch');
+    }
+  console.log('Recent notices',(await call('latest_notices',{})).length);
+}finally{await client.close();server.closeAllConnections();server.close()}

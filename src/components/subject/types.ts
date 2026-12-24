@@ -1,13 +1,13 @@
 import { Capacitor } from "@capacitor/core";
 import { getCleanFileExtension, isSafeHttpUrl } from "@/lib/public-rest";
 
-export type SubjectSectionKey = "notes" | "lab" | "pyq" | "books";
+export type SubjectSectionKey = "notes" | "syllabus" | "lab" | "pyq" | "books";
 
 export interface SubjectResource {
   id: string;
   title: string;
   file_url: string;
-  type: "notes" | "lab" | "cie1" | "cie2" | "cie3" | "see" | "book";
+  type: "notes" | "lab" | "syllabus" | "cie1" | "cie2" | "cie3" | "see" | "book";
   unit?: string;
   year: string;
   description?: string;
@@ -23,7 +23,10 @@ export interface SubjectDetailData {
   resources: SubjectResource[];
 }
 
-export function getSectionFromType(type: string): SubjectSectionKey {
+export function getSectionFromType(type: string, title?: string): SubjectSectionKey {
+  if (type === "syllabus" || (type === "book" && /syllabus/i.test(title || ""))) {
+    return "syllabus";
+  }
   if (type === "lab") return "lab";
   if (type === "book") return "books";
   if (["cie1", "cie2", "cie3", "see"].includes(type)) return "pyq";

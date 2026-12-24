@@ -1,0 +1,29 @@
+{
+  "name": "notes-csbs-mcp",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Read-only Notes CSBS connector for MCP desktop clients",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "bin": {
+    "notes-csbs-mcp": "./cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "library.mjs",
+    "server.mjs",
+    "website.mjs",
+    "QUICKSTART.md",
+    "documents.mjs"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "zod": "3.25.76",
+    "pdfjs-dist": "5.7.284",
+    "yauzl": "3.4.0",
+    "saxes": "6.0.0",
+    "cfb": "1.2.2"
+  }
+}

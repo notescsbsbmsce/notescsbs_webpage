@@ -103,6 +103,41 @@ export type Database = {
         }
         Relationships: []
       }
+      semester_syllabi: {
+        Row: {
+          id: number
+          semester_id: number
+          title: string
+          scheme: string | null
+          file_url: string
+          created_at: string
+        }
+        Insert: {
+          id?: number
+          semester_id: number
+          title: string
+          scheme?: string | null
+          file_url: string
+          created_at?: string
+        }
+        Update: {
+          id?: number
+          semester_id?: number
+          title?: string
+          scheme?: string | null
+          file_url?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "semester_syllabi_semester_id_fkey"
+            columns: ["semester_id"]
+            isOneToOne: false
+            referencedRelation: "semesters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subjects: {
         Row: {
           code: string
@@ -315,7 +350,7 @@ export type Database = {
     }
     Enums: {
       app_role: "super_admin" | "admin" | "user"
-      resource_type: "notes" | "cie1" | "cie2" | "cie3" | "see" | "book" | "lab"
+      resource_type: "notes" | "cie1" | "cie2" | "cie3" | "see" | "book" | "lab" | "syllabus"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -444,7 +479,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["super_admin", "admin", "user"],
-      resource_type: ["notes", "cie1", "cie2", "cie3", "see", "book"],
+      resource_type: ["notes", "cie1", "cie2", "cie3", "see", "book", "lab", "syllabus"],
     },
   },
 } as const

@@ -7,6 +7,7 @@ import "./AdminPanel.css";
 
 const sections = {
   subjects: ["Subjects", "Organize subjects by semester and choose theory, lab or integrated teaching.", "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"],
+  syllabus: ["Syllabus", "Manage master semester scheme booklets and course-wise syllabus files separately.", "M5 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 5h7M8 12h7M8 16h5"],
   upload: ["Upload resource", "Choose a subject and share notes, textbooks or exam papers with students.", "M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"],
   library: ["Resource library", "Find a resource by semester and subject to review, edit or remove it.", "M4 4h4v16H4zM12 4v16m3-15 4-1 3 15-4 1z"],
   notices: ["Notice board", "Publish timetables, syllabi and announcements on the student notice board.", "M4 9h5l11-5v16L9 15H4zM9 9v6m-3 0 2 6h3l-2-6"],
@@ -16,15 +17,15 @@ const sections = {
   security: ["Account security", "Update passwords, set up two-factor authentication and recover account access.", "M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6"],
 } as const;
 export type PanelView = keyof typeof sections;
-export type TeacherView = "subjects" | "upload" | "library" | "notifications";
+export type TeacherView = "subjects" | "syllabus" | "upload" | "library" | "notifications";
 
 const groups: [string, PanelView[]][] = [
-  ["Academics", ["subjects", "upload", "library"]],
+  ["Academics", ["subjects", "syllabus", "upload", "library"]],
   ["Communication", ["notices", "notifications", "community"]],
   ["Administration", ["teachers", "security"]],
 ];
 const teacherGroups: typeof groups = [
-  ["Academics", ["upload", "library", "subjects"]],
+  ["Academics", ["upload", "syllabus", "library", "subjects"]],
   ["Communication", ["notifications"]],
 ];
 
@@ -78,7 +79,7 @@ export function AdminPanel(props: Props) {
   const menu = superPanel ? groups : teacherGroups;
   const select = (key: PanelView) => {
     if (props.superPanel) props.change(key);
-    else if (key === "subjects" || key === "library" || key === "upload" || key === "notifications") props.change(key);
+    else if (key === "subjects" || key === "syllabus" || key === "library" || key === "upload" || key === "notifications") props.change(key);
     window.scrollTo(0, 0);
   };
   const personal = !canSwitch && view === "subjects";

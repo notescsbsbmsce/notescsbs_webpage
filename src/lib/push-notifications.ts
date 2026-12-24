@@ -1,4 +1,5 @@
 import { Capacitor } from "@capacitor/core";
+import { cleanUiDashes } from "@/lib/public-rest";
 import { upsertPublicPushSubscription } from "@/lib/public-rest";
 
 export type NotificationPermissionState = "unsupported" | "default" | "granted" | "denied";
@@ -212,6 +213,9 @@ export async function showLocalOsNotification(opts: {
   body: string;
   url?: string;
 }): Promise<void> {
+  const safeTitle = cleanUiDashes(opts.title);
+  const safeBody = cleanUiDashes(opts.body);
+
   if (Capacitor.isNativePlatform()) {
     try {
       const { LocalNotifications } = await import("@capacitor/local-notifications");
@@ -222,8 +226,8 @@ export async function showLocalOsNotification(opts: {
         notifications: [
           {
             id: Math.floor(Date.now() % 2147483000),
-            title: opts.title,
-            body: opts.body,
+            title: safeTitle,
+            body: safeBody,
             extra: { url: opts.url || "/" },
             smallIcon: "ic_stat_notifications",
           },
@@ -241,8 +245,8 @@ export async function showLocalOsNotification(opts: {
   const reg = await getSwRegistrationSafe(800);
   if (reg) {
     try {
-      await reg.showNotification(opts.title, {
-        body: opts.body,
+      await reg.showNotification(safeTitle, {
+        body: safeBody,
         icon: "/logo-sm.png",
         badge: "/logo-sm.png",
         data: { url: opts.url || "/" },
@@ -254,8 +258,8 @@ export async function showLocalOsNotification(opts: {
   }
 
   try {
-    const n = new Notification(opts.title, {
-      body: opts.body,
+    const n = new Notification(safeTitle, {
+      body: safeBody,
       icon: "/logo-sm.png",
     });
     n.onclick = () => {

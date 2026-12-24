@@ -14,6 +14,7 @@ import { SEOHead } from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SubjectManager } from "@/components/admin/SubjectManager";
+import { SyllabusManager } from "@/components/admin/SyllabusManager";
 import { ResourceWorkspace } from "@/components/admin/ResourceWorkspace";
 import { NotificationSender } from "@/components/admin/NotificationSender";
 import {
@@ -135,7 +136,7 @@ const Admin = () => {
         signOut={handleSignOut}
       >
           {/* Quick Allotted Subjects Strip for Teachers */}
-          {role === "admin" && (activeView === "upload" || activeView === "library") && (
+          {role === "admin" && (activeView === "upload" || activeView === "library" || activeView === "syllabus") && (
             <div className="max-w-6xl mx-auto space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">
@@ -200,6 +201,16 @@ const Admin = () => {
               semesters={semesters}
               isSuperAdmin={isSuperAdmin}
               assignedSubjectIds={assignedSubjectIds}
+            />
+          ) : activeView === "syllabus" ? (
+            <SyllabusManager
+              semesters={semesters}
+              isSuperAdmin={isSuperAdmin}
+              allottedSubjects={allottedSubjects}
+              selectedSemester={selectedSemester}
+              onSelectSemester={setSelectedSemester}
+              selectedSubject={selectedSubject}
+              onSelectSubject={setSelectedSubject}
             />
           ) : activeView === "notifications" && user ? (
             <NotificationSender

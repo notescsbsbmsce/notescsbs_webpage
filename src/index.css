@@ -50,34 +50,34 @@
   }
 
   .dark {
-    /* Obsidian Dark Mode - Pure Black & Vibrant Blue */
-    --background: 0 0% 2%;
-    --foreground: 210 40% 98%;
+    /* Pure OLED Black Dark Mode - Zero Bluish Canvas Tint */
+    --background: 0 0% 0%;
+    --foreground: 0 0% 98%;
     
-    --card: 0 0% 4%;
-    --card-foreground: 210 40% 98%;
+    --card: 0 0% 5%;
+    --card-foreground: 0 0% 98%;
     
-    --popover: 0 0% 3%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 0 0% 6%;
+    --popover-foreground: 0 0% 98%;
     
     --primary: 217 91% 60%;
-    --primary-foreground: 222.2 47.4% 1.2%;
+    --primary-foreground: 0 0% 100%;
     
-    --secondary: 217.2 32.6% 12%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 0 0% 10%;
+    --secondary-foreground: 0 0% 96%;
     
-    --muted: 217.2 32.6% 10%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 0 0% 9%;
+    --muted-foreground: 0 0% 64%;
     
-    --accent: 217.2 32.6% 12%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 0 0% 12%;
+    --accent-foreground: 0 0% 98%;
     
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 70% 48%;
+    --destructive-foreground: 0 0% 100%;
     
-    --border: 217.2 32.6% 12%;
-    --input: 217.2 32.6% 12%;
-    --ring: 224.3 76.3% 48%;
+    --border: 0 0% 15%;
+    --input: 0 0% 16%;
+    --ring: 217 91% 60%;
 
     /* Custom Accents */
     --pink-accent: 330 81% 65%;
@@ -136,25 +136,25 @@
   }
 
   html.app-companion.dark {
-    --background: 210 10% 8%;      /* Canvas #121416 */
-    --foreground: 210 20% 96%;     /* Main text #F4F6F8 */
+    --background: 0 0% 0%;         /* Pure OLED Black #000000 */
+    --foreground: 0 0% 98%;        /* Crisp White #FAFAFA */
 
-    --card: 210 10% 12%;           /* Surface #1B1E21 */
-    --card-foreground: 210 20% 96%;
+    --card: 0 0% 5%;               /* Pure Neutral Dark Surface #0D0D0D */
+    --card-foreground: 0 0% 98%;
 
-    --popover: 210 10% 13%;
-    --popover-foreground: 210 20% 96%;
+    --popover: 0 0% 6%;
+    --popover-foreground: 0 0% 98%;
 
     --primary: 217 91% 60%;        /* Action Blue #3B82F6 */
-    --primary-foreground: 214 35% 9%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 214 14% 18%;
-    --secondary-foreground: 210 20% 94%;
+    --secondary: 0 0% 10%;         /* Neutral Dark Pill Surface */
+    --secondary-foreground: 0 0% 95%;
 
-    --muted: 212 12% 16%;
-    --muted-foreground: 210 11% 73%; /* Secondary #B2BAC2 */
+    --muted: 0 0% 9%;
+    --muted-foreground: 0 0% 65%;  /* Crisp Neutral Muted */
 
-    --accent: 214 18% 20%;
+    --accent: 0 0% 13%;
     --accent-foreground: 213 94% 72%;
 
     --destructive: 0 72% 58%;
@@ -163,16 +163,16 @@
     --success: 142 64% 48%;
     --warning: 38 92% 58%;
 
-    --border: 210 10% 23%;         /* Border #343A40 */
-    --input: 210 10% 25%;
+    --border: 0 0% 15%;            /* Crisp Neutral Hairline #262626 */
+    --input: 0 0% 16%;
     --ring: 217 91% 60%;
 
-    --tone-sage: #1E293B;
+    --tone-sage: #141923;
     --tone-sage-ink: #93C5FD;
-    --tone-sand: #2A251C;
+    --tone-sand: #1D1810;
     --tone-sand-ink: #FCD34D;
-    --tone-slate: #22262B;
-    --tone-slate-ink: #CBD5E1;
+    --tone-slate: #161616;
+    --tone-slate-ink: #D4D4D8;
   }
 
   /* Enforce clean regular/medium/semibold weight rhythm inside app companion */

@@ -187,6 +187,30 @@ export default async function handler(req: Request): Promise<Response> {
       });
     }
 
+    if (type === "syllabi") {
+      const queries = [
+        queryRest<Record<string, unknown>[]>(primary, "semester_syllabi?select=*&order=created_at.desc"),
+      ];
+      if (secondary) {
+        queries.push(
+          queryRest<Record<string, unknown>[]>(secondary, "semester_syllabi?select=*&order=created_at.desc")
+        );
+      }
+      const results = await Promise.allSettled(queries);
+      const merged: Record<string, unknown>[] = [];
+      for (const r of results) {
+        if (r.status === "fulfilled" && Array.isArray(r.value)) {
+          merged.push(...r.value);
+        }
+      }
+      const unique = Array.from(new Map(merged.map((s) => [s.id, s])).values()).sort(
+        (a, b) =>
+          new Date(String(b.created_at || 0)).getTime() -
+          new Date(String(a.created_at || 0)).getTime()
+      );
+      return jsonResponse(unique, 120);
+    }
+
     return new Response(JSON.stringify({ error: "Unknown catalog type" }), {
       status: 400,
       headers: { "Content-Type": "application/json" },

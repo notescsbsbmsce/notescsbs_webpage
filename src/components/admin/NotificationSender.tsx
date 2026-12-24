@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Subject } from "@/lib/admin-utils";
-import type { AppNotification } from "@/lib/public-rest";
+import { cleanUiDashes, type AppNotification } from "@/lib/public-rest";
 import { useToast } from "@/hooks/use-toast";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -116,8 +116,8 @@ export function NotificationSender({
 
   const sendMutation = useMutation({
     mutationFn: async () => {
-      const cleanTitle = title.trim();
-      const cleanMessage = message.trim();
+      const cleanTitle = cleanUiDashes(title.trim());
+      const cleanMessage = cleanUiDashes(message.trim());
       if (!cleanTitle || !cleanMessage) {
         throw new Error("Title and message are required");
       }

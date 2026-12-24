@@ -11,6 +11,7 @@ import {
   fetchPublicSemesters,
   fetchPublicSubjectById,
   fetchPublicSubjectsBySemester,
+  isSyllabusResource,
   normalizeSubjectMode,
   type Resource,
   type Semester,
@@ -27,7 +28,7 @@ import {
   X,
 } from "@/components/icons";
 
-type TypeFilter = "all" | "notes" | "pyq" | "lab" | "books";
+type TypeFilter = "all" | "notes" | "pyq" | "lab" | "syllabus" | "books";
 
 interface IndexedResource {
   id: number;
@@ -41,22 +42,25 @@ interface IndexedResource {
   semesterId: number;
 }
 
-function toSectionParam(type: string): string {
+function toSectionParam(type: string, title = ""): string {
+  if (isSyllabusResource({ type, title })) return "syllabus";
   if (type === "lab") return "lab";
   if (type === "book") return "books";
   if (["cie1", "cie2", "cie3", "see"].includes(type)) return "pyq";
   return "notes";
 }
 
-function matchesType(type: string, filter: TypeFilter): boolean {
+function matchesType(type: string, title: string, filter: TypeFilter): boolean {
   if (filter === "all") return true;
+  if (filter === "syllabus") return isSyllabusResource({ type, title });
   if (filter === "notes") return type === "notes";
   if (filter === "lab") return type === "lab";
-  if (filter === "books") return type === "book";
+  if (filter === "books") return type === "book" && !isSyllabusResource({ type, title });
   return ["cie1", "cie2", "cie3", "see"].includes(type);
 }
 
-function formatTypeLabel(type: string): string {
+function formatTypeLabel(type: string, title = ""): string {
+  if (isSyllabusResource({ type, title })) return "Syllabus";
   switch (type) {
     case "cie1": return "CIE 1";
     case "cie2": return "CIE 2";
@@ -83,7 +87,7 @@ export default function SearchPage() {
     profile.activeSemesterId ? "active" : "all"
   );
   const [typeFilter, setTypeFilter] = useState<TypeFilter>(
-    ["all", "notes", "pyq", "lab", "books"].includes(initialType) ? initialType : "all"
+    ["all", "notes", "pyq", "lab", "syllabus", "books"].includes(initialType) ? initialType : "all"
   );
   const [unitFilter, setUnitFilter] = useState<string>("all");
 
@@ -171,7 +175,7 @@ export default function SearchPage() {
   const matchingResources = useMemo(() => {
     return resources
       .filter((r) => {
-        if (!matchesType(r.type, typeFilter)) return false;
+        if (!matchesType(r.type, r.title, typeFilter)) return false;
         if (unitFilter !== "all") {
           const u = (r.unit || "").toLowerCase();
           if (!u.includes(unitFilter)) return false;
@@ -182,7 +186,7 @@ export default function SearchPage() {
           r.subjectName.toLowerCase().includes(cleanQuery) ||
           r.subjectCode.toLowerCase().includes(cleanQuery) ||
           (r.unit || "").toLowerCase().includes(cleanQuery) ||
-          formatTypeLabel(r.type).toLowerCase().includes(cleanQuery)
+          formatTypeLabel(r.type, r.title).toLowerCase().includes(cleanQuery)
         );
       })
       .slice(0, 30);
@@ -261,6 +265,7 @@ export default function SearchPage() {
               { key: "notes", label: "Notes" },
               { key: "pyq", label: "PYQs" },
               { key: "lab", label: "Lab" },
+              { key: "syllabus", label: "Syllabus" },
               { key: "books", label: "Books" },
             ] as const
           ).map((t) => (
@@ -347,7 +352,7 @@ export default function SearchPage() {
               {matchingResources.map((r) => (
                 <Link
                   key={r.id}
-                  to={`/subject/${r.subjectId}?section=${toSectionParam(r.type)}&resource=${encodeURIComponent(String(r.id))}`}
+                  to={`/subject/${r.subjectId}?section=${toSectionParam(r.type, r.title)}&resource=${encodeURIComponent(String(r.id))}`}
                   className="flex items-center gap-3 px-3.5 py-3 min-h-[58px] hover:bg-muted/50 transition-colors"
                 >
                   <span
@@ -371,7 +376,7 @@ export default function SearchPage() {
                       {r.title}
                     </p>
                     <p className="text-[11px] text-muted-foreground truncate">
-                      {r.subjectName} · {formatTypeLabel(r.type)}
+                      {r.subjectName} · {formatTypeLabel(r.type, r.title)}
                       {r.unit ? ` · ${r.unit}` : ""}
                       {r.year ? ` · ${r.year}` : ""}
                     </p>

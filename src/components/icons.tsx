@@ -841,3 +841,16 @@ export const QuickNoticeBoardIcon = makeDuotoneSvg("QuickNoticeBoardIcon", () =>
     <circle cx="16.6" cy="14.8" r="1.3" fill="currentColor" stroke="none" />
   </>
 ));
+
+/**
+ * Bespoke rolled curriculum & unit outline SVG for Home Quick Access (Syllabus).
+ */
+export const QuickSyllabusIcon = makeDuotoneSvg("QuickSyllabusIcon", () => (
+  <>
+    <rect x="4.5" y="3.5" width="15" height="17" rx="2.6" fill="currentColor" fillOpacity="0.14" />
+    <path d="M8.2 8h7.6" />
+    <path d="M8.2 12h7.6" />
+    <path d="M8.2 16h4.8" />
+    <circle cx="15.8" cy="16" r="1.2" fill="currentColor" stroke="none" />
+  </>
+));

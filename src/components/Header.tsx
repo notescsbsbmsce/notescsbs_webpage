@@ -89,28 +89,29 @@ export function Header({ hideNav = false }: { hideNav?: boolean }) {
             <BrandLockup variant="app" />
           </Link>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5 shrink-0">
             <Link
               to="/search"
               aria-label="Search resources"
-              className="flex h-10 w-10 items-center justify-center rounded-md text-foreground hover:bg-muted transition-colors"
+              className="flex h-9 w-9 items-center justify-center rounded-md text-foreground hover:bg-muted transition-colors"
             >
-              <Search className="h-[19px] w-[19px]" />
+              <Search className="h-[18px] w-[18px]" />
             </Link>
+            <ThemeToggle compact />
             <Link
               to="/notices"
               aria-label="Notices and updates"
-              className="relative flex h-10 w-10 items-center justify-center rounded-md text-foreground hover:bg-muted transition-colors"
+              className="relative flex h-9 w-9 items-center justify-center rounded-md text-foreground hover:bg-muted transition-colors"
             >
-              <Bell className="h-[19px] w-[19px]" />
+              <Bell className="h-[18px] w-[18px]" />
               {unreadCount > 0 && (
-                <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-primary ring-2 ring-background" />
+                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-primary ring-2 ring-background" />
               )}
             </Link>
             <Link
               to="/hub"
               aria-label="Account and preferences"
-              className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-secondary-foreground text-xs font-bold tracking-wide border border-border/60 hover:opacity-90 transition-opacity"
+              className="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-secondary-foreground text-[11px] font-bold tracking-wide border border-border/60 hover:opacity-90 transition-opacity"
             >
               {getUserInitials(profileName)}
             </Link>
@@ -197,6 +198,7 @@ export function WebHeader() {
           <Link to="/" aria-current={pathname === "/" && hash !== "#semesters" ? "page" : undefined}>Home</Link>
           <Link to="/#semesters" aria-current={pathname.startsWith("/semester/") || (pathname === "/" && hash === "#semesters") ? "location" : undefined}>Semesters</Link>
           <Link to="/courses" aria-current={pathname === "/courses" || pathname.startsWith("/subject/") || pathname === "/search" ? "page" : undefined}>Subjects</Link>
+          <NavLink to="/syllabus">Syllabus</NavLink>
           <NavLink to="/notices" onPointerEnter={() => void import("../pages/WebNotices").catch(() => {})} onFocus={() => void import("../pages/WebNotices").catch(() => {})}>Notice board</NavLink>
           <NavLink to="/contributors">Contributors</NavLink>
         </nav>

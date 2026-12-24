@@ -33,7 +33,6 @@ import {
 } from "@/components/ui/dialog";
 import {
   ArrowRight,
-  Bell,
   BookOpen,
   Check,
   ChevronDown,
@@ -42,6 +41,7 @@ import {
   QuickDownloadsIcon,
   QuickNoticeBoardIcon,
   QuickPyqIcon,
+  QuickSyllabusIcon,
 } from "@/components/icons";
 
 interface MobileAppHomeProps {
@@ -80,7 +80,7 @@ function formatTaskBadge(iso: string): { day: string; month: string } {
 
 /**
  * Screen 03 - Personal Study Desk.
- * Zero marketing hero, zero fake records, low visual noise, 1–2 tap resume flow.
+ * Zero marketing hero, zero fake records, low visual noise, 1-2 tap resume flow.
  */
 export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppHomeProps) {
   const navigate = useNavigate();
@@ -363,33 +363,51 @@ export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppH
         )}
       </section>
 
-      {/* Quick Access 3-Tile Row */}
+      {/* Quick Access 2x2 Grid */}
       <section className="space-y-2.5">
         <h2 className="text-[15px] font-bold text-foreground">Quick access</h2>
-        <div className="grid grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-2 gap-2.5">
+          <Link
+            to="/syllabus"
+            className="flex items-center gap-3 rounded-lg border border-border bg-card px-3.5 py-3 min-h-[64px] text-xs font-semibold text-foreground hover:border-primary/40 active:scale-[0.98] transition-all"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border bg-indigo-500/12 text-indigo-600 border-indigo-500/25 dark:bg-indigo-400/14 dark:text-indigo-300 dark:border-indigo-400/25">
+              <QuickSyllabusIcon className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[13px] font-semibold leading-tight">Syllabus</p>
+              <p className="text-[11px] font-normal text-muted-foreground">Scheme &amp; units</p>
+            </div>
+          </Link>
           <Link
             to="/search?type=pyq"
-            className="flex flex-col items-center justify-center gap-2 rounded-lg border border-border bg-card px-2 py-3.5 min-h-[84px] text-xs font-semibold text-foreground hover:border-primary/40 active:scale-[0.98] transition-all"
+            className="flex items-center gap-3 rounded-lg border border-border bg-card px-3.5 py-3 min-h-[64px] text-xs font-semibold text-foreground hover:border-primary/40 active:scale-[0.98] transition-all"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg border bg-amber-500/12 text-amber-600 border-amber-500/25 dark:bg-amber-400/14 dark:text-amber-300 dark:border-amber-400/25">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border bg-amber-500/12 text-amber-600 border-amber-500/25 dark:bg-amber-400/14 dark:text-amber-300 dark:border-amber-400/25">
               <QuickPyqIcon className="h-5 w-5" />
             </span>
-            <span>PYQs</span>
+            <div className="min-w-0">
+              <p className="text-[13px] font-semibold leading-tight">PYQs</p>
+              <p className="text-[11px] font-normal text-muted-foreground">Past papers</p>
+            </div>
           </Link>
           <Link
             to="/saved?tab=downloads"
-            className="flex flex-col items-center justify-center gap-2 rounded-lg border border-border bg-card px-2 py-3.5 min-h-[84px] text-xs font-semibold text-foreground hover:border-primary/40 active:scale-[0.98] transition-all"
+            className="flex items-center gap-3 rounded-lg border border-border bg-card px-3.5 py-3 min-h-[64px] text-xs font-semibold text-foreground hover:border-primary/40 active:scale-[0.98] transition-all"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg border bg-emerald-500/12 text-emerald-700 border-emerald-500/25 dark:bg-emerald-400/14 dark:text-emerald-300 dark:border-emerald-400/25">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border bg-emerald-500/12 text-emerald-700 border-emerald-500/25 dark:bg-emerald-400/14 dark:text-emerald-300 dark:border-emerald-400/25">
               <QuickDownloadsIcon className="h-5 w-5" />
             </span>
-            <span>Downloads</span>
+            <div className="min-w-0">
+              <p className="text-[13px] font-semibold leading-tight">Downloads</p>
+              <p className="text-[11px] font-normal text-muted-foreground">Offline files</p>
+            </div>
           </Link>
           <Link
             to="/notices"
-            className="flex flex-col items-center justify-center gap-2 rounded-lg border border-border bg-card px-2 py-3.5 min-h-[84px] text-xs font-semibold text-foreground hover:border-primary/40 active:scale-[0.98] transition-all"
+            className="flex items-center gap-3 rounded-lg border border-border bg-card px-3.5 py-3 min-h-[64px] text-xs font-semibold text-foreground hover:border-primary/40 active:scale-[0.98] transition-all"
           >
-            <span className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-primary/25 bg-primary/12 text-primary">
+            <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary/12 text-primary">
               <QuickNoticeBoardIcon className="h-5 w-5" />
               {notices.length > 0 && (
                 <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">
@@ -397,7 +415,10 @@ export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppH
                 </span>
               )}
             </span>
-            <span>Notices</span>
+            <div className="min-w-0">
+              <p className="text-[13px] font-semibold leading-tight">Notices</p>
+              <p className="text-[11px] font-normal text-muted-foreground">Circulars &amp; dates</p>
+            </div>
           </Link>
         </div>
       </section>

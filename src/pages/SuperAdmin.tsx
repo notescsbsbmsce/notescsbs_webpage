@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { SubjectManager } from "@/components/admin/SubjectManager";
+import { SyllabusManager } from "@/components/admin/SyllabusManager";
 import { TeacherAdminManager } from "@/components/admin/TeacherAdminManager";
 import { ResourceWorkspace } from "@/components/admin/ResourceWorkspace";
 import { SecurityCenter } from "@/components/admin/SecurityCenter";
@@ -332,6 +333,17 @@ const SuperAdmin = () => {
       >
           {activeView === "subjects" && (
             <SubjectManager semesters={semesters} isSuperAdmin={true} />
+          )}
+
+          {activeView === "syllabus" && (
+            <SyllabusManager
+              semesters={semesters}
+              isSuperAdmin={true}
+              selectedSemester={selectedSemester}
+              onSelectSemester={setSelectedSemester}
+              selectedSubject={selectedSubject}
+              onSelectSubject={setSelectedSubject}
+            />
           )}
 
           {activeView === "teachers" && user && (

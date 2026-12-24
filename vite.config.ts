@@ -1,3 +1,4 @@
+import { localMcp } from "./service/local";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import { VitePWA } from "vite-plugin-pwa";
@@ -11,13 +12,14 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    localMcp(),
     VitePWA({
       strategies: "injectManifest",
       srcDir: "src",
       filename: "sw.ts",
       registerType: "autoUpdate",
       injectRegister: "script-defer",
-      includeAssets: ["logo-sm.png"],
+      includeAssets: ["logo-sm.png", "logo-sm-dark.png", "logo-mark.png", "logo-mark-dark.png"],
       manifest: {
         name: "Notes CSBS - BMSCE Academic Repository",
         short_name: "Notes CSBS",
@@ -41,7 +43,7 @@ export default defineConfig({
         ],
       },
       injectManifest: {
-        globPatterns: ["**/*.{css,html,ico,svg}", "logo-sm.png"],
+        globPatterns: ["**/*.{css,html,ico,svg}", "logo-sm.png", "logo-sm-dark.png", "logo-mark.png", "logo-mark-dark.png"],
         globIgnores: ["**/PptxViewer*", "**/newlogo.png"],
       },
     }),

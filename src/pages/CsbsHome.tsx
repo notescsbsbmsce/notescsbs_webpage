@@ -79,6 +79,7 @@ export default function CsbsHome({semesters=[], loading, failed, children}: {chi
           <div className="cs-actions">
             <a href="#semesters">Browse semesters <ArrowRight size={19}/></a>
             <Link onPointerEnter={preloadSubjects} onFocus={preloadSubjects} to="/courses"><Search size={18}/> Find a subject</Link>
+            <Link to="/syllabus">Syllabus</Link>
           </div>
         </div>
         <Processor business={new URLSearchParams(window.location.search).get("business") !== "off"}/>

@@ -35,7 +35,7 @@ export function syncAppCompanionRootClass(): boolean {
 }
 
 /**
- * Derives a compact 2–3 letter monogram directly from a real subject name/code
+ * Derives a compact 2-3 letter monogram directly from a real subject name/code
  * (e.g., "Computer Networks" -> "CN", "ERP with AI" -> "ERP").
  */
 export function getSubjectMonogram(name: string, code?: string): string {

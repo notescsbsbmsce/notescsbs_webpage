@@ -6,6 +6,30 @@ import { getPersistentItem, removePersistentItem, setPersistentItem } from "@/li
  * Vercel Edge CDN caching (/api/catalog) in production with automatic Supabase REST fallback.
  */
 
+export function cleanUiDashes(text?: string | null): string {
+  if (!text) return "";
+  return text
+    .replace(/(\d)[\u2013\u2014](\d)/g, "$1-$2")
+    .replace(/\s*[\u2014\u2013]\s*/g, " · ");
+}
+
+function normalizeNotices(rows: NoticeRecord[]): NoticeRecord[] {
+  return rows.map((row) => ({
+    ...row,
+    title: cleanUiDashes(row.title),
+    description: row.description ? cleanUiDashes(row.description) : row.description,
+  }));
+}
+
+function normalizeNotifications(rows: AppNotification[]): AppNotification[] {
+  return rows.map((row) => ({
+    ...row,
+    title: cleanUiDashes(row.title),
+    message: cleanUiDashes(row.message),
+    sender_name: row.sender_name ? cleanUiDashes(row.sender_name) : row.sender_name,
+  }));
+}
+
 export type SubjectMode = "theory" | "integrated" | "lab";
 
 export interface Semester {
@@ -46,6 +70,19 @@ export interface NoticeRecord {
   file_url: string | null;
   type: string;
   created_at: string;
+}
+
+export interface SemesterSyllabusRecord {
+  id: number;
+  semester_id: number;
+  title: string;
+  scheme: string | null;
+  file_url: string;
+  created_at: string;
+}
+
+export function isSyllabusResource(res: { type: string; title: string }): boolean {
+  return res.type === "syllabus" || (res.type === "book" && /syllabus/i.test(res.title || ""));
 }
 
 export interface AppNotification {
@@ -376,19 +413,21 @@ export async function fetchPublicNotices(): Promise<NoticeRecord[]> {
     }
 
     if (anySuccess) {
-      return Array.from(new Map(merged.map((n) => [n.id, n])).values()).sort(
-        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      return normalizeNotices(
+        Array.from(new Map(merged.map((n) => [n.id, n])).values()).sort(
+          (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        )
       );
     }
 
     const edgeFallback = await tryEdgeCatalog<NoticeRecord[]>("type=notices");
-    return edgeFallback || [];
+    return normalizeNotices(edgeFallback || []);
   } catch (err) {
     if (err instanceof Error && err.message.includes("404")) {
       return [];
     }
     const edgeFallback = await tryEdgeCatalog<NoticeRecord[]>("type=notices").catch(() => null);
-    if (edgeFallback) return edgeFallback;
+    if (edgeFallback) return normalizeNotices(edgeFallback);
     throw err;
   }
 }
@@ -560,14 +599,55 @@ export async function insertPublicAnalyticsEvent(
   });
 }
 
+export async function fetchPublicSemesterSyllabi(): Promise<SemesterSyllabusRecord[]> {
+  const { primary, secondary } = getTargets();
+  const path = "semester_syllabi?select=*&order=created_at.desc";
+
+  try {
+    const queries = [
+      fetchRest<SemesterSyllabusRecord[]>(primary, path, { cache: "no-store" }),
+      ...(secondary ? [fetchRest<SemesterSyllabusRecord[]>(secondary, path, { cache: "no-store" })] : []),
+    ];
+    const results = await Promise.allSettled(queries);
+    const merged: SemesterSyllabusRecord[] = [];
+    let anySuccess = false;
+
+    for (const res of results) {
+      if (res.status === "fulfilled" && Array.isArray(res.value)) {
+        anySuccess = true;
+        merged.push(...res.value);
+      }
+    }
+
+    if (anySuccess) {
+      return Array.from(new Map(merged.map((s) => [s.id, s])).values())
+        .map((s) => ({
+          ...s,
+          title: cleanUiDashes(s.title),
+          scheme: s.scheme ? cleanUiDashes(s.scheme) : s.scheme,
+        }))
+        .sort(
+          (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        );
+    }
+
+    const edgeFallback = await tryEdgeCatalog<SemesterSyllabusRecord[]>("type=syllabi");
+    return edgeFallback || [];
+  } catch {
+    const edgeFallback = await tryEdgeCatalog<SemesterSyllabusRecord[]>("type=syllabi").catch(() => null);
+    return edgeFallback || [];
+  }
+}
+
 export async function fetchPublicNotifications(limit = 20): Promise<AppNotification[]> {
   const { primary } = getTargets();
   if (!primary.url || !primary.key) return [];
   try {
-    return await fetchRest<AppNotification[]>(
+    const rows = await fetchRest<AppNotification[]>(
       primary,
       `notifications?select=*&order=created_at.desc&limit=${limit}`
     );
+    return normalizeNotifications(rows);
   } catch {
     return [];
   }

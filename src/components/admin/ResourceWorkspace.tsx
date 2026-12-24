@@ -148,12 +148,12 @@ export function ResourceWorkspace({
 
   const availableResourceTypes: ResourceType[] = useMemo(() => {
     if (selectedSubjectMode === "lab") {
-      return ["lab", "cie1", "cie2", "cie3", "see", "notes", "book"];
+      return ["lab", "syllabus", "cie1", "cie2", "cie3", "see", "notes", "book"];
     }
     if (selectedSubjectMode === "integrated") {
-      return ["notes", "lab", "cie1", "cie2", "cie3", "see", "book"];
+      return ["notes", "lab", "syllabus", "cie1", "cie2", "cie3", "see", "book"];
     }
-    return ["notes", "cie1", "cie2", "cie3", "see", "book"];
+    return ["notes", "syllabus", "cie1", "cie2", "cie3", "see", "book"];
   }, [selectedSubjectMode]);
 
   useEffect(() => {
@@ -838,6 +838,7 @@ export function ResourceWorkspace({
                   <SelectContent className="bg-card border-border rounded-2xl shadow-xl">
                     <SelectItem value="all">ALL CLASSES</SelectItem>
                     <SelectItem value="notes">LECTURE UNITS</SelectItem>
+                    <SelectItem value="syllabus">SYLLABUS</SelectItem>
                     <SelectItem value="lab">LAB MANUALS / PROGRAMS</SelectItem>
                     <SelectItem value="cie1">CIE-1 PAPERS</SelectItem>
                     <SelectItem value="cie2">CIE-2 PAPERS</SelectItem>

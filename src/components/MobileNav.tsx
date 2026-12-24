@@ -28,6 +28,7 @@ const COMPANION_HIDDEN_PREFIXES = [
   "/about",
   "/contributors",
   "/blog",
+  "/syllabus",
 ];
 
 interface NavItemConfig {

@@ -61,14 +61,14 @@ import { Button } from "@/components/ui/button";
 import { isAppCompanionMode } from "@/lib/app-mode";
 const SubjectCompanionView = lazy(() => import("@/components/subject/SubjectCompanionView").then(m => ({ default: m.SubjectCompanionView })));
 const UniversalFileViewer = lazy(() => import("@/components/UniversalFileViewer").then(m => ({ default: m.UniversalFileViewer })));
-import { fetchPublicSubjectById, getCleanFileExtension, getDriveDownloadUrl, getSubjectModeLabel, isSafeHttpUrl, normalizeSubjectMode } from "@/lib/public-rest";
+import { fetchPublicSubjectById, getCleanFileExtension, getDriveDownloadUrl, getSubjectModeLabel, isSafeHttpUrl, isSyllabusResource, normalizeSubjectMode } from "@/lib/public-rest";
 
 // Types for Supabase response compatibility
 interface Resource {
   id: string;
   title: string;
   file_url: string;
-  type: 'notes' | 'lab' | 'cie1' | 'cie2' | 'cie3' | 'see' | 'book';
+  type: 'notes' | 'lab' | 'cie1' | 'cie2' | 'cie3' | 'see' | 'book' | 'syllabus';
   unit?: string;
   year: string;
   description?: string;
@@ -101,7 +101,7 @@ export default function Subject() {
   const subjectId = id && /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id)) ? Number(id) : 0;
   const isNativeApp = Capacitor.isNativePlatform();
   const { toast } = useToast();
-  const [activeSection, setActiveSection] = useState<"notes" | "lab" | "pyq" | "books">("notes");
+  const [activeSection, setActiveSection] = useState<"notes" | "lab" | "pyq" | "books" | "syllabus">("notes");
   const [selectedUnitFilter, setSelectedUnitFilter] = useState<string>("all");
   const [pyqFilter, setPyqFilter] = useState<"all" | "cie1" | "cie2" | "cie3" | "see">("all");
   const [previewFile, setPreviewFile] = useState<{
@@ -224,7 +224,8 @@ export default function Subject() {
   const noteResources = resources.filter(r => r.type === 'notes').sort((a, b) => (a.unit || '').localeCompare(b.unit || ''));
   const labResources = resources.filter(r => r.type === 'lab');
   const pyqResources = resources.filter(r => ['cie1', 'cie2', 'cie3', 'see'].includes(r.type));
-  const textbookResources = resources.filter(r => r.type === 'book');
+  const syllabusResources = resources.filter(r => isSyllabusResource(r));
+  const textbookResources = resources.filter(r => r.type === 'book' && !isSyllabusResource(r));
 
   useEffect(() => {
     if (!subject) return;
@@ -237,7 +238,8 @@ export default function Subject() {
         sectionParam === "notes" ||
         sectionParam === "lab" ||
         sectionParam === "pyq" ||
-        sectionParam === "books"
+        sectionParam === "books" ||
+        sectionParam === "syllabus"
       ) {
         setActiveSection(sectionParam);
       } else {
@@ -280,13 +282,15 @@ export default function Subject() {
       if (targetRes) {
         openedDeepLinkRef.current = `${subject.id}:${resourceParam}`;
         const sectionForRes =
-          targetRes.type === "notes"
-            ? "notes"
-            : targetRes.type === "lab"
-              ? "lab"
-              : targetRes.type === "book"
-                ? "books"
-                : "pyq";
+          isSyllabusResource(targetRes)
+            ? "syllabus"
+            : targetRes.type === "notes"
+              ? "notes"
+              : targetRes.type === "lab"
+                ? "lab"
+                : targetRes.type === "book"
+                  ? "books"
+                  : "pyq";
         setActiveSection(sectionForRes);
         if (targetRes.type === "notes" && targetRes.unit) {
           const uNum = targetRes.unit.replace("Unit ", "").trim();
@@ -555,7 +559,7 @@ export default function Subject() {
                       />
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[11px] text-muted-foreground">
-                          Stored privately on your phone - no login needed.
+                          Stored privately on your phone, no login needed.
                         </span>
                         <Button
                           type="button"
@@ -604,6 +608,14 @@ export default function Subject() {
               >
                 <Code className="h-4 sm:h-5 w-4 sm:w-5 mr-2 sm:mr-3" />
                 PYQs (Papers)
+              </Button>
+              <Button 
+                variant={activeSection === "syllabus" ? "default" : "outline"} 
+                className={`rounded-xl sm:rounded-2xl h-12 sm:h-14 px-4 sm:px-10 font-black uppercase tracking-widest text-[10px] sm:text-[12px] transition-all duration-300 ${activeSection === "syllabus" ? 'shadow-xl shadow-primary/30 scale-105' : 'hover:bg-muted font-bold'}`}
+                onClick={() => setActiveSection("syllabus")}
+              >
+                <FileText className="h-4 sm:h-5 w-4 sm:w-5 mr-2 sm:mr-3" />
+                Syllabus ({syllabusResources.length})
               </Button>
               <Button 
                 variant={activeSection === "books" ? "default" : "outline"} 
@@ -916,6 +928,93 @@ export default function Subject() {
                       </div>
                     )}
                   </div>
+                </section>
+              )}
+
+              {activeSection === "syllabus" && (
+                <section className="animate-fade-in space-y-10">
+                  <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                    <div className="space-y-4">
+                      <h2 className="text-3xl sm:text-4xl font-black tracking-tighter uppercase font-sans text-foreground">Course Syllabus &amp; Scheme</h2>
+                      <p className="text-muted-foreground font-medium opacity-60 max-w-xl">Official subject-wise syllabus documents, unit weightage, and assessment scheme.</p>
+                    </div>
+                    <Button
+                      variant="outline"
+                      className="rounded-xl h-11 px-5 font-bold shrink-0"
+                      onClick={() => navigate(`/syllabus?semester=${subject.semester_id}`)}
+                    >
+                      <Layers className="h-4 w-4 mr-2" />
+                      Full Semester Syllabus
+                    </Button>
+                  </div>
+
+                  {syllabusResources.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+                      {syllabusResources.map((res) => (
+                        <div
+                          key={res.id}
+                          className="p-6 sm:p-8 rounded-[32px] border border-border bg-card hover:border-primary/40 transition-all shadow-lg flex flex-col justify-between gap-6"
+                        >
+                          <div className="flex items-start gap-4">
+                            <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+                              <FileText className="h-6 w-6" />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2 mb-2">
+                                <span className="text-[10px] font-black text-primary uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20">
+                                  Syllabus
+                                </span>
+                                {res.year && (
+                                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                                    {res.year}
+                                  </span>
+                                )}
+                              </div>
+                              <h3 className="text-xl font-black text-foreground tracking-tight leading-snug">
+                                {formatTitle(res.title)}
+                              </h3>
+                              {res.description && (
+                                <p className="text-xs text-muted-foreground mt-2 line-clamp-2">{res.description}</p>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3 pt-2 border-t border-border/40">
+                            <Button
+                              className="flex-1 rounded-xl h-11 font-black text-xs uppercase tracking-widest gap-2"
+                              onClick={() => setPreviewFile({ id: res.id, type: res.type, url: res.file_url, title: res.title, unit: res.unit })}
+                            >
+                              <Eye className="h-4 w-4" />
+                              Open Syllabus
+                            </Button>
+                            {isSafeHttpUrl(res.file_url) && (
+                              <Button
+                                variant="outline"
+                                size="icon"
+                                className="h-11 w-11 rounded-xl shrink-0"
+                                aria-label="Open original syllabus source"
+                                onClick={() => window.open(res.file_url, "_blank", "noopener,noreferrer")}
+                              >
+                                <ExternalLink className="h-4 w-4" />
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="py-16 px-6 text-center border border-dashed border-border rounded-[32px] bg-card/30 space-y-4">
+                      <p className="text-muted-foreground font-medium">
+                        No dedicated syllabus PDF uploaded for this subject yet. Check the combined semester syllabus book if available.
+                      </p>
+                      <Button
+                        variant="outline"
+                        className="rounded-xl"
+                        onClick={() => navigate(`/syllabus?semester=${subject.semester_id}`)}
+                      >
+                        Open Semester {subject.semester?.order || ""} Master Syllabus
+                      </Button>
+                    </div>
+                  )}
                 </section>
               )}
             </div>

@@ -87,6 +87,7 @@ const Semester = lazyWithRetry(() => import("./pages/Semester"), "semester");
 const Subject = lazyWithRetry(() => import("./pages/Subject"), "subject");
 const Contributors = lazyWithRetry(() => import("./pages/Contributors"), "contributors");
 const Privacy = lazyWithRetry(() => import("./pages/Privacy"), "privacy");
+const StudyChat = lazyWithRetry(() => import("./pages/StudyChat"), "study-chat");
 const Blog = lazyWithRetry(() => import("./pages/Blog"), "blog");
 const NoticeBoard = lazyWithRetry(() => isAppCompanionMode() ? import("./pages/NoticeBoard") : import("./pages/WebNotices"), "notices");
 const CoursesExplorer = lazyWithRetry(() => import("./pages/CoursesExplorer"), "courses");
@@ -94,13 +95,14 @@ const SavedLibrary = lazyWithRetry(() => import("./pages/SavedLibrary"), "saved"
 const StudentHub = lazyWithRetry(() => import("./pages/StudentHub"), "hub");
 const SearchPage = lazyWithRetry(() => import("./pages/SearchPage"), "search");
 const Planner = lazyWithRetry(() => import("./pages/Planner"), "planner");
+const Syllabus = lazyWithRetry(() => import("./pages/Syllabus"), "syllabus");
 const Contribute = lazyWithRetry(() => import("./pages/Contribute"), "contribute");
 const NotFound = lazyWithRetry(() => import("./pages/NotFound"), "not-found");
 
 // Helper to determine if a pathname matches an SEO keyword route
 const isSeoPath = (pathname: string): boolean => {
   const p = pathname.toLowerCase();
-  const standardRoutes = ["/auth", "/admin", "/super-admin", "/semester", "/subject", "/contributors", "/privacy", "/keywords", "/notices", "/courses", "/saved", "/hub"];
+  const standardRoutes = ["/auth", "/admin", "/super-admin", "/semester", "/subject", "/contributors", "/privacy", "/keywords", "/notices", "/courses", "/saved", "/hub", "/syllabus"];
   if (standardRoutes.some(route => p === route || p.startsWith(route + "/"))) {
     return false;
   }
@@ -261,12 +263,14 @@ const App = () => (
             <Route path="/contributors" element={<Suspense fallback={<PageLoader />}><Contributors /></Suspense>} />
             <Route path="/privacy" element={<Suspense fallback={<PageLoader />}><Privacy /></Suspense>} />
             <Route path="/keywords" element={<Navigate replace to="/blog" />} />
+            <Route path="/connect" element={<Suspense fallback={<PageLoader />}><StudyChat /></Suspense>} />
             <Route path="/blog/:semester?" element={<Suspense fallback={<PageLoader />}><Blog /></Suspense>} />
             <Route path="/notices" element={<Suspense fallback={<PageLoader />}><NoticeBoard /></Suspense>} />
             <Route path="/courses" element={<Suspense fallback={<PageLoader />}><CoursesExplorer /></Suspense>} />
             <Route path="/saved" element={<Suspense fallback={<PageLoader />}><SavedLibrary /></Suspense>} />
             <Route path="/search" element={<Suspense fallback={<PageLoader />}><SearchPage /></Suspense>} />
             <Route path="/planner" element={<Suspense fallback={<PageLoader />}><Planner /></Suspense>} />
+            <Route path="/syllabus" element={<Suspense fallback={<PageLoader />}><Syllabus /></Suspense>} />
             <Route path="/contribute" element={isAppCompanionMode() ? <Navigate replace to="/" /> : <Suspense fallback={<PageLoader />}><Contribute /></Suspense>} />
             <Route path="/hub" element={<Suspense fallback={<PageLoader />}><StudentHub /></Suspense>} />
             <Route path="/account" element={<Navigate to="/hub" replace />} />

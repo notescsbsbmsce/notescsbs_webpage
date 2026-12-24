@@ -14,36 +14,33 @@ interface SubjectBooksTabProps {
   onOpenBook: (res: SubjectResource) => void;
 }
 
-type BookFilter = "all" | "books" | "qb" | "syllabus";
+type BookFilter = "all" | "books" | "qb";
 
 /**
  * Screen 18 - Books & Question Banks.
- * Explicitly identifies external source links and separates Question Banks, Textbooks, and Syllabus.
+ * Explicitly identifies external source links and separates Question Banks and Textbooks.
  */
 export function SubjectBooksTab({ books, onOpenBook }: SubjectBooksTabProps) {
   const [filter, setFilter] = useState<BookFilter>("all");
 
   const categorized = useMemo(() => {
     const qbs: SubjectResource[] = [];
-    const syllabi: SubjectResource[] = [];
     const refs: SubjectResource[] = [];
     books.forEach((b) => {
       const t = b.title.toLowerCase();
       if (/question\s*bank|\bqb\b|important\s*q/i.test(t)) {
         qbs.push(b);
-      } else if (/syllabus/i.test(t)) {
-        syllabi.push(b);
       } else {
         refs.push(b);
       }
     });
-    return { qbs, refs, syllabi };
+    return { qbs, refs };
   }, [books]);
 
   const renderGroup = (
     title: string,
     items: SubjectResource[],
-    kind: "qb" | "book" | "syllabus"
+    kind: "qb" | "book"
   ) => {
     if (items.length === 0) return null;
     return (
@@ -89,11 +86,7 @@ export function SubjectBooksTab({ books, onOpenBook }: SubjectBooksTabProps) {
                     {item.title}
                   </p>
                   <p className="text-[11px] text-muted-foreground">
-                    {kind === "qb"
-                      ? "Question bank"
-                      : kind === "syllabus"
-                        ? "Syllabus"
-                        : "Reference"}
+                    {kind === "qb" ? "Question bank" : "Reference"}
                     {external ? " · External source" : ""}
                   </p>
                 </div>
@@ -122,7 +115,6 @@ export function SubjectBooksTab({ books, onOpenBook }: SubjectBooksTabProps) {
             { key: "all", label: "All" },
             { key: "books", label: "Books" },
             { key: "qb", label: "Question banks" },
-            { key: "syllabus", label: "Syllabus" },
           ] as const
         ).map((tab) => (
           <button
@@ -142,7 +134,7 @@ export function SubjectBooksTab({ books, onOpenBook }: SubjectBooksTabProps) {
 
       {books.length === 0 ? (
         <div className="rounded-md border border-dashed border-border bg-card p-8 text-center text-xs text-muted-foreground">
-          No books, question banks, or syllabus files uploaded yet.
+          No books or question banks uploaded yet.
         </div>
       ) : (
         <div className="space-y-5">
@@ -150,8 +142,6 @@ export function SubjectBooksTab({ books, onOpenBook }: SubjectBooksTabProps) {
             renderGroup("Question banks", categorized.qbs, "qb")}
           {(filter === "all" || filter === "books") &&
             renderGroup("Textbooks & references", categorized.refs, "book")}
-          {(filter === "all" || filter === "syllabus") &&
-            renderGroup("Syllabus", categorized.syllabi, "syllabus")}
         </div>
       )}
 

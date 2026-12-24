@@ -41,6 +41,7 @@ import {
   type OfflineDownloadItem,
 } from "@/lib/app-downloads";
 import { formatBytes } from "@/lib/app-planner";
+import { isSyllabusResource } from "@/lib/public-rest";
 import { openExternalUrl } from "@/components/subject/types";
 import {
   BookMarked,
@@ -58,9 +59,10 @@ import {
 } from "@/components/icons";
 
 type LibraryTab = "saved" | "downloads" | "recent";
-type TypeFilter = "all" | "notes" | "pyq" | "lab";
+type TypeFilter = "all" | "notes" | "pyq" | "lab" | "syllabus";
 
-function sectionForType(type: string): string {
+function sectionForType(type: string, title = ""): string {
+  if (isSyllabusResource({ type, title })) return "syllabus";
   if (type === "lab") return "lab";
   if (type === "book") return "books";
   if (["cie1", "cie2", "cie3", "see"].includes(type)) return "pyq";
@@ -150,6 +152,7 @@ export default function SavedLibrary() {
       }
       if (typeFilter === "notes" && r.type !== "notes") return false;
       if (typeFilter === "lab" && r.type !== "lab") return false;
+      if (typeFilter === "syllabus" && !isSyllabusResource(r)) return false;
       if (typeFilter === "pyq" && !["cie1", "cie2", "cie3", "see"].includes(r.type)) {
         return false;
       }
@@ -277,6 +280,7 @@ export default function SavedLibrary() {
                   { key: "notes", label: "Notes" },
                   { key: "pyq", label: "PYQs" },
                   { key: "lab", label: "Lab" },
+                  { key: "syllabus", label: "Syllabus" },
                 ] as const
               ).map((chip) => (
                 <button
@@ -373,7 +377,8 @@ export default function SavedLibrary() {
                         onClick={() =>
                           navigate(
                             `/subject/${r.subjectId}?section=${sectionForType(
-                              r.type
+                              r.type,
+                              r.title
                             )}&resource=${encodeURIComponent(r.id)}`
                           )
                         }

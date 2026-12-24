@@ -37,7 +37,7 @@ interface UnitResourceSheetProps {
 
 /**
  * Screen 06 - Unit Resource List.
- * Switch units 1–5, open/resume files, bookmark, download when permitted,
+ * Switch units 1-5, open/resume files, bookmark, download when permitted,
  * and manually toggle "Mark Unit X as studied".
  */
 export function UnitResourceSheet({

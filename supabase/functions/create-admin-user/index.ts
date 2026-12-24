@@ -59,7 +59,7 @@ serve(async (req) => {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    // Strict Super Admin check — regular teachers/admins are always blocked
+    // Strict Super Admin check: regular teachers/admins are always blocked
     const { data: isSuperAdmin, error: roleCheckError } = await adminClient.rpc("has_role", {
       _user_id: caller.id,
       _role: "super_admin",

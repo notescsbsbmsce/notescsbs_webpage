@@ -29,6 +29,7 @@ import {
 import {
   fetchPublicSemesters,
   getDriveDownloadUrl,
+  isSyllabusResource,
   normalizeSubjectMode,
   type Semester,
 } from "@/lib/public-rest";
@@ -41,6 +42,7 @@ import { SubjectPyqsTab } from "./SubjectPyqsTab";
 import { ExamPrepSheet } from "./ExamPrepSheet";
 import { SubjectLabsTab } from "./SubjectLabsTab";
 import { SubjectBooksTab } from "./SubjectBooksTab";
+import { SubjectSyllabusTab } from "./SubjectSyllabusTab";
 import {
   getSectionFromType,
   getUnitNumber,
@@ -113,8 +115,12 @@ export function SubjectCompanionView({
     () => resources.filter((r) => ["cie1", "cie2", "cie3", "see"].includes(r.type)),
     [resources]
   );
+  const syllabusResources = useMemo(
+    () => resources.filter((r) => isSyllabusResource(r)),
+    [resources]
+  );
   const bookResources = useMemo(
-    () => resources.filter((r) => r.type === "book"),
+    () => resources.filter((r) => r.type === "book" && !isSyllabusResource(r)),
     [resources]
   );
 
@@ -133,16 +139,19 @@ export function SubjectCompanionView({
     const tabs: { key: SubjectSectionKey; label: string }[] = [];
     if (subjectMode === "lab") {
       tabs.push({ key: "lab", label: "Lab" });
+      tabs.push({ key: "syllabus", label: "Syllabus" });
       if (noteResources.length > 0) tabs.push({ key: "notes", label: "Notes" });
       if (pyqResources.length > 0) tabs.push({ key: "pyq", label: "PYQs" });
       tabs.push({ key: "books", label: "Books & QB" });
     } else if (subjectMode === "integrated") {
       tabs.push({ key: "notes", label: "Notes" });
+      tabs.push({ key: "syllabus", label: "Syllabus" });
       tabs.push({ key: "lab", label: "Lab" });
       tabs.push({ key: "pyq", label: "PYQs" });
       tabs.push({ key: "books", label: "Books & QB" });
     } else {
       tabs.push({ key: "notes", label: "Notes" });
+      tabs.push({ key: "syllabus", label: "Syllabus" });
       tabs.push({ key: "pyq", label: "PYQs" });
       tabs.push({ key: "books", label: "Books & QB" });
       if (labResources.length > 0) tabs.push({ key: "lab", label: "Lab" });
@@ -189,7 +198,7 @@ export function SubjectCompanionView({
         (r) => String(r.id) === resourceParam || r.file_url === resourceParam
       );
       if (target) {
-        setActiveTab(getSectionFromType(target.type));
+        setActiveTab(getSectionFromType(target.type, target.title));
         openFile(target);
         const next = new URLSearchParams(searchParams);
         next.delete("resource");
@@ -394,6 +403,17 @@ export function SubjectCompanionView({
             }
             onSelectUnit={(num) => setSelectedUnitNum(num)}
             onDownloadAvailable={handleDownloadAvailableNotes}
+          />
+        )}
+
+        {activeTab === "syllabus" && (
+          <SubjectSyllabusTab
+            syllabi={syllabusResources}
+            semesterLabel={semesterLabel}
+            isResourceSavedFn={(id) => isResourceSaved(id)}
+            onToggleSave={handleToggleSaveResource}
+            onOpenSyllabus={(item) => openFile(item)}
+            onDownloadSyllabus={(item) => void handleDownloadResource(item)}
           />
         )}
 

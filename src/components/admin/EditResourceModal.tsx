@@ -122,6 +122,7 @@ export function EditResourceModal({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="notes">Notes</SelectItem>
+                <SelectItem value="syllabus">Syllabus</SelectItem>
                 <SelectItem value="lab">Lab Manual / Programs</SelectItem>
                 <SelectItem value="cie1">CIE-1</SelectItem>
                 <SelectItem value="cie2">CIE-2</SelectItem>
