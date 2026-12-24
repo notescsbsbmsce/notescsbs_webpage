@@ -10,54 +10,42 @@ import {
   type Subject,
 } from "@/lib/public-rest";
 import {
-  APP_LIBRARY_EVENT,
-  getRecentSubjects,
-  getSavedSubjects,
-  getTotalSavedCount,
-  toggleSavedSubject,
-  type RecentSubject,
-  type SavedSubject,
-} from "@/lib/app-bookmarks";
-import {
   APP_PROFILE_EVENT,
-  getAllSubjectProgress,
-  getExamCountdownDays,
   getLastOpenedFile,
   getStudentProfile,
-  getStudyFocusLabel,
+  updateStudentProfile,
   type LastOpenedFile,
   type StudentProfile,
 } from "@/lib/app-profile";
+import {
+  APP_PLANNER_EVENT,
+  getNextUpcomingTask,
+  type PlannerTask,
+} from "@/lib/app-planner";
+import { getSubjectMonogram } from "@/lib/app-mode";
 import { MobileOnboarding } from "@/components/mobile/MobileOnboarding";
-import { SemesterCard } from "@/components/SemesterCard";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   ArrowRight,
   Bell,
-  BookMarked,
-  Calendar,
-  CheckCircle2,
-  Clock,
+  BookOpen,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Download,
   FileText,
-  GraduationCap,
-  Layers,
-  Search,
-  Settings,
-  X,
+  Plus,
 } from "@/components/icons";
 
 interface MobileAppHomeProps {
   semesters?: Semester[];
   isLoadingSemesters: boolean;
-}
-
-function getGreeting(): string {
-  const hr = new Date().getHours();
-  if (hr < 12) return "Good morning";
-  if (hr < 17) return "Good afternoon";
-  return "Good evening";
 }
 
 function getSectionQueryParam(type: string): string {
@@ -67,129 +55,91 @@ function getSectionQueryParam(type: string): string {
   return "notes";
 }
 
-export function MobileAppHome({ semesters, isLoadingSemesters }: MobileAppHomeProps) {
+function getMonogramToneStyle(mode: string): React.CSSProperties {
+  if (mode === "integrated") {
+    return { backgroundColor: "var(--tone-sand, #F5F1EA)", color: "var(--tone-sand-ink, #6B4E16)" };
+  }
+  if (mode === "lab") {
+    return { backgroundColor: "var(--tone-slate, #EEF1F5)", color: "var(--tone-slate-ink, #334155)" };
+  }
+  return { backgroundColor: "var(--tone-sage, #EAF2FE)", color: "var(--tone-sage-ink, #1D4ED8)" };
+}
+
+function formatShortDateHeading(): string {
+  return new Date()
+    .toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long" })
+    .toUpperCase();
+}
+
+function formatRelativeOpened(ts: number): string {
+  const diffDays = Math.floor((Date.now() - ts) / (1000 * 60 * 60 * 24));
+  if (diffDays <= 0) return "Opened today";
+  if (diffDays === 1) return "Last opened yesterday";
+  return `Opened ${diffDays} days ago`;
+}
+
+function formatTaskBadge(iso: string): { day: string; month: string } {
+  const d = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return { day: "--", month: "" };
+  return {
+    day: String(d.getDate()).padStart(2, "0"),
+    month: d.toLocaleDateString("en-GB", { month: "short" }).toUpperCase(),
+  };
+}
+
+/**
+ * Screen 03 - Personal Study Desk.
+ * Zero marketing hero, zero fake records, low visual noise, 1–2 tap resume flow.
+ */
+export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppHomeProps) {
   const navigate = useNavigate();
-  const [searchQuery, setSearchQuery] = useState("");
-  const [homeSubjectFilter, setHomeSubjectFilter] = useState<"all" | "theory" | "integrated" | "lab" | "saved">("all");
   const [profile, setProfile] = useState<StudentProfile>(() => getStudentProfile());
   const [lastFile, setLastFile] = useState<LastOpenedFile | null>(() => getLastOpenedFile());
-  const [progressMap, setProgressMap] = useState<Record<string, string[]>>(() =>
-    getAllSubjectProgress()
-  );
-  const [recents, setRecents] = useState<RecentSubject[]>(() => getRecentSubjects());
-  const [savedSubjects, setSavedSubjects] = useState<SavedSubject[]>(() => getSavedSubjects());
-  const [savedCount, setSavedCount] = useState<number>(() => getTotalSavedCount());
+  const [nextTask, setNextTask] = useState<PlannerTask | null>(() => getNextUpcomingTask());
+  const [semPickerOpen, setSemPickerOpen] = useState(false);
 
   useEffect(() => {
-    const syncLibrary = () => {
-      setRecents(getRecentSubjects());
-      setSavedSubjects(getSavedSubjects());
-      setSavedCount(getTotalSavedCount());
-    };
     const syncProfile = () => {
       setProfile(getStudentProfile());
       setLastFile(getLastOpenedFile());
-      setProgressMap(getAllSubjectProgress());
     };
-    window.addEventListener(APP_LIBRARY_EVENT, syncLibrary);
+    const syncPlanner = () => setNextTask(getNextUpcomingTask());
     window.addEventListener(APP_PROFILE_EVENT, syncProfile);
-    window.addEventListener("storage", syncLibrary);
+    window.addEventListener(APP_PLANNER_EVENT, syncPlanner);
     window.addEventListener("storage", syncProfile);
+    window.addEventListener("storage", syncPlanner);
     return () => {
-      window.removeEventListener(APP_LIBRARY_EVENT, syncLibrary);
       window.removeEventListener(APP_PROFILE_EVENT, syncProfile);
-      window.removeEventListener("storage", syncLibrary);
+      window.removeEventListener(APP_PLANNER_EVENT, syncPlanner);
       window.removeEventListener("storage", syncProfile);
+      window.removeEventListener("storage", syncPlanner);
     };
   }, []);
+
+  const activeSem = useMemo(() => {
+    if (profile.activeSemesterId) {
+      return semesters.find((s) => s.id === profile.activeSemesterId) || null;
+    }
+    return semesters.find((s) => s.order === 5) || semesters[0] || null;
+  }, [semesters, profile.activeSemesterId]);
+
+  const { data: mySubjects = [], isLoading: isLoadingSubjects } = useQuery<Subject[]>({
+    queryKey: ["subjects", activeSem?.id],
+    queryFn: async () => {
+      if (!activeSem) return [];
+      return fetchPublicSubjectsBySemester(activeSem.id, activeSem.order);
+    },
+    enabled: Boolean(profile.onboardingDone && activeSem),
+    staleTime: 10 * 60 * 1000,
+  });
 
   const { data: notices = [] } = useQuery<NoticeRecord[]>({
     queryKey: ["notices"],
     queryFn: fetchPublicNotices,
     staleTime: 60 * 1000,
-    refetchOnWindowFocus: true,
+    enabled: profile.onboardingDone,
   });
 
-  const latestNotice = notices[0] ?? null;
-
-  // Directly fetch the student's active semester courses so they show right on Home (1-tap access)
-  const activeSemObj = useMemo(
-    () => semesters?.find((s) => s.id === profile.activeSemesterId) || null,
-    [semesters, profile.activeSemesterId]
-  );
-
-  const { data: mySubjects = [], isLoading: isLoadingMySubjects } = useQuery<Subject[]>({
-    queryKey: ["subjects", profile.activeSemesterId],
-    queryFn: async () => {
-      if (!profile.activeSemesterId) return [];
-      return await fetchPublicSubjectsBySemester(
-        profile.activeSemesterId,
-        activeSemObj?.order ?? profile.activeSemesterOrder ?? 1
-      );
-    },
-    enabled: Boolean(profile.onboardingDone && profile.activeSemesterId),
-    staleTime: 10 * 60 * 1000,
-  });
-
-  // Load all subjects only when typing inside instant search
-  const { data: allSubjects = [], isFetching: isSearchingSubjects } = useQuery<Subject[]>({
-    queryKey: ["mobile-all-subjects", semesters?.map((s) => s.id).join(",")],
-    queryFn: async () => {
-      if (!semesters || semesters.length === 0) return [];
-      const res = await Promise.allSettled(
-        semesters.map((sem) => fetchPublicSubjectsBySemester(sem.id, sem.order))
-      );
-      const merged: Subject[] = [];
-      for (const item of res) {
-        if (item.status === "fulfilled" && Array.isArray(item.value)) {
-          merged.push(...item.value);
-        }
-      }
-      return Array.from(new Map(merged.map((s) => [s.id, s])).values());
-    },
-    enabled: Boolean(semesters && semesters.length > 0 && searchQuery.trim().length > 0),
-    staleTime: 10 * 60 * 1000,
-  });
-
-  const cleanSearch = searchQuery.trim().toLowerCase();
-
-  const matchingSubjects = useMemo(() => {
-    if (!cleanSearch) return [];
-    return allSubjects
-      .filter(
-        (s) =>
-          s.name.toLowerCase().includes(cleanSearch) ||
-          s.code.toLowerCase().includes(cleanSearch)
-      )
-      .slice(0, 8);
-  }, [allSubjects, cleanSearch]);
-
-  const matchingNotices = useMemo(() => {
-    if (!cleanSearch) return [];
-    return notices
-      .filter(
-        (n) =>
-          n.title.toLowerCase().includes(cleanSearch) ||
-          n.type.toLowerCase().includes(cleanSearch) ||
-          (n.description || "").toLowerCase().includes(cleanSearch)
-      )
-      .slice(0, 4);
-  }, [notices, cleanSearch]);
-
-  const savedIdSet = useMemo(
-    () => new Set(savedSubjects.map((s) => s.id)),
-    [savedSubjects]
-  );
-
-  const filteredMySubjects = useMemo(() => {
-    return mySubjects.filter((sub) => {
-      if (homeSubjectFilter === "saved") return savedIdSet.has(sub.id);
-      if (homeSubjectFilter === "all") return true;
-      return normalizeSubjectMode(sub) === homeSubjectFilter;
-    });
-  }, [mySubjects, homeSubjectFilter, savedIdSet]);
-
-  // First-launch onboarding for Android app personalization
   if (!profile.onboardingDone) {
     return (
       <MobileOnboarding
@@ -199,138 +149,47 @@ export function MobileAppHome({ semesters, isLoadingSemesters }: MobileAppHomePr
     );
   }
 
-  const countdownDays = getExamCountdownDays(profile.examCountdown);
-  const greetingHeading = profile.name
-    ? `Hi, ${profile.name}!`
-    : `${getGreeting()}!`;
+  const semShortLabel = activeSem
+    ? `Sem ${activeSem.order}`
+    : profile.activeSemesterOrder
+      ? `Sem ${profile.activeSemesterOrder}`
+      : "Semester";
+
+  const visibleSubjects = mySubjects.slice(0, 4);
 
   return (
-    <div className="container mx-auto px-4 pt-4 pb-24 space-y-5">
-      {/* Personalized Greeting + Settings Button */}
-      <section className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-primary truncate">
-            {profile.activeSemesterName
-              ? `${profile.activeSemesterName} · ${getStudyFocusLabel(profile.studyFocus)}`
-              : getStudyFocusLabel(profile.studyFocus)}
+    <div className="mx-auto max-w-2xl px-5 pt-5 pb-24 space-y-6">
+      {/* Date + Study Desk Title + Semester Switcher Pill */}
+      <section className="flex items-start justify-between gap-3">
+        <div className="space-y-1 min-w-0">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+            {formatShortDateHeading()}
           </p>
-          <h1 className="text-2xl font-black tracking-tight text-foreground truncate mt-0.5">
-            {greetingHeading}
+          <h1 className="text-[28px] font-bold leading-[1.12] tracking-tight text-foreground">
+            Your study desk
           </h1>
+          <p className="text-[13px] text-muted-foreground">
+            {lastFile
+              ? "Pick up where you left off."
+              : profile.name
+                ? `Ready to study, ${profile.name.split(/\s+/)[0]}.`
+                : "Open a subject below to begin studying."}
+          </p>
         </div>
-        <Link
-          to="/hub"
-          aria-label="Open Settings and About Us"
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-card border border-border text-xs font-bold text-foreground shadow-sm active:scale-95 transition-transform shrink-0"
+
+        <button
+          type="button"
+          onClick={() => setSemPickerOpen(true)}
+          className="inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold text-secondary-foreground border border-border/70 shrink-0 min-h-[36px] mt-3"
         >
-          <Settings className="h-3.5 w-3.5 text-primary" />
-          <span>Settings</span>
-        </Link>
+          <span>{semShortLabel}</span>
+          <ChevronDown className="h-3.5 w-3.5" />
+        </button>
       </section>
 
-      {/* Optional Personal Exam Countdown Banner */}
-      {profile.examCountdown && countdownDays !== null && countdownDays >= 0 && (
-        <section>
-          <Link
-            to="/hub"
-            className="w-full p-3.5 rounded-2xl border border-amber-500/25 bg-gradient-to-r from-amber-500/10 via-card to-card flex items-center justify-between gap-3 shadow-sm"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
-                <Calendar className="h-4 w-4" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[10px] font-black uppercase tracking-widest text-amber-500">
-                  Upcoming Goal
-                </p>
-                <p className="text-sm font-bold text-foreground truncate">
-                  {profile.examCountdown.label}
-                </p>
-              </div>
-            </div>
-            <span className="px-3 py-1 rounded-full bg-amber-500 text-white text-xs font-black shrink-0">
-              {countdownDays === 0 ? "Today" : `${countdownDays}d left`}
-            </span>
-          </Link>
-        </section>
-      )}
-
-      {/* Instant App-Wide Search */}
-      <section className="relative">
-        <div className="relative flex items-center">
-          <Search className="h-4 w-4 text-muted-foreground absolute left-3.5 pointer-events-none" />
-          <Input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Jump to any subject (DSA, DBMS), PYQ, or notice..."
-            className="h-12 pl-10 pr-10 rounded-2xl bg-card border-border/80 text-sm shadow-sm"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              aria-label="Clear search"
-              className="absolute right-3 p-1 rounded-full text-muted-foreground hover:text-foreground"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-
-        {cleanSearch && (
-          <div className="mt-2 rounded-2xl border border-border bg-card shadow-xl overflow-hidden divide-y divide-border/60">
-            {isSearchingSubjects && matchingSubjects.length === 0 ? (
-              <div className="p-4 text-xs text-muted-foreground">Searching courses...</div>
-            ) : matchingSubjects.length === 0 && matchingNotices.length === 0 ? (
-              <div className="p-4 text-xs text-muted-foreground">
-                No courses or notices matched &ldquo;{searchQuery}&rdquo;.
-              </div>
-            ) : (
-              <>
-                {matchingSubjects.map((sub) => (
-                  <button
-                    key={`sub-${sub.id}`}
-                    type="button"
-                    onClick={() => navigate(`/subject/${sub.id}`)}
-                    className="w-full text-left px-4 py-3 flex items-center justify-between gap-3 hover:bg-muted/40 active:bg-muted/60"
-                  >
-                    <div className="min-w-0">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-primary">
-                        {sub.code}
-                      </span>
-                      <p className="text-sm font-bold text-foreground truncate">{sub.name}</p>
-                    </div>
-                    <Badge variant="outline" className="text-[9px] uppercase shrink-0">
-                      {normalizeSubjectMode(sub)}
-                    </Badge>
-                  </button>
-                ))}
-                {matchingNotices.map((notice) => (
-                  <button
-                    key={`not-${notice.id}`}
-                    type="button"
-                    onClick={() => navigate(`/notices?notice=${notice.id}`)}
-                    className="w-full text-left px-4 py-3 flex items-center justify-between gap-3 hover:bg-muted/40"
-                  >
-                    <div className="min-w-0">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-amber-500">
-                        {notice.type}
-                      </span>
-                      <p className="text-sm font-bold text-foreground truncate">{notice.title}</p>
-                    </div>
-                    <Bell className="h-4 w-4 text-amber-500 shrink-0" />
-                  </button>
-                ))}
-              </>
-            )}
-          </div>
-        )}
-      </section>
-
-      {/* Resume Last Opened File Card */}
-      {lastFile && (
-        <section>
+      {/* Primary Forest Card - Real Resume Reading or Honest First-Time State */}
+      <section>
+        {lastFile ? (
           <button
             type="button"
             onClick={() =>
@@ -340,295 +199,244 @@ export function MobileAppHome({ semesters, isLoadingSemesters }: MobileAppHomePr
                 )}&resource=${encodeURIComponent(lastFile.id)}`
               )
             }
-            className="w-full text-left p-4 rounded-2xl border border-indigo-500/25 bg-gradient-to-r from-indigo-500/10 via-card to-card shadow-sm flex items-center justify-between gap-3 active:scale-[0.99] transition-transform"
+            className="w-full rounded-lg bg-primary text-primary-foreground p-5 text-left space-y-4 active:opacity-95 transition-opacity"
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
-                <FileText className="h-5 w-5" />
-              </div>
-              <div className="min-w-0">
-                <span className="text-[10px] font-black uppercase tracking-widest text-indigo-500">
-                  Resume Reading · {lastFile.subjectCode}
-                </span>
-                <p className="text-sm font-bold text-foreground truncate mt-0.5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 space-y-1">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] opacity-80">
+                  Continue Reading
+                </p>
+                <h2 className="text-xl font-bold leading-snug truncate">
+                  {lastFile.subjectName}
+                </h2>
+                <p className="text-xs opacity-85 truncate">
+                  {lastFile.unit ? `${lastFile.unit} · ` : ""}
                   {lastFile.title}
                 </p>
               </div>
+              <BookOpen className="h-5 w-5 opacity-80 shrink-0 mt-0.5" />
             </div>
-            <ArrowRight className="h-4 w-4 text-indigo-500 shrink-0" />
-          </button>
-        </section>
-      )}
 
-      {/* Latest Notice / Timetable Highlight */}
-      {latestNotice && (
-        <section>
+            <div className="h-[3px] w-full rounded-full bg-primary-foreground/20 overflow-hidden">
+              <div className="h-full w-1/3 rounded-full bg-primary-foreground/75" />
+            </div>
+
+            <div className="flex items-center justify-between text-xs">
+              <span className="opacity-80">{formatRelativeOpened(lastFile.openedAt)}</span>
+              <span className="inline-flex items-center gap-1 font-semibold">
+                Resume
+                <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </div>
+          </button>
+        ) : (
           <button
             type="button"
-            onClick={() => navigate(`/notices?notice=${latestNotice.id}`)}
-            className="w-full text-left p-4 rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/10 via-card to-card shadow-sm flex items-start justify-between gap-3 active:scale-[0.99] transition-transform"
+            onClick={() => navigate("/courses")}
+            className="w-full rounded-lg bg-primary text-primary-foreground p-5 text-left space-y-3 active:opacity-95 transition-opacity"
           >
-            <div className="flex items-start gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-primary/15 text-primary flex items-center justify-center shrink-0 mt-0.5">
-                <Bell className="h-5 w-5" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-full bg-primary text-primary-foreground text-[9px] font-black uppercase tracking-widest">
-                    Latest · {latestNotice.type}
-                  </span>
-                  <span className="text-[10px] text-muted-foreground">
-                    {new Date(latestNotice.created_at).toLocaleDateString("en-IN", {
-                      day: "numeric",
-                      month: "short",
-                    })}
-                  </span>
-                </div>
-                <p className="text-sm font-bold text-foreground mt-1 line-clamp-1">
-                  {latestNotice.title}
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-1">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] opacity-80">
+                  Get Started
                 </p>
-                {latestNotice.description && (
-                  <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
-                    {latestNotice.description}
-                  </p>
-                )}
+                <h2 className="text-xl font-bold leading-snug">
+                  Find your first notes
+                </h2>
+                <p className="text-xs opacity-85 leading-relaxed">
+                  Browse lecture notes, PYQs, and lab guides for {semShortLabel}.
+                </p>
               </div>
+              <BookOpen className="h-5 w-5 opacity-80 shrink-0 mt-0.5" />
             </div>
-            <ArrowRight className="h-4 w-4 text-primary shrink-0 mt-3" />
+            <div className="inline-flex items-center gap-1 text-xs font-semibold pt-1">
+              <span>Open subjects</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </div>
           </button>
-        </section>
-      )}
-
-      {/* Direct My Semester Subjects (Zero Extra Tap!) */}
-      {profile.activeSemesterId ? (
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <GraduationCap className="h-4 w-4 text-primary" />
-              <h2 className="text-sm font-black uppercase tracking-wider text-foreground">
-                {profile.activeSemesterName || "My Semester"} Subjects
-              </h2>
-            </div>
-            <Link to="/courses" className="text-xs font-bold text-primary">
-              All Semesters
-            </Link>
-          </div>
-
-          {isLoadingMySubjects ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-24 rounded-2xl" />
-              ))}
-            </div>
-          ) : mySubjects.length > 0 ? (
-            <>
-              <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-4 px-4 scrollbar-hide">
-                {(
-                  [
-                    { key: "all", label: "All" },
-                    { key: "theory", label: "Theory" },
-                    { key: "integrated", label: "Integrated" },
-                    { key: "lab", label: "Labs" },
-                    { key: "saved", label: "Saved" },
-                  ] as const
-                ).map((chip) => (
-                  <button
-                    key={chip.key}
-                    type="button"
-                    onClick={() => setHomeSubjectFilter(chip.key)}
-                    className={`px-3 py-1 rounded-full text-[11px] font-bold shrink-0 border transition-colors ${
-                      homeSubjectFilter === chip.key
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-card text-muted-foreground border-border"
-                    }`}
-                  >
-                    {chip.label}
-                  </button>
-                ))}
-              </div>
-              {filteredMySubjects.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {filteredMySubjects.map((sub) => {
-                const mode = normalizeSubjectMode(sub);
-                const doneCount = (progressMap[String(sub.id)] || []).length;
-                const saved = savedIdSet.has(sub.id);
-                return (
-                  <Link
-                    key={sub.id}
-                    to={`/subject/${sub.id}`}
-                    className="p-4 rounded-2xl bg-card border border-border hover:border-primary/40 transition-all flex flex-col justify-between gap-3 shadow-sm active:scale-[0.99]"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-primary">
-                          {sub.code}
-                        </span>
-                        <h3 className="font-bold text-sm leading-snug line-clamp-2 mt-0.5">
-                          {sub.name}
-                        </h3>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          toggleSavedSubject({
-                            id: sub.id,
-                            name: sub.name,
-                            code: sub.code,
-                            semesterId: sub.semester_id,
-                            mode,
-                          });
-                        }}
-                        aria-label={saved ? "Remove bookmark" : "Bookmark subject"}
-                        className={`p-1.5 rounded-lg shrink-0 ${
-                          saved
-                            ? "bg-primary/15 text-primary"
-                            : "text-muted-foreground/60 hover:text-primary"
-                        }`}
-                      >
-                        <BookMarked className="h-4 w-4" />
-                      </button>
-                    </div>
-                    <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
-                      <span className="uppercase font-bold tracking-wider">{mode}</span>
-                      {doneCount > 0 && (
-                        <span className="inline-flex items-center gap-1 text-emerald-500 font-bold">
-                          <CheckCircle2 className="h-3 w-3" />
-                          {doneCount} studied
-                        </span>
-                      )}
-                    </div>
-                  </Link>
-                );
-              })}
-                </div>
-              ) : (
-                <div className="p-5 text-center rounded-2xl border border-dashed border-border text-xs text-muted-foreground">
-                  No subjects match this filter.{" "}
-                  <button
-                    type="button"
-                    onClick={() => setHomeSubjectFilter("all")}
-                    className="text-primary font-bold underline"
-                  >
-                    Show all
-                  </button>
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="p-6 text-center rounded-2xl border border-dashed border-border">
-              <p className="text-xs text-muted-foreground">
-                No subjects loaded yet for this semester.{" "}
-                <Link to="/courses" className="text-primary font-bold underline">
-                  Browse all courses
-                </Link>
-              </p>
-            </div>
-          )}
-        </section>
-      ) : (
-        <section id="semesters" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <GraduationCap className="h-4 w-4 text-primary" />
-              <h2 className="text-sm font-black uppercase tracking-wider text-foreground">
-                Choose a Semester
-              </h2>
-            </div>
-            <Link to="/hub" className="text-xs font-bold text-primary">
-              Set Default
-            </Link>
-          </div>
-          {isLoadingSemesters ? (
-            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-36 rounded-3xl" />
-              ))}
-            </div>
-          ) : semesters && semesters.length > 0 ? (
-            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
-              {semesters.map((semester, index) => (
-                <SemesterCard
-                  key={semester.id}
-                  id={semester.id}
-                  name={semester.name}
-                  order={semester.order}
-                  index={index}
-                />
-              ))}
-            </div>
-          ) : null}
-        </section>
-      )}
-
-      {/* Quick Study Workflows */}
-      <section className="grid grid-cols-2 gap-3">
-        <Link
-          to="/saved"
-          className="p-4 rounded-2xl bg-card border border-border flex items-center gap-3 shadow-sm active:scale-[0.98] transition-transform"
-        >
-          <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center shrink-0">
-            <BookMarked className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs font-black text-foreground">Saved Shelf</p>
-            <p className="text-[11px] text-muted-foreground truncate">
-              {savedCount === 0 ? "Pin notes & units" : `${savedCount} saved`}
-            </p>
-          </div>
-        </Link>
-
-        <Link
-          to="/courses"
-          className="p-4 rounded-2xl bg-card border border-border flex items-center gap-3 shadow-sm active:scale-[0.98] transition-transform"
-        >
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
-            <Layers className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs font-black text-foreground">All Semesters</p>
-            <p className="text-[11px] text-muted-foreground truncate">Explore Sem 1-8</p>
-          </div>
-        </Link>
+        )}
       </section>
 
-      {/* Continue Studying Strip */}
-      {recents.length > 0 && (
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Clock className="h-4 w-4 text-primary" />
-              <h2 className="text-sm font-black uppercase tracking-wider text-foreground">
-                Continue Studying
-              </h2>
-            </div>
-            <Link to="/saved" className="text-xs font-bold text-primary">
-              History
-            </Link>
-          </div>
+      {/* Your Subjects Compact Rows */}
+      <section className="space-y-2.5">
+        <div className="flex items-center justify-between">
+          <h2 className="text-[15px] font-bold text-foreground">Your subjects</h2>
+          <Link
+            to="/courses"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-primary min-h-[32px]"
+          >
+            View all
+            <ArrowRight className="h-3 w-3" />
+          </Link>
+        </div>
 
-          <div className="flex gap-3 overflow-x-auto pb-1 -mx-4 px-4 scrollbar-hide">
-            {recents.map((item) => (
-              <Link
-                key={`recent-${item.id}`}
-                to={`/subject/${item.id}`}
-                className="min-w-[165px] max-w-[180px] p-4 rounded-2xl bg-card border border-border shrink-0 flex flex-col justify-between gap-3 shadow-sm active:scale-[0.98] transition-transform"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-primary">
-                    {item.code}
-                  </span>
-                  <Layers className="h-3.5 w-3.5 text-muted-foreground" />
-                </div>
-                <p className="text-sm font-bold text-foreground line-clamp-2 leading-snug">
-                  {item.name}
-                </p>
-              </Link>
+        {isLoadingSemesters || isLoadingSubjects ? (
+          <div className="space-y-2">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className="h-[60px] rounded-md" />
             ))}
           </div>
-        </section>
-      )}
+        ) : visibleSubjects.length > 0 ? (
+          <div className="rounded-md border border-border bg-card divide-y divide-border overflow-hidden">
+            {visibleSubjects.map((sub) => {
+              const mode = normalizeSubjectMode(sub);
+              const modeLabel =
+                mode === "integrated"
+                  ? "Theory + lab"
+                  : mode === "lab"
+                    ? "Lab"
+                    : "Theory";
+              return (
+                <Link
+                  key={sub.id}
+                  to={`/subject/${sub.id}`}
+                  className="flex items-center gap-3.5 px-3.5 py-3 min-h-[60px] hover:bg-muted/50 active:bg-muted transition-colors"
+                >
+                  <span
+                    style={getMonogramToneStyle(mode)}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded text-[11px] font-bold tracking-tight"
+                  >
+                    {getSubjectMonogram(sub.name, sub.code)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[14px] font-semibold text-foreground truncate leading-snug">
+                      {sub.name}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground truncate">
+                      {sub.code} · {modeLabel}
+                    </p>
+                  </div>
+                  <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                </Link>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="rounded-md border border-dashed border-border bg-card p-5 text-center text-xs text-muted-foreground">
+            No subjects loaded for this semester yet.{" "}
+            <Link to="/courses" className="text-primary font-semibold underline">
+              Browse all semesters
+            </Link>
+          </div>
+        )}
+      </section>
+
+      {/* Upcoming Personal Planner Item */}
+      <section className="space-y-2.5">
+        <div className="flex items-center justify-between">
+          <h2 className="text-[15px] font-bold text-foreground">Upcoming</h2>
+          <Link
+            to="/planner"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-primary min-h-[32px]"
+          >
+            Open planner
+            <ArrowRight className="h-3 w-3" />
+          </Link>
+        </div>
+
+        {nextTask ? (
+          <Link
+            to="/planner"
+            className="flex items-center gap-3.5 rounded-md border border-border bg-card px-3.5 py-3 min-h-[60px] hover:bg-muted/50 transition-colors"
+          >
+            {(() => {
+              const badge = formatTaskBadge(nextTask.dueDate);
+              return (
+                <div className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded bg-secondary/70 leading-none">
+                  <span className="text-sm font-bold text-foreground tabular-nums">
+                    {badge.day}
+                  </span>
+                  <span className="text-[9px] font-bold text-muted-foreground mt-0.5">
+                    {badge.month}
+                  </span>
+                </div>
+              );
+            })()}
+            <div className="min-w-0 flex-1">
+              <p className="text-[14px] font-semibold text-foreground truncate">
+                {nextTask.title}
+              </p>
+              <p className="text-[11px] text-muted-foreground truncate">
+                Personal study reminder{nextTask.reminderTime ? ` · ${nextTask.reminderTime}` : ""}
+              </p>
+            </div>
+            <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+          </Link>
+        ) : (
+          <Link
+            to="/planner"
+            className="flex items-center justify-between gap-3 rounded-md border border-dashed border-border bg-card px-4 py-3.5 min-h-[56px] text-xs font-medium text-muted-foreground hover:border-primary/40 hover:text-foreground transition-colors"
+          >
+            <span>Add a personal study task or exam reminder</span>
+            <Plus className="h-4 w-4 text-primary shrink-0" />
+          </Link>
+        )}
+      </section>
+
+      {/* Quick Access 3-Tile Row */}
+      <section className="space-y-2.5">
+        <h2 className="text-[15px] font-bold text-foreground">Quick access</h2>
+        <div className="grid grid-cols-3 gap-2.5">
+          <Link
+            to="/search?type=pyq"
+            className="flex items-center justify-center gap-1.5 rounded-md border border-border bg-card px-2 py-3 min-h-[48px] text-xs font-semibold text-foreground hover:border-primary/40 transition-colors"
+          >
+            <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
+            <span>PYQs</span>
+          </Link>
+          <Link
+            to="/saved?tab=downloads"
+            className="flex items-center justify-center gap-1.5 rounded-md border border-border bg-card px-2 py-3 min-h-[48px] text-xs font-semibold text-foreground hover:border-primary/40 transition-colors"
+          >
+            <Download className="h-4 w-4 text-muted-foreground shrink-0" />
+            <span>Downloads</span>
+          </Link>
+          <Link
+            to="/notices"
+            className="flex items-center justify-center gap-1.5 rounded-md border border-border bg-card px-2 py-3 min-h-[48px] text-xs font-semibold text-foreground hover:border-primary/40 transition-colors"
+          >
+            <Bell className="h-4 w-4 text-muted-foreground shrink-0" />
+            <span>Notices{notices.length > 0 ? ` (${notices.length})` : ""}</span>
+          </Link>
+        </div>
+      </section>
+
+      {/* Semester Switcher Dialog */}
+      <Dialog open={semPickerOpen} onOpenChange={setSemPickerOpen}>
+        <DialogContent className="sm:max-w-sm rounded-lg border border-border bg-background p-5">
+          <DialogHeader className="text-left">
+            <DialogTitle className="text-lg font-bold">Select your semester</DialogTitle>
+          </DialogHeader>
+          <div className="grid grid-cols-2 gap-2 pt-2">
+            {semesters.map((sem) => {
+              const active = activeSem?.id === sem.id;
+              return (
+                <button
+                  key={sem.id}
+                  type="button"
+                  onClick={() => {
+                    updateStudentProfile({
+                      activeSemesterId: sem.id,
+                      activeSemesterOrder: sem.order,
+                      activeSemesterName: sem.name,
+                      onboardingDone: true,
+                    });
+                    setSemPickerOpen(false);
+                  }}
+                  className={`flex items-center justify-between rounded-md border px-3.5 py-3 text-xs font-semibold min-h-[44px] transition-colors ${
+                    active
+                      ? "border-primary bg-secondary text-foreground"
+                      : "border-border bg-card text-foreground hover:border-primary/40"
+                  }`}
+                >
+                  <span>{sem.name}</span>
+                  {active && <Check className="h-3.5 w-3.5 text-primary" />}
+                </button>
+              );
+            })}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

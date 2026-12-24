@@ -69,7 +69,7 @@ export function ThemeToggle() {
       variant="ghost"
       size="icon"
       onClick={cycleTheme}
-      title={`${label} — click to switch`}
+      title={`${label} (tap to switch)`}
       aria-label={label}
       className="relative overflow-hidden transition-all duration-300 hover:bg-accent"
     >

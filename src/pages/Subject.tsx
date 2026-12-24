@@ -4,9 +4,8 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import { SEOHead, buildBreadcrumbJsonLd } from "@/components/SEOHead";
 import { useQuery } from "@tanstack/react-query";
-import { HiddenSubjectSEO } from "@/components/seo/HiddenSubjectSEO";
 import { SUBJECT_SEO } from "@/config/seo-data";
-import { buildCourseSchema, buildFAQSchema, buildArticleSchema } from "@/config/seo-schemas";
+import { buildCourseSchema, buildArticleSchema } from "@/config/seo-schemas";
 import { 
   Download, 
   ChevronRight, 
@@ -53,12 +52,15 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { UniversalFileViewer } from "@/components/UniversalFileViewer";
+import { isAppCompanionMode } from "@/lib/app-mode";
+const SubjectCompanionView = lazy(() => import("@/components/subject/SubjectCompanionView").then(m => ({ default: m.SubjectCompanionView })));
+const UniversalFileViewer = lazy(() => import("@/components/UniversalFileViewer").then(m => ({ default: m.UniversalFileViewer })));
 import { fetchPublicSubjectById, getCleanFileExtension, getDriveDownloadUrl, getSubjectModeLabel, isSafeHttpUrl, normalizeSubjectMode } from "@/lib/public-rest";
 
 // Types for Supabase response compatibility
@@ -188,20 +190,35 @@ export default function Subject() {
     return () => window.clearTimeout(timer);
   }, [subject, previewFile, activeSection]);
 
+  const sharedUrl = (params: Record<string, string>) => {
+    const link = new URL("/subject/" + subjectId, window.location.origin);
+    link.search = new URLSearchParams(params).toString();
+    return link.href;
+  };
+
+  const chooseUnit = (unit: string) => {
+    setSelectedUnitFilter(unit);
+    const next = new URLSearchParams(searchParams);
+    if (unit === "all") next.delete("unit");
+    else next.set("unit", unit);
+    next.set("section", "notes");
+    next.delete("resource");
+    setSearchParams(next, { replace: true });
+  };
   const handleShareLink = async (title: string, url: string) => {
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
         await navigator.share({ title, url });
         return;
-      } catch {
-        // user cancelled share sheet
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") return;
       }
     }
     try {
       await navigator.clipboard.writeText(url);
       toast({ title: "Link Copied", description: "Share it directly with your classmates." });
     } catch {
-      toast({ title: "Share Link Ready", description: url });
+      window.prompt("Copy this link to share it", url);
     }
   };
   const noteResources = resources.filter(r => r.type === 'notes').sort((a, b) => (a.unit || '').localeCompare(b.unit || ''));
@@ -246,6 +263,16 @@ export default function Subject() {
       }
     }
 
+    const requestedUnit = searchParams.get("unit");
+    if (!isAppCompanionMode() && requestedUnit && !resourceParam) {
+      const unit = requestedUnit.replace(/^unit\s*/i, "").trim();
+      if (/^[1-5]$/.test(unit) || subject.resources?.some(r => r.type === "notes" && (r.unit || "General").replace(/^unit\s*/i,"").trim() === unit)) {
+        setActiveSection("notes");
+        setSelectedUnitFilter(unit);
+        requestAnimationFrame(() => document.getElementById("unit-list")?.scrollIntoView({block:"start"}));
+      }
+    }
+    if (!resourceParam) openedDeepLinkRef.current = null;
     if (resourceParam && openedDeepLinkRef.current !== `${subject.id}:${resourceParam}`) {
       const targetRes = (subject.resources || []).find(
         (r) => String(r.id) === resourceParam || r.file_url === resourceParam
@@ -317,7 +344,8 @@ export default function Subject() {
       'Unit 5': []
     };
     noteResources.forEach(res => {
-      const unit = res.unit || 'General';
+      const label = res.unit?.trim() || "General";
+      const unit = /^(?:unit\s*)?[1-5]$/i.test(label) ? "Unit " + label.slice(-1) : label;
       if (!groups[unit]) groups[unit] = [];
       groups[unit].push(res);
     });
@@ -336,6 +364,10 @@ export default function Subject() {
 
   if (catalogError) return <CatalogError error={catalogError} />;
   if (!isLoading && !subject) return <CatalogError />;
+
+  if (isAppCompanionMode()) {
+    return <SubjectCompanionView subject={subject} isLoading={isLoading} />;
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-primary/20 selection:text-primary transition-colors duration-300">
@@ -357,20 +389,6 @@ export default function Subject() {
             semester: subject.semester_id,
             topics: seoData?.topics,
           }),
-          buildFAQSchema(
-            seoData?.faqs && seoData.faqs.length > 0
-              ? seoData.faqs
-              : [
-                  {
-                    question: `Where can I download ${subject.name} notes for BMSCE?`,
-                    answer: `You can download verified ${subject.name} (${subject.code}) lecture notes and study materials for BMSCE CSBS students at NotesCSBS.`
-                  },
-                  {
-                    question: `Are there PYQs available for ${subject.code}?`,
-                    answer: `Yes, NotesCSBS provides previous year question papers (CIE and SEE) for ${subject.name} specifically for the BMSCE autonomous syllabus.`
-                  }
-                ]
-          ),
           buildArticleSchema({
             title: `${subject.name} (${subject.code}) notes, PYQs & books`,
             description: seoData?.description || `Download ${subject.name} lecture notes, previous year question papers, and textbooks for Semester ${subject.semester_id} CSBS at BMSCE.`,
@@ -464,7 +482,7 @@ export default function Subject() {
                       onClick={() =>
                         void handleShareLink(
                           `${subject.name} (${subject.code}) · NOTESCSBS`,
-                          `https://notescsbs.vercel.app/subject/${subject.id}`
+                          `${window.location.origin}/subject/${subject.id}`
                         )
                       }
                       className="rounded-xl h-9 w-9 shrink-0"
@@ -537,7 +555,7 @@ export default function Subject() {
                       />
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[11px] text-muted-foreground">
-                          Stored privately on your phone — no login needed.
+                          Stored privately on your phone - no login needed.
                         </span>
                         <Button
                           type="button"
@@ -600,11 +618,11 @@ export default function Subject() {
             {/* Content Area */}
             <div className="min-h-[400px]">
               {activeSection === "notes" && (
-                <section className="animate-fade-in space-y-12">
+                <section id="unit-list" className="scroll-mt-6 animate-fade-in space-y-12">
                   <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 sm:gap-8 mb-8 sm:mb-12">
                     <div className="space-y-3 sm:space-y-4">
                       <h2 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tighter uppercase font-sans text-foreground">Curriculum Units</h2>
-                      <p className="text-muted-foreground font-medium opacity-60 max-w-xl">Systematic modular breakdown of the academic syllabus for deep vertical mastery.</p>
+                      <p className="text-muted-foreground font-medium opacity-60 max-w-xl">Choose a unit to read its notes or share the unit with a classmate.</p>
                     </div>
                     
                     {/* UNIT QUICK NAV BAR */}
@@ -612,7 +630,7 @@ export default function Subject() {
                       <Button 
                         variant={!selectedUnitFilter || selectedUnitFilter === "all" ? "default" : "ghost"}
                         className={`h-10 sm:h-12 px-3 sm:px-6 rounded-xl sm:rounded-2xl text-[9px] sm:text-[10px] font-black uppercase tracking-widest transition-all ${(!selectedUnitFilter || selectedUnitFilter === "all") ? 'shadow-xl shadow-primary/20' : 'opacity-50 hover:opacity-100 hover:bg-primary/5'}`}
-                        onClick={() => setSelectedUnitFilter("all")}
+                        onClick={() => chooseUnit("all")}
                       >
                         All Units
                       </Button>
@@ -621,7 +639,7 @@ export default function Subject() {
                           key={num}
                           variant={selectedUnitFilter === num.toString() ? "default" : "ghost"}
                           className={`h-10 sm:h-12 px-3 sm:px-6 rounded-xl sm:rounded-2xl text-[9px] sm:text-[10px] font-black uppercase tracking-widest transition-all ${selectedUnitFilter === num.toString() ? 'shadow-xl shadow-primary/20 scale-105' : 'opacity-50 hover:opacity-100 hover:bg-primary/5'}`}
-                          onClick={() => setSelectedUnitFilter(num.toString())}
+                          onClick={() => chooseUnit(num.toString())}
                         >
                           UNIT {num}
                         </Button>
@@ -630,17 +648,21 @@ export default function Subject() {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8">
-                    {groupNotes().filter(([unit]) => !selectedUnitFilter || selectedUnitFilter === "all" || unit.replace('Unit ', '').trim() === selectedUnitFilter).length > 0 ? 
+                    {groupNotes().filter(([unit]) => !selectedUnitFilter || selectedUnitFilter === "all" || unit.replace(/^unit\s*/i,"").trim() === selectedUnitFilter).length > 0 ? 
                      groupNotes()
-                      .filter(([unit]) => !selectedUnitFilter || selectedUnitFilter === "all" || unit.replace('Unit ', '').trim() === selectedUnitFilter)
+                      .filter(([unit]) => !selectedUnitFilter || selectedUnitFilter === "all" || unit.replace(/^unit\s*/i,"").trim() === selectedUnitFilter)
                       .map(([unit, group]) => (
-                      <div key={unit} className="group p-6 sm:p-8 rounded-2xl sm:rounded-[40px] bg-card border border-border hover:border-primary/40 hover:shadow-2xl transition-all relative overflow-hidden flex flex-col justify-between animate-in zoom-in-95 duration-500">
+                      <div key={unit} data-unit={unit} className="group p-6 sm:p-8 rounded-2xl sm:rounded-[40px] bg-card border border-border hover:border-primary/40 hover:shadow-2xl transition-all relative overflow-hidden flex flex-col justify-between animate-in zoom-in-95 duration-500">
                         <div className="mb-8">
                           <div className="w-16 h-16 rounded-[24px] bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform shadow-xl shadow-primary/5 border border-primary/20 mb-8">
                             <Layers className="h-8 w-8" />
                           </div>
+                          <button type="button" className="absolute top-6 right-5 inline-flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold hover:text-primary" aria-label={"Share " + unit}
+                            onClick={() => void handleShareLink(subject.name + " / " + unit, sharedUrl({section:"notes",unit:unit.replace(/^unit\s*/i,"").trim()}))}>
+                            <Share2 size={16}/> Share unit
+                          </button>
                           <h3 className="text-3xl font-black text-foreground mb-4 tracking-[-0.04em] uppercase font-sans">UNIT {unit.replace('Unit ', '')}</h3>
-                          <p className="text-[13px] text-muted-foreground/80 leading-relaxed font-medium">Verified syllabus notes curated from top institutional lecture sessions.</p>
+                          <p className="text-[13px] text-muted-foreground/80 leading-relaxed font-medium">Share this unit to send classmates the full list of files.</p>
                         </div>
                         
                         <div className="space-y-4 shadow-sm p-2 rounded-3xl bg-muted/20">
@@ -908,7 +930,7 @@ export default function Subject() {
       </main>
       {/* Institutional Asset Preview Portal - 'The Immersive Reader' */}
       <Dialog open={!!previewFile} onOpenChange={() => setPreviewFile(null)}>
-        <DialogContent className="max-w-[100vw] w-screen h-[100dvh] p-0 m-0 bg-background/95 backdrop-blur-2xl border-none rounded-none overflow-hidden flex flex-col gap-0 shadow-none animate-in fade-in zoom-in-100 duration-300 z-[100]">
+        <DialogContent className="cs-file-reader [&>button.absolute]:hidden max-w-[100vw] w-screen h-[100dvh] p-0 m-0 bg-background/95 backdrop-blur-2xl border-none rounded-none overflow-hidden flex flex-col gap-0 shadow-none animate-in fade-in zoom-in-100 duration-300 z-[100]">
           
           {/* Reader Header - 'Tactile Navigation' */}
           <header className="px-4 sm:px-8 h-16 sm:h-24 border-b border-border/40 flex items-center justify-between shrink-0 bg-card/60 relative z-[110]">
@@ -916,7 +938,8 @@ export default function Subject() {
               <Button 
                 variant="ghost" 
                 size="icon" 
-                className="w-12 h-12 rounded-2xl bg-muted/40 hover:bg-primary/10 hover:text-primary transition-all border border-transparent hover:border-primary/20 rotate-180 group"
+                aria-label="Back to subject"
+                className="shrink-0 w-12 h-12 rounded-2xl bg-muted/40 hover:bg-primary/10 hover:text-primary transition-all border border-transparent hover:border-primary/20 rotate-180 group"
                 onClick={() => setPreviewFile(null)}
               >
                 <ChevronRight className="h-6 w-6 group-hover:translate-x-1 transition-transform" />
@@ -929,6 +952,9 @@ export default function Subject() {
                     {previewFile ? getFileExtension(previewFile.url) : ''}
                   </span>
                 </DialogTitle>
+                <DialogDescription className="sr-only">
+                  Preview this file, share its link, or open the original source if the preview fails.
+                </DialogDescription>
                 <div className="hidden sm:flex items-center gap-3">
                   <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60 italic font-serif">
                     {previewFile?.unit ? `Unit ${previewFile.unit.replace('Unit ', '')} Archival Asset` : 'Official Scholarly Asset'}
@@ -940,7 +966,7 @@ export default function Subject() {
             </div>
             
             <div className="flex items-center gap-4">
-              <div className="hidden md:flex items-center gap-2 mr-4 p-1.5 rounded-2xl bg-muted/20 border border-border/50">
+              <div className="hidden xl:flex items-center gap-2 mr-4 p-1.5 rounded-2xl bg-muted/20 border border-border/50">
                 {previewFile && subject && (
                   <>
                     <Button
@@ -1014,6 +1040,7 @@ export default function Subject() {
               
               <Button 
                 variant="ghost" 
+                aria-label="Close preview"
                 className="w-12 h-12 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all border border-transparent hover:border-border/40"
                 onClick={() => setPreviewFile(null)}
               >
@@ -1022,7 +1049,15 @@ export default function Subject() {
             </div>
           </header>
           
-          {/* Immersive Viewport - 'Total Clarity' */}
+          {previewFile && <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-card px-4 py-2 text-sm shrink-0">
+            <button className="inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 font-semibold hover:text-primary"
+              onClick={() => void handleShareLink(previewFile.title, sharedUrl({section:activeSection,resource:String(previewFile.id || previewFile.url)}))}>
+              <Share2 size={16}/> Share file
+            </button>
+            {isSafeHttpUrl(previewFile.url) && <a className="inline-flex min-h-10 items-center gap-2 text-primary font-medium hover:underline" href={previewFile.url} target="_blank" rel="noopener noreferrer">
+              <span className="hidden sm:inline">Preview not opening?</span> Open source <ExternalLink size={16}/>
+            </a>}
+          </div>}
           <div className="flex-1 min-h-0 w-full bg-muted/10 relative overflow-hidden flex flex-col items-center">
             
             {/* Elegant Background Texture */}
@@ -1034,12 +1069,14 @@ export default function Subject() {
 
             <div className="relative z-10 w-full flex-1 min-h-0 max-w-[1400px] shadow-[0_40px_100px_rgba(0,0,0,0.1)] border-x border-border/50 flex flex-col bg-background overflow-hidden">
                {previewFile && (
-                 <UniversalFileViewer url={previewFile.url} title={previewFile.title} />
+                 <Suspense fallback={<p role="status" className="m-auto">Opening file...</p>}>
+                   <UniversalFileViewer url={previewFile.url} title={previewFile.title} />
+                 </Suspense>
                )}
             </div>
 
             {/* Context Footer (Mobile Only Sync) */}
-            <div className="md:hidden w-full p-3 sm:p-4 bg-card border-t border-border/40 flex items-center justify-between gap-2 shrink-0 z-[110]">
+            <div className="xl:hidden w-full p-2 sm:p-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] bg-card border-t border-border/40 flex items-center justify-between gap-2 shrink-0 z-[110]">
                 {previewFile && subject && (
                   <>
                     <Button
@@ -1083,7 +1120,7 @@ export default function Subject() {
                 )}
                 <Button 
                   variant="outline" 
-                  className="flex-1 h-11 rounded-2xl bg-muted/20 border-border text-[10px] font-black uppercase tracking-widest"
+                  className="flex-1 px-1 sm:px-4 h-11 rounded-2xl bg-muted/20 border-border text-[10px] font-black uppercase tracking-widest"
                   onClick={() => {
                     if (previewFile?.url && isSafeHttpUrl(previewFile.url)) {
                       window.open(previewFile.url, '_blank', 'noopener,noreferrer');
@@ -1092,10 +1129,10 @@ export default function Subject() {
                   }}
                 >
                   <ExternalLink className="h-4 w-4 mr-2 text-primary" />
-                  View Original
+                  Source
                 </Button>
                 <Button 
-                  className="flex-1 h-11 rounded-2xl shadow-xl shadow-primary/20 text-[10px] font-black uppercase tracking-widest"
+                  className="flex-1 px-1 sm:px-4 h-11 rounded-2xl shadow-xl shadow-primary/20 text-[10px] font-black uppercase tracking-widest"
                   onClick={() => {
                     if (previewFile?.url && isSafeHttpUrl(previewFile.url)) {
                       window.open(getDriveDownloadUrl(previewFile.url), '_blank', 'noopener,noreferrer');
@@ -1104,16 +1141,14 @@ export default function Subject() {
                   }}
                 >
                   <Download className="h-4 w-4 mr-2" />
-                  Save Locally
+                  Save
                 </Button>
             </div>
           </div>
         </DialogContent>
       </Dialog>
       
-      {!isNativeApp && subject && (
-        <HiddenSubjectSEO subjectCode={subject.code.toUpperCase()} semester={subject.semester_id} />
-      )}
+
       <Footer />
     </div>
   );

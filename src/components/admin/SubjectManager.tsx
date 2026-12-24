@@ -651,7 +651,7 @@ export function SubjectManager({
             <AlertDialogDescription>
               Are you sure you want to delete{" "}
               <span className="font-bold text-foreground">
-                {deletingSubject?.code} — {deletingSubject?.name}
+                {deletingSubject?.code} - {deletingSubject?.name}
               </span>
               ? All units, notes, PYQs, and teacher allotments linked to this subject will also be permanently deleted.
             </AlertDialogDescription>

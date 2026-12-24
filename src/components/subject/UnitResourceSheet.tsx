@@ -1,0 +1,239 @@
+import { Link } from "react-router-dom";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookMarked,
+  Check,
+  Clock,
+  Download,
+  HelpCircle,
+} from "@/components/icons";
+import { getReadingPosition } from "@/lib/app-profile";
+import { getShortFileTag, type SubjectResource } from "./types";
+
+interface UnitResourceSheetProps {
+  open: boolean;
+  onClose: () => void;
+  subjectId: number;
+  subjectName: string;
+  subjectCode: string;
+  selectedUnitNum: number;
+  onSelectUnitNum: (num: number) => void;
+  items: SubjectResource[];
+  unitStudied: boolean;
+  onToggleUnitStudied: () => void;
+  isResourceSavedFn: (id: string) => boolean;
+  onToggleSaveResource: (res: SubjectResource) => void;
+  onOpenResource: (res: SubjectResource) => void;
+  onDownloadResource: (res: SubjectResource) => void;
+}
+
+/**
+ * Screen 06 - Unit Resource List.
+ * Switch units 1–5, open/resume files, bookmark, download when permitted,
+ * and manually toggle "Mark Unit X as studied".
+ */
+export function UnitResourceSheet({
+  open,
+  onClose,
+  subjectId,
+  subjectName,
+  subjectCode,
+  selectedUnitNum,
+  onSelectUnitNum,
+  items,
+  unitStudied,
+  onToggleUnitStudied,
+  isResourceSavedFn,
+  onToggleSaveResource,
+  onOpenResource,
+  onDownloadResource,
+}: UnitResourceSheetProps) {
+  const unitLabel = `Unit ${selectedUnitNum}`;
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="w-screen max-w-none sm:max-w-lg h-[100dvh] sm:h-[88vh] p-0 gap-0 rounded-none sm:rounded-lg border-0 sm:border border-border bg-background flex flex-col overflow-hidden [&>button]:hidden">
+        {/* Top Bar */}
+        <div className="flex h-14 items-center justify-between px-4 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)] shrink-0">
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex items-center gap-2 min-h-[44px] px-1 text-sm font-medium text-foreground"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Lecture notes</span>
+          </button>
+          <span className="text-[11px] font-medium text-muted-foreground">
+            {subjectCode}
+          </span>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5 pb-[max(2rem,env(safe-area-inset-bottom))]">
+          <div className="space-y-1">
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground truncate">
+              {subjectName} · {subjectCode}
+            </p>
+            <DialogTitle className="text-[28px] font-bold tracking-tight leading-tight">
+              {unitLabel}
+            </DialogTitle>
+            <p className="text-xs text-muted-foreground">
+              Lecture resources · {items.length} {items.length === 1 ? "file" : "files"}
+            </p>
+          </div>
+
+          {/* 1..5 Unit Switcher */}
+          <div className="grid grid-cols-5 gap-2">
+            {[1, 2, 3, 4, 5].map((num) => {
+              const active = num === selectedUnitNum;
+              return (
+                <button
+                  key={num}
+                  type="button"
+                  onClick={() => onSelectUnitNum(num)}
+                  className={`h-10 rounded-md border text-xs font-bold tabular-nums transition-colors ${
+                    active
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-card text-foreground border-border hover:border-primary/40"
+                  }`}
+                >
+                  {num}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Resource Cards */}
+          <div className="space-y-3">
+            <h3 className="text-[14px] font-bold text-foreground">Resources</h3>
+
+            {items.length > 0 ? (
+              items.map((res) => {
+                const key = String(res.id || res.file_url);
+                const saved = isResourceSavedFn(key);
+                const pos = getReadingPosition(key);
+                const tag = getShortFileTag(res.file_url);
+
+                return (
+                  <div
+                    key={key}
+                    className="rounded-md border border-border bg-card p-3.5 space-y-3"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-11 w-10 shrink-0 flex-col items-center justify-center rounded border border-border bg-muted/60 text-[8px] font-bold uppercase tracking-wider text-muted-foreground">
+                        {tag}
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <p className="text-sm font-semibold text-foreground leading-snug">
+                          {res.title}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          {res.description || `${tag} resource`}
+                        </p>
+                        {pos && (
+                          <p className="inline-flex items-center gap-1 text-[11px] font-medium text-primary pt-1">
+                            <Clock className="h-3 w-3" />
+                            <span>Last read · {pos}</span>
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        onClick={() => onOpenResource(res)}
+                        className="flex-1 h-10 rounded-md text-xs font-semibold justify-between px-4"
+                        variant={pos ? "default" : "outline"}
+                      >
+                        <span>{pos ? "Resume" : "Open"}</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Button>
+                      <button
+                        type="button"
+                        onClick={() => onToggleSaveResource(res)}
+                        aria-label={saved ? "Remove bookmark" : "Bookmark resource"}
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                          saved
+                            ? "border-primary/40 bg-secondary text-primary"
+                            : "border-border bg-card text-foreground hover:bg-muted"
+                        }`}
+                      >
+                        <BookMarked className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDownloadResource(res)}
+                        aria-label="Download resource"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border bg-card text-foreground hover:bg-muted transition-colors"
+                      >
+                        <Download className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="rounded-md border border-dashed border-border bg-card p-6 text-center space-y-2">
+                <p className="text-sm font-semibold text-foreground">
+                  No files uploaded for {unitLabel} yet
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Have clean notes or slides for this unit? Share them for review.
+                </p>
+                <Link
+                  to={`/contribute?subject=${subjectId}&unit=${selectedUnitNum}`}
+                  className="inline-flex text-xs font-semibold text-primary underline underline-offset-2 pt-1"
+                >
+                  Contribute {unitLabel} material →
+                </Link>
+              </div>
+            )}
+          </div>
+
+          {/* Manual Progress Checkbox */}
+          <button
+            type="button"
+            onClick={onToggleUnitStudied}
+            className="w-full flex items-center gap-3 rounded-md border border-border bg-card px-4 py-3.5 text-left hover:bg-muted/40 transition-colors min-h-[56px]"
+          >
+            <span
+              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors ${
+                unitStudied
+                  ? "bg-primary border-primary text-primary-foreground"
+                  : "border-border bg-background"
+              }`}
+            >
+              {unitStudied && <Check className="h-3.5 w-3.5" />}
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-foreground">
+                Mark {unitLabel} as studied
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                Update your own progress (never inferred automatically)
+              </p>
+            </div>
+          </button>
+
+          {/* Report Missing / Incorrect Material */}
+          <a
+            href={`mailto:notescsbsbmsce@gmail.com?subject=${encodeURIComponent(
+              `Material report: ${subjectCode} ${unitLabel}`
+            )}`}
+            className="inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground min-h-[36px]"
+          >
+            <HelpCircle className="h-3.5 w-3.5" />
+            <span>Report missing or incorrect material</span>
+          </a>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

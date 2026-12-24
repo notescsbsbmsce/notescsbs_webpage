@@ -1,24 +1,28 @@
 import { Link } from "react-router-dom";
-import { Capacitor } from "@capacitor/core";
+import { isAppCompanionMode } from "@/lib/app-mode";
 
+const favorites = "https://www.google.com/preferences/favorites?q=notescsbs.vercel.app";
 const groups = [
-  ["Study", ["Browse courses", "/courses"], ["Notice board", "/notices"], ["Subject index", "/keywords"]],
-  ["Community", ["Contributors", "/contributors"], ["Report a broken link", "mailto:notescsbsbmsce@gmail.com?subject=Broken%20link"]],
+  ["Study", ["Browse courses", "/courses"], ["Notice board", "/notices"], ["Blog", "/blog"]],
+  ["Community", ["Add to Google Favorites", favorites], ["Send feedback", "mailto:notescsbsbmsce@gmail.com"], ["Contributors", "/contributors"], ["Report a broken link", "mailto:notescsbsbmsce@gmail.com?subject=Broken%20link"]],
   ["Privacy & rights", ["Privacy policy", "/privacy"], ["Data requests", "/privacy#requests"], ["Copyright concerns", "/privacy#copyright"]],
 ] as const;
 
 export function Footer() {
-  // Inside the native Android app, all links/legal info live cleanly in Hub -> About.
-  if (Capacitor.isNativePlatform()) {
+  // Inside the Study Companion app, all links/legal info live cleanly in Account -> About.
+  if (isAppCompanionMode()) {
     return null;
   }
 
   return (
     <footer className="mt-auto border-t border-border bg-muted/25 text-sm">
       {/* Compact single-line footer strip on mobile web (full details live in /hub?tab=about) */}
-      <div className="md:hidden container mx-auto px-4 pt-4 pb-24 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+      <div className="md:hidden container mx-auto px-4 py-6 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
         <span>© {new Date().getFullYear()} Notes CSBS</span>
+        <a href={favorites} className="hover:underline">Add to Google Favorites</a>
         <div className="flex items-center gap-4">
+          <a href="mailto:notescsbsbmsce@gmail.com">Feedback</a>
+          <Link to="/blog" className="rounded-md border px-2 py-1 text-xs hover:text-foreground">Blog</Link>
           <Link to="/hub" className="hover:text-foreground font-medium">
             Settings
           </Link>
@@ -53,10 +57,10 @@ export function Footer() {
                   key={url}
                   className="py-1.5 text-muted-foreground hover:text-foreground hover:underline"
                 >
-                  {url.startsWith("mailto:") ? (
+                  {url === favorites || url.startsWith("mailto:") ? (
                     <a href={url}>{label}</a>
                   ) : (
-                    <Link to={url}>{label}</Link>
+                    <Link className={url === "/blog" ? "rounded-md border px-2 py-1 text-xs" : undefined} to={url}>{label}</Link>
                   )}
                 </div>
               ))}

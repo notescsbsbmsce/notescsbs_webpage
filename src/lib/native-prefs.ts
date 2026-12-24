@@ -1,6 +1,8 @@
+import { Capacitor } from "@capacitor/core";
+
 /**
- * Dual-layer persistence helper: mirrors key-value preferences to both
- * browser localStorage and Android native SharedPreferences (`NotesCsbsNative`)
+ * Dual-layer persistence helper: mirrors key-value preferences to localStorage,
+ * Android native SharedPreferences (`NotesCsbsNative`), and @capacitor/preferences
  * so user profile, onboarding state, and registered email survive app updates
  * and WebView origin/cache resets.
  */
@@ -15,6 +17,18 @@ interface NotesCsbsNativeBridge {
 function getNativeBridge(): NotesCsbsNativeBridge | undefined {
   if (typeof window === "undefined") return undefined;
   return (window as unknown as { NotesCsbsNative?: NotesCsbsNativeBridge }).NotesCsbsNative;
+}
+
+function mirrorToCapPreferences(key: string, value: string | null): void {
+  if (!Capacitor.isNativePlatform()) return;
+  void import("@capacitor/preferences")
+    .then(({ Preferences }) => {
+      if (value === null) {
+        return Preferences.remove({ key });
+      }
+      return Preferences.set({ key, value });
+    })
+    .catch(() => undefined);
 }
 
 export function getPersistentItem(key: string): string | null {
@@ -53,6 +67,7 @@ export function setPersistentItem(key: string, value: string): void {
   } catch {
     // ignore native bridge errors
   }
+  mirrorToCapPreferences(key, value);
 }
 
 export function removePersistentItem(key: string): void {
@@ -66,6 +81,7 @@ export function removePersistentItem(key: string): void {
   } catch {
     // ignore native bridge errors
   }
+  mirrorToCapPreferences(key, null);
 }
 
 export function openNativeNotificationSettings(): boolean {

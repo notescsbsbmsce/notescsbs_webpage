@@ -13,6 +13,122 @@ interface LiveToastItem {
   targetUrl?: string;
 }
 
+// Keep one socket subscription across React remounts and hot updates.
+type Listener = { receive: (item: LiveToastItem) => void; refresh: () => void };
+function createFeed() {
+  const listeners = new Set<Listener>();
+  let channel: ReturnType<typeof supabase.channel> | undefined;
+  let cleanup: number | undefined;
+  let healthy = false;
+  let missed = false;
+  const dispatch = (item: LiveToastItem) => listeners.forEach(l => l.receive(item));
+  const refresh = () => listeners.forEach(l => l.refresh());
+
+  function subscribe() {
+    return supabase
+      .channel("live-student-alerts")
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "notifications",
+        },
+        (payload) => {
+          const row = payload.new as {
+            id: number;
+            title: string;
+            message: string;
+            category?: string;
+            target_url?: string | null;
+          };
+          dispatch({
+            key: `notif-${row.id}`,
+            title: row.title,
+            description: row.message,
+            category: row.category || "announcement",
+            targetUrl: row.target_url || undefined,
+          });
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "notices",
+        },
+        (payload) => {
+          const row = payload.new as {
+            id: number;
+            title: string;
+            description?: string | null;
+            type?: string;
+          };
+          dispatch({
+            key: `notice-${row.id}`,
+            title: `${row.type || "Notice"}: ${row.title}`,
+            description: row.description || "New notice posted on Notice Board.",
+            category: row.type || "Notice",
+            targetUrl: `/notices?notice=${row.id}`,
+          });
+        }
+      )
+      .subscribe(status => {
+        healthy = status === "SUBSCRIBED";
+        if (!healthy) missed = true;
+        else if (missed) {
+          missed = false;
+          refresh();
+        }
+      });
+  }
+
+  function connect() {
+    if (!navigator.onLine || document.hidden || !listeners.size) return;
+    if (!channel) channel = subscribe();
+    if (!healthy && missed) refresh();
+  }
+
+  // The SDK retries dropped connections. Keep visible lists current meanwhile.
+  function poll() {
+    if (!healthy && navigator.onLine && !document.hidden) {
+      missed = true;
+      connect();
+    }
+  }
+
+  let interval: number | undefined;
+  return (receive: Listener["receive"], refresh: Listener["refresh"]) => {
+    const listener = { receive, refresh };
+    listeners.add(listener);
+    window.clearTimeout(cleanup);
+    if (interval === undefined) {
+      window.addEventListener("online", connect);
+      document.addEventListener("visibilitychange", connect);
+      interval = window.setInterval(poll, 60000);
+      connect();
+    }
+    return () => {
+      listeners.delete(listener);
+      if (listeners.size) return;
+      // Avoid closing a connecting WebSocket during a short-lived unmount.
+      cleanup = window.setTimeout(() => {
+        window.removeEventListener("online", connect);
+        document.removeEventListener("visibilitychange", connect);
+        window.clearInterval(interval);
+        interval = undefined;
+        if (channel) void supabase.removeChannel(channel);
+        channel = undefined;
+        healthy = false;
+      }, healthy ? 1000 : 15000);
+    };
+  };
+}
+
+const listen: ReturnType<typeof createFeed> = import.meta.hot?.data.listen ?? createFeed();
+if (import.meta.hot) import.meta.hot.data.listen = listen;
+
 export function LiveNotificationListener() {
   const [notifications, setNotifications] = useState<LiveToastItem[]>([]);
   const seenKeysRef = useRef<Set<string>>(new Set());
@@ -44,61 +160,14 @@ export function LiveNotificationListener() {
       }, 10000);
     };
 
-    const channel = supabase
-      .channel("live-student-alerts")
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "notifications",
-        },
-        (payload) => {
-          const row = payload.new as {
-            id: number;
-            title: string;
-            message: string;
-            category?: string;
-            target_url?: string | null;
-          };
-          pushItem({
-            key: `notif-${row.id}`,
-            title: row.title,
-            description: row.message,
-            category: row.category || "announcement",
-            targetUrl: row.target_url || undefined,
-          });
-        }
-      )
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "notices",
-        },
-        (payload) => {
-          const row = payload.new as {
-            id: number;
-            title: string;
-            description?: string | null;
-            type?: string;
-          };
-          void queryClient.invalidateQueries({ queryKey: ["notices"] });
-          pushItem({
-            key: `notice-${row.id}`,
-            title: `${row.type || "Notice"}: ${row.title}`,
-            description: row.description || "New notice posted on Notice Board.",
-            category: row.type || "Notice",
-            targetUrl: `/notices?notice=${row.id}`,
-          });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      void supabase.removeChannel(channel);
+    const refresh = () => {
+      void queryClient.invalidateQueries({ queryKey: ["notices"] });
+      void queryClient.invalidateQueries({ queryKey: ["public-notifications"] });
     };
+    return listen((item) => {
+      if (item.key.startsWith("notice-")) void queryClient.invalidateQueries({ queryKey: ["notices"] });
+      pushItem(item);
+    }, refresh);
   }, [queryClient]);
 
   const dismiss = (key: string) => {

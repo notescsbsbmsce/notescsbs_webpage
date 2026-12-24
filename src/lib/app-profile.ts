@@ -7,6 +7,8 @@ export const APP_PROFILE_EVENT = "notescsbs:app-profile-changed";
 const PROFILE_KEY = "notescsbs_student_profile_v1";
 const LAST_FILE_KEY = "notescsbs_last_opened_file_v1";
 const PROGRESS_KEY = "notescsbs_subject_progress_v1";
+const UNIT_PROGRESS_KEY = "notescsbs_unit_progress_v1";
+const READING_POS_KEY = "notescsbs_reading_positions_v1";
 const QUICK_NOTES_KEY = "notescsbs_subject_notes_v1";
 
 export interface ExamCountdown {
@@ -142,6 +144,51 @@ export function toggleResourceCompleted(subjectId: number, resourceKey: string):
 export function getSubjectQuickNote(subjectId: number): string {
   const map = readStorage<Record<string, string>>(QUICK_NOTES_KEY, {});
   return map[String(subjectId)] || "";
+}
+
+/**
+ * Manual unit-level completion tracking (never inferred simply from opening a file).
+ */
+export function getCompletedUnits(subjectId: number): string[] {
+  const map = readStorage<Record<string, string[]>>(UNIT_PROGRESS_KEY, {});
+  return map[String(subjectId)] || [];
+}
+
+export function isUnitCompleted(subjectId: number, unitLabel: string): boolean {
+  return getCompletedUnits(subjectId).includes(unitLabel);
+}
+
+export function toggleUnitCompleted(subjectId: number, unitLabel: string): boolean {
+  const map = readStorage<Record<string, string[]>>(UNIT_PROGRESS_KEY, {});
+  const key = String(subjectId);
+  const existing = map[key] || [];
+  const has = existing.includes(unitLabel);
+  const nextList = has ? existing.filter((u) => u !== unitLabel) : [...existing, unitLabel];
+  writeStorage(UNIT_PROGRESS_KEY, {
+    ...map,
+    [key]: nextList,
+  });
+  return !has;
+}
+
+/**
+ * Persists user-entered or supported viewer reading position per resource ID.
+ */
+export function getReadingPosition(resourceId: string): string {
+  const map = readStorage<Record<string, string>>(READING_POS_KEY, {});
+  return map[String(resourceId)] || "";
+}
+
+export function saveReadingPosition(resourceId: string, label: string): void {
+  const map = readStorage<Record<string, string>>(READING_POS_KEY, {});
+  const next = { ...map };
+  const clean = label.trim();
+  if (clean) {
+    next[String(resourceId)] = clean;
+  } else {
+    delete next[String(resourceId)];
+  }
+  writeStorage(READING_POS_KEY, next);
 }
 
 export function saveSubjectQuickNote(subjectId: number, note: string): void {

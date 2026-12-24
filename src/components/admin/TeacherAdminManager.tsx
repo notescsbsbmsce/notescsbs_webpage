@@ -409,7 +409,7 @@ export function TeacherAdminManager({
       toast({
         title: role === "super_admin" ? "Super Admin Added" : "Teacher Account Ready",
         description: res.needsConfirmation
-          ? "Role & subjects saved. Note: Email confirmation is enabled — confirm the user in Auth or deploy the create-admin-user Edge Function."
+          ? "Role & subjects saved. Note: Email confirmation is enabled - confirm the user in Auth or deploy the create-admin-user Edge Function."
           : `${fullName.trim() || email.trim()} can now sign in${
               role === "admin" ? ` with ${selectedSubjectIds.length} allotted subject(s)` : ""
             }.`,
@@ -974,7 +974,7 @@ export function TeacherAdminManager({
                         <div className="flex flex-wrap gap-1.5 pt-1">
                           {assignedIds.length === 0 ? (
                             <span className="text-xs text-amber-500 font-medium">
-                              No subjects allotted yet — click Manage to assign subjects
+                              No subjects allotted yet - click Manage to assign subjects
                             </span>
                           ) : (
                             assignedIds.map((subId) => {

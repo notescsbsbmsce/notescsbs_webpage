@@ -8,7 +8,7 @@
   <url><loc>https://notescsbs.vercel.app/</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
   <url><loc>https://notescsbs.vercel.app/contributors</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://notescsbs.vercel.app/privacy</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://notescsbs.vercel.app/keywords</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/blog</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://notescsbs.vercel.app/notices</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
 
   <!-- Semester Index Pages -->
@@ -124,4 +124,12 @@
   <url><loc>https://notescsbs.vercel.app/subject/INT</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <!-- Seminar (SEM) -->
   <url><loc>https://notescsbs.vercel.app/subject/SEM</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+<url><loc>https://notescsbs.vercel.app/blog/1</loc></url>
+<url><loc>https://notescsbs.vercel.app/blog/2</loc></url>
+<url><loc>https://notescsbs.vercel.app/blog/3</loc></url>
+<url><loc>https://notescsbs.vercel.app/blog/4</loc></url>
+<url><loc>https://notescsbs.vercel.app/blog/5</loc></url>
+<url><loc>https://notescsbs.vercel.app/blog/6</loc></url>
+<url><loc>https://notescsbs.vercel.app/blog/7</loc></url>
+<url><loc>https://notescsbs.vercel.app/blog/8</loc></url>
 </urlset>

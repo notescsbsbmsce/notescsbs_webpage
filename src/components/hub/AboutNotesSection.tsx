@@ -22,7 +22,7 @@ interface AboutLinkItem {
 const STUDY_LINKS: AboutLinkItem[] = [
   {
     label: "Browse Courses",
-    desc: "Explore all semesters & subjects (Sem 1–8)",
+    desc: "Explore all semesters and subjects",
     to: "/courses",
     icon: Layers,
   },
@@ -40,8 +40,8 @@ const STUDY_LINKS: AboutLinkItem[] = [
   },
   {
     label: "Subject Index",
-    desc: "Complete course & keyword directory",
-    to: "/keywords",
+    desc: "Search subjects, codes & units",
+    to: "/search",
     icon: Search,
   },
 ];
@@ -151,16 +151,16 @@ export function AboutNotesSection() {
             <BrandLogo className="h-8 w-8" />
           </div>
           <div>
-            <h2 className="text-lg font-extrabold tracking-tight leading-tight">
-              NOTES<span className="text-primary italic">CSBS</span>
+            <h2 className="text-lg font-semibold tracking-tight leading-tight">
+              NOTES<span className="text-primary">CSBS</span>
             </h2>
             <p className="text-xs font-medium text-muted-foreground">
-              Version 1.0.4 · BMSCE CSBS Student Library
+              Version 1.1.0 · BMSCE CSBS Student Library
             </p>
           </div>
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">
-          An independent, student-built resource library for Computer Science &amp; Business Systems at BMS College of Engineering, Bengaluru — organizing lecture notes, lab manuals, PYQs, textbooks, and department notices with no login required.
+          An independent, student-built resource library for Computer Science &amp; Business Systems at BMS College of Engineering, Bengaluru - organizing lecture notes, lab manuals, PYQs, textbooks, and department notices with no login required.
         </p>
         <p className="text-xs text-muted-foreground">
           Built by <span className="font-semibold text-foreground">Tushar Jain</span> and student contributors.

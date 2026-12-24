@@ -5,8 +5,9 @@ import {
   isSafeHttpUrl,
   optimizeDriveUrl,
 } from "@/lib/public-rest";
+import { openExternalUrl } from "@/components/subject/types";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Code, Download, ExternalLink, FileText, Info, Loader2, ShieldAlert } from "@/components/icons";
+import { Code, Download, ExternalLink, FileText, Info, Loader2, ShieldAlert } from "@/components/icons";
 
 const PptxViewer = lazy(() => import("@/components/PptxViewer"));
 
@@ -91,7 +92,7 @@ function TextPreview({ url, title }: { url: string; title: string }) {
       <div className="flex flex-col items-center justify-center h-full p-8 text-center gap-4">
         <FileText className="h-12 w-12 text-muted-foreground" />
         <p className="text-sm text-muted-foreground">Unable to load text preview directly.</p>
-        <Button onClick={() => window.open(url, "_blank", "noopener,noreferrer")}>
+        <Button onClick={() => void openExternalUrl(url)} className="min-h-[44px]">
           <ExternalLink className="h-4 w-4 mr-2" />
           Open File
         </Button>
@@ -114,11 +115,11 @@ function TextPreview({ url, title }: { url: string; title: string }) {
 
 function PptOpenHintBanner({ url }: { url: string }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-2.5 bg-amber-500/10 border-b border-amber-500/30 text-xs shrink-0">
-      <div className="flex items-center gap-2 min-w-0">
-        <Info className="h-4 w-4 text-amber-500 shrink-0" />
+    <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-2 bg-amber-500/10 border-b border-amber-500/30 text-xs shrink-0">
+      <div className="flex items-center gap-2 min-w-0 flex-1">
+        <Info className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
         <p className="text-foreground font-medium">
-          Having trouble scrolling or viewing slides? Open in a new tab for a better view.
+          Having trouble scrolling slides? Open in browser for a fuller view.
         </p>
       </div>
       <div className="flex items-center gap-2 ml-auto shrink-0">
@@ -126,19 +127,12 @@ function PptOpenHintBanner({ url }: { url: string }) {
           type="button"
           size="sm"
           variant="outline"
-          className="h-7 px-3 rounded-lg border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/15 text-[11px] font-bold gap-1.5"
-          onClick={() => window.open(url, "_blank", "noopener,noreferrer")}
+          className="min-h-[40px] px-3.5 rounded-md border-amber-500/40 text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 text-xs font-medium gap-1.5"
+          onClick={() => void openExternalUrl(url)}
         >
-          <span>Open in New Tab</span>
+          <span>Open source</span>
           <ExternalLink className="h-3.5 w-3.5" />
         </Button>
-        <span
-          className="hidden md:inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 animate-bounce"
-          title="Click Source above"
-        >
-          <span>Use Source</span>
-          <ArrowRight className="h-3.5 w-3.5 -rotate-45" />
-        </span>
       </div>
     </div>
   );
@@ -149,12 +143,25 @@ export function UniversalFileViewer({ url, title = "Resource" }: UniversalFileVi
   const [pdfEngine, setPdfEngine] = useState<"google" | "native">(isMobile ? "google" : "native");
   const [officeEngine, setOfficeEngine] = useState<"office" | "google">("office");
 
-  if (!isSafeHttpUrl(url)) {
+  const isLocalBlob = url.startsWith("blob:") || url.startsWith("data:");
+  if (!isLocalBlob && !isSafeHttpUrl(url)) {
     return (
       <div className="flex flex-col items-center justify-center h-full p-8 text-center gap-3">
         <ShieldAlert className="h-12 w-12 text-destructive" />
         <p className="text-sm text-muted-foreground">Blocked unsafe resource URL.</p>
       </div>
+    );
+  }
+
+  // Local offline blobs (downloaded via Filesystem / Cache API) always render directly
+  if (isLocalBlob) {
+    return (
+      <iframe
+        key={url}
+        src={url}
+        className="w-full h-full border-0 bg-background"
+        title={title}
+      />
     );
   }
 
@@ -167,7 +174,6 @@ export function UniversalFileViewer({ url, title = "Resource" }: UniversalFileVi
         src={optimizeDriveUrl(url)}
         className="w-full h-full border-0 bg-white"
         allow="autoplay; encrypted-media; fullscreen"
-        allowFullScreen
         title={title}
         loading="lazy"
       />
@@ -212,7 +218,7 @@ export function UniversalFileViewer({ url, title = "Resource" }: UniversalFileVi
               type="button"
               variant="outline"
               size="sm"
-              className="h-7 px-3 text-[11px]"
+              className="min-h-[40px] px-3 text-xs"
               onClick={() => setOfficeEngine((p) => (p === "office" ? "google" : "office"))}
             >
               Switch Viewer
@@ -221,8 +227,8 @@ export function UniversalFileViewer({ url, title = "Resource" }: UniversalFileVi
               type="button"
               variant="ghost"
               size="sm"
-              className="h-7 px-2.5 text-[11px] gap-1"
-              onClick={() => window.open(url, "_blank", "noopener,noreferrer")}
+              className="min-h-[40px] px-3 text-xs gap-1"
+              onClick={() => void openExternalUrl(url)}
             >
               <Download className="h-3.5 w-3.5" />
               Save
@@ -250,7 +256,7 @@ export function UniversalFileViewer({ url, title = "Resource" }: UniversalFileVi
             type="button"
             variant="outline"
             size="sm"
-            className="h-7 px-3 text-[11px]"
+            className="min-h-[40px] px-3 text-xs"
             onClick={() => setPdfEngine((p) => (p === "google" ? "native" : "google"))}
           >
             {pdfEngine === "google" ? "Try Direct PDF" : "Use Mobile Viewer"}
@@ -292,8 +298,8 @@ export function UniversalFileViewer({ url, title = "Resource" }: UniversalFileVi
           type="button"
           variant="outline"
           size="sm"
-          className="h-7 px-3 text-[11px] gap-1"
-          onClick={() => window.open(url, "_blank", "noopener,noreferrer")}
+          className="min-h-[40px] px-3 text-xs gap-1"
+          onClick={() => void openExternalUrl(url)}
         >
           <ExternalLink className="h-3.5 w-3.5" />
           Open Original

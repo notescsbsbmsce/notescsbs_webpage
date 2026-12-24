@@ -1,29 +1,66 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { useSearchParams } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { Skeleton } from "@/components/ui/skeleton";
-import { NoticeCard } from "@/components/notices/NoticeCard";
 import { NoticeDetailDialog } from "@/components/notices/NoticeDetailDialog";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
-import { Bell, RefreshCw } from "@/components/icons";
-import { fetchPublicNotices, type NoticeRecord } from "@/lib/public-rest";
+import {
+  fetchPublicNotices,
+  fetchPublicNotifications,
+  type AppNotification,
+  type NoticeRecord,
+} from "@/lib/public-rest";
+import { getStudentProfile } from "@/lib/app-profile";
+import { isAppCompanionMode } from "@/lib/app-mode";
+import {
+  getLastReadNotificationTime,
+  markAllNotificationsRead,
+} from "@/lib/push-notifications";
+import { ArrowLeft, ArrowRight, Bell, RefreshCw } from "@/components/icons";
 
-const FILTER_TABS = [
-  { key: "all", label: "All" },
-  { key: "time table", label: "Time Tables" },
-  { key: "syllabus", label: "Syllabus" },
-  { key: "notice", label: "Circulars" },
-] as const;
+type NoticeScope = "semester" | "all" | "unread";
 
+function formatShortRelative(iso: string): string {
+  const ts = new Date(iso).getTime();
+  if (Number.isNaN(ts)) return "";
+  const diffDays = Math.floor((Date.now() - ts) / (1000 * 60 * 60 * 24));
+  if (diffDays <= 0) return "Today";
+  if (diffDays === 1) return "Yesterday";
+  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+}
+
+/**
+ * Screen 14 - Notifications and Academic Updates.
+ * Combines real Resource updates (public.notifications) and College updates (public.notices),
+ * with Mark all read, pull-to-refresh, and silent background sync (no clunky Refresh button row).
+ */
 const NoticeBoard = () => {
-  const [selectedNotice, setSelectedNotice] = useState<NoticeRecord | null>(null);
-  const [activeTypeFilter, setActiveTypeFilter] = useState<string>("all");
+  const navigate = useNavigate();
+  const appMode = isAppCompanionMode();
+  const profile = getStudentProfile();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [selectedNotice, setSelectedNotice] = useState<NoticeRecord | null>(null);
+  const [scope, setScope] = useState<NoticeScope>(
+    profile.activeSemesterOrder ? "semester" : "all"
+  );
+  const [lastReadMs, setLastReadMs] = useState<number>(() => getLastReadNotificationTime());
 
-  const { data: notices, isLoading, isFetching, error, refetch } = useQuery({
+  useEffect(() => {
+    const syncRead = () => setLastReadMs(getLastReadNotificationTime());
+    window.addEventListener("notescsbs:notif-read-changed", syncRead);
+    return () => window.removeEventListener("notescsbs:notif-read-changed", syncRead);
+  }, []);
+
+  const {
+    data: notices = [],
+    isLoading: loadingNotices,
+    isFetching: fetchingNotices,
+    error: noticeError,
+    refetch: refetchNotices,
+  } = useQuery<NoticeRecord[]>({
     queryKey: ["notices"],
     queryFn: fetchPublicNotices,
     staleTime: 0,
@@ -33,18 +70,26 @@ const NoticeBoard = () => {
     refetchInterval: 2 * 60 * 1000,
   });
 
-  const { pullDistance, isPullRefreshing } = usePullToRefresh({
-    onRefresh: () => refetch(),
+  const {
+    data: notifications = [],
+    isLoading: loadingAlerts,
+    isFetching: fetchingAlerts,
+    refetch: refetchAlerts,
+  } = useQuery<AppNotification[]>({
+    queryKey: ["public-notifications"],
+    queryFn: () => fetchPublicNotifications(25),
+    staleTime: 60 * 1000,
+    refetchOnWindowFocus: true,
+    refetchInterval: 2 * 60 * 1000,
   });
 
-  const filteredNotices = (notices || []).filter((n) => {
-    if (activeTypeFilter === "all") return true;
-    return n.type.toLowerCase() === activeTypeFilter;
+  const { pullDistance, isPullRefreshing } = usePullToRefresh({
+    onRefresh: () => Promise.all([refetchNotices(), refetchAlerts()]),
   });
 
   useEffect(() => {
     const noticeId = searchParams.get("notice");
-    if (!noticeId || !notices || notices.length === 0) return;
+    if (!noticeId || notices.length === 0) return;
     const match = notices.find((n) => String(n.id) === noticeId);
     if (match) {
       setSelectedNotice(match);
@@ -54,145 +99,280 @@ const NoticeBoard = () => {
     }
   }, [notices, searchParams, setSearchParams]);
 
-  const showSyncIndicator = isFetching || isPullRefreshing;
+  const semToken = profile.activeSemesterOrder
+    ? new RegExp(`sem(ester)?\\s*${profile.activeSemesterOrder}\\b`, "i")
+    : null;
+
+  const filteredAlerts = useMemo(() => {
+    return notifications.filter((item) => {
+      const ts = new Date(item.created_at).getTime();
+      if (scope === "unread" && ts <= lastReadMs) return false;
+      if (scope === "semester" && semToken) {
+        const hay = `${item.title} ${item.message}`;
+        return semToken.test(hay) || item.category === "exam" || item.category === "urgent";
+      }
+      return true;
+    });
+  }, [notifications, scope, lastReadMs, semToken]);
+
+  const filteredNotices = useMemo(() => {
+    return notices.filter((n) => {
+      const ts = new Date(n.created_at).getTime();
+      if (scope === "unread" && ts <= lastReadMs) return false;
+      if (scope === "semester" && semToken) {
+        const hay = `${n.title} ${n.description || ""} ${n.type}`;
+        return semToken.test(hay) || n.type.toLowerCase() === "time table";
+      }
+      return true;
+    });
+  }, [notices, scope, lastReadMs, semToken]);
+
+  const handleMarkAllRead = () => {
+    const now = Date.now();
+    markAllNotificationsRead(now);
+    setLastReadMs(now);
+  };
+
+  const showSync = fetchingNotices || fetchingAlerts || isPullRefreshing;
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
       <SEOHead
-        title="Notice Board | Notes CSBS"
-        description="Stay updated with the latest announcements, syllabus, and time tables for upcoming exams."
+        title="Notices & Updates · NOTESCSBS"
+        description="Stay updated with new lecture resources, timetables, syllabi, and circulars."
         canonicalPath="/notices"
       />
 
-      <Header />
-
-      <main className="flex-1 container mx-auto px-4 sm:px-6 pt-6 sm:pt-12 pb-24 max-w-5xl space-y-6">
-        {/* Pull-to-refresh indicator */}
-        {(pullDistance > 0 || isPullRefreshing) && (
-          <div
-            className="flex items-center justify-center transition-all duration-150 overflow-hidden"
-            style={{ height: isPullRefreshing ? 40 : Math.min(48, pullDistance * 0.7) }}
-            aria-live="polite"
-          >
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-card border border-border shadow-sm text-[11px] font-semibold text-muted-foreground">
-              <RefreshCw
-                className={`h-3.5 w-3.5 text-primary ${
-                  isPullRefreshing ? "animate-spin" : ""
-                }`}
-                style={
-                  isPullRefreshing
-                    ? undefined
-                    : { transform: `rotate(${pullDistance * 3}deg)` }
-                }
-              />
-              <span>
-                {isPullRefreshing
-                  ? "Updating notices..."
-                  : pullDistance >= 60
-                    ? "Release to update"
-                    : "Pull to refresh"}
-              </span>
-            </div>
-          </div>
-        )}
-
-        {/* Heading + quiet live-sync status */}
-        <header className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                <Bell className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-primary">
-                  BMSCE CSBS
-                </p>
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
-                  Notice Board
-                </h1>
-              </div>
-            </div>
-
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted/50 border border-border/60 text-[11px] font-medium text-muted-foreground">
-              {showSyncIndicator ? (
+      {appMode ? (
+        <header className="sticky top-0 z-40 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)]">
+          <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="inline-flex items-center gap-2 min-h-[44px] px-1 text-sm font-medium text-foreground"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>Activity</span>
+            </button>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+              {showSync ? (
                 <>
                   <RefreshCw className="h-3 w-3 animate-spin text-primary" />
                   <span>Syncing...</span>
                 </>
               ) : (
                 <>
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                   <span>Auto-synced</span>
                 </>
               )}
             </div>
           </div>
+        </header>
+      ) : (
+        <Header />
+      )}
 
-          <p className="text-sm text-muted-foreground max-w-xl">
-            Timetables, syllabi, and official circulars. Pull down on mobile to check instantly.
+      <main className="flex-1 mx-auto w-full max-w-2xl px-5 pt-5 pb-24 space-y-5">
+        {/* Pull-to-refresh feedback */}
+        {(pullDistance > 0 || isPullRefreshing) && (
+          <div
+            className="flex items-center justify-center transition-all duration-150 overflow-hidden"
+            style={{ height: isPullRefreshing ? 36 : Math.min(44, pullDistance * 0.65) }}
+          >
+            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-[11px] font-semibold text-muted-foreground">
+              <RefreshCw
+                className={`h-3 w-3 text-primary ${isPullRefreshing ? "animate-spin" : ""}`}
+              />
+              <span>
+                {isPullRefreshing ? "Updating..." : pullDistance >= 60 ? "Release" : "Pull down"}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* Heading + Mark all read */}
+        <header className="space-y-2.5">
+          <div className="flex items-baseline justify-between gap-3">
+            <h1 className="text-[28px] font-bold tracking-tight leading-tight">
+              Notices
+            </h1>
+            <button
+              type="button"
+              onClick={handleMarkAllRead}
+              className="text-xs font-semibold text-primary hover:underline min-h-[32px]"
+            >
+              Mark all read
+            </button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Academic updates and new resources. Pull down to check instantly.
           </p>
 
-          {/* Clean single-row category filters (no clunky Refresh button row) */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
-            {FILTER_TABS.map((tab) => {
-              const active = activeTypeFilter === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => setActiveTypeFilter(tab.key)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 border transition-colors ${
-                    active
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-card text-muted-foreground border-border/80 hover:text-foreground"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+          {/* Filter chips */}
+          <div className="flex items-center gap-2 overflow-x-auto pt-1 scrollbar-hide">
+            {profile.activeSemesterOrder && (
+              <button
+                type="button"
+                onClick={() => setScope("semester")}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border shrink-0 min-h-[34px] ${
+                  scope === "semester"
+                    ? "bg-secondary text-secondary-foreground border-primary/40"
+                    : "bg-card text-muted-foreground border-border"
+                }`}
+              >
+                For Sem {profile.activeSemesterOrder}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setScope("all")}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border shrink-0 min-h-[34px] ${
+                scope === "all"
+                  ? "bg-secondary text-secondary-foreground border-primary/40"
+                  : "bg-card text-muted-foreground border-border"
+              }`}
+            >
+              All semesters
+            </button>
+            <button
+              type="button"
+              onClick={() => setScope("unread")}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border shrink-0 min-h-[34px] ${
+                scope === "unread"
+                  ? "bg-secondary text-secondary-foreground border-primary/40"
+                  : "bg-card text-muted-foreground border-border"
+              }`}
+            >
+              Unread
+            </button>
           </div>
         </header>
 
-        {/* Notices Grid */}
-        {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-48 rounded-2xl" />
-            ))}
-          </div>
-        ) : error ? (
-          <div className="text-center py-16 rounded-2xl border border-border/80 bg-card px-6">
-            <p className="text-sm font-semibold text-destructive">
-              Could not load notices right now.
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">
-              Check your connection or pull down to retry.
-            </p>
-          </div>
-        ) : filteredNotices.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredNotices.map((notice) => (
-              <NoticeCard
-                key={notice.id}
-                notice={notice}
-                onSelect={setSelectedNotice}
-              />
+        {loadingNotices && loadingAlerts ? (
+          <div className="space-y-3">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-24 rounded-md" />
             ))}
           </div>
         ) : (
-          <div className="text-center py-20 rounded-2xl border border-dashed border-border bg-card/50 px-6">
-            <div className="w-12 h-12 rounded-2xl bg-muted mx-auto flex items-center justify-center text-muted-foreground mb-4">
-              <Bell className="h-6 w-6" />
-            </div>
-            <h2 className="text-base font-bold text-foreground">
-              {activeTypeFilter === "all"
-                ? "No notices posted yet"
-                : "No notices in this category"}
-            </h2>
-            <p className="text-xs text-muted-foreground mt-1">
-              New timetables, syllabi, and circulars appear here automatically.
-            </p>
+          <div className="space-y-6">
+            {/* Resource Updates */}
+            <section className="space-y-2.5">
+              <h2 className="text-[14px] font-bold text-foreground px-0.5">
+                Resource updates
+              </h2>
+              {filteredAlerts.length > 0 ? (
+                <div className="space-y-2.5">
+                  {filteredAlerts.slice(0, 12).map((alert) => {
+                    const unread = new Date(alert.created_at).getTime() > lastReadMs;
+                    const dest = alert.target_url && alert.target_url.startsWith("/")
+                      ? alert.target_url
+                      : alert.subject_id
+                        ? `/subject/${alert.subject_id}`
+                        : null;
+                    return (
+                      <article
+                        key={alert.id}
+                        className="rounded-md border border-border bg-card p-4 space-y-2"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-[0.1em]">
+                          <span className="inline-flex items-center gap-1.5 text-primary">
+                            {unread && (
+                              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                            )}
+                            {alert.category === "resource" ? "New resource" : alert.category}
+                          </span>
+                          <span className="font-medium text-muted-foreground normal-case tracking-normal">
+                            {formatShortRelative(alert.created_at)}
+                          </span>
+                        </div>
+                        <p className="text-sm font-bold text-foreground leading-snug">
+                          {alert.title}
+                        </p>
+                        {alert.message && (
+                          <p className="text-xs text-muted-foreground leading-relaxed">
+                            {alert.message}
+                          </p>
+                        )}
+                        {dest && (
+                          <Link
+                            to={dest}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-primary pt-1"
+                          >
+                            <span>Open resource</span>
+                            <ArrowRight className="h-3 w-3" />
+                          </Link>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="rounded-md border border-dashed border-border bg-card p-5 text-xs text-muted-foreground">
+                  No matching resource updates right now.
+                </div>
+              )}
+            </section>
+
+            {/* College Updates / Notices */}
+            <section className="space-y-2.5">
+              <h2 className="text-[14px] font-bold text-foreground px-0.5">
+                College updates
+              </h2>
+              {noticeError ? (
+                <div className="rounded-md border border-border bg-card p-5 text-xs text-destructive">
+                  Could not load college notices. Pull down to retry.
+                </div>
+              ) : filteredNotices.length > 0 ? (
+                <div className="space-y-2.5">
+                  {filteredNotices.map((notice) => {
+                    const unread = new Date(notice.created_at).getTime() > lastReadMs;
+                    return (
+                      <article
+                        key={notice.id}
+                        className="rounded-md border border-border bg-card p-4 space-y-2"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-[0.1em]">
+                          <span className="inline-flex items-center gap-1.5 text-foreground">
+                            {unread && (
+                              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                            )}
+                            {notice.type}
+                          </span>
+                          <span className="font-medium text-muted-foreground normal-case tracking-normal">
+                            {formatShortRelative(notice.created_at)}
+                          </span>
+                        </div>
+                        <p className="text-sm font-bold text-foreground leading-snug">
+                          {notice.title}
+                        </p>
+                        {notice.description && (
+                          <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                            {notice.description}
+                          </p>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setSelectedNotice(notice)}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-primary pt-1"
+                        >
+                          <span>View notice</span>
+                          <ArrowRight className="h-3 w-3" />
+                        </button>
+                      </article>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="rounded-md border border-dashed border-border bg-card p-6 text-center space-y-2">
+                  <Bell className="h-5 w-5 text-muted-foreground mx-auto" />
+                  <p className="text-xs text-muted-foreground">
+                    No college notices match this filter.
+                  </p>
+                </div>
+              )}
+            </section>
           </div>
         )}
       </main>

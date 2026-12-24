@@ -4,8 +4,16 @@ export const APP_LIBRARY_EVENT = "notescsbs:app-library-changed";
 
 const SAVED_SUBJECTS_KEY = "notescsbs_saved_subjects_v1";
 const SAVED_RESOURCES_KEY = "notescsbs_saved_resources_v1";
+const SAVED_COLLECTIONS_KEY = "notescsbs_saved_collections_v1";
 const RECENT_SUBJECTS_KEY = "notescsbs_recent_subjects_v1";
 const MAX_RECENTS = 8;
+
+export interface SavedCollection {
+  id: string;
+  name: string;
+  resourceIds: string[];
+  createdAt: number;
+}
 
 export interface SavedSubject {
   id: number;
@@ -108,4 +116,44 @@ export function clearRecentSubjects(): void {
 
 export function getTotalSavedCount(): number {
   return getSavedSubjects().length + getSavedResources().length;
+}
+
+export function getSavedCollections(): SavedCollection[] {
+  return readJson<SavedCollection[]>(SAVED_COLLECTIONS_KEY, []);
+}
+
+export function createSavedCollection(name: string): SavedCollection | null {
+  const clean = name.trim();
+  if (!clean) return null;
+  const list = getSavedCollections();
+  const nextItem: SavedCollection = {
+    id: `col_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    name: clean,
+    resourceIds: [],
+    createdAt: Date.now(),
+  };
+  writeJson(SAVED_COLLECTIONS_KEY, [nextItem, ...list]);
+  return nextItem;
+}
+
+export function deleteSavedCollection(id: string): void {
+  writeJson(
+    SAVED_COLLECTIONS_KEY,
+    getSavedCollections().filter((c) => c.id !== id)
+  );
+}
+
+export function toggleResourceInCollection(collectionId: string, resourceId: string): void {
+  const rid = String(resourceId);
+  const next = getSavedCollections().map((c) => {
+    if (c.id !== collectionId) return c;
+    const has = c.resourceIds.includes(rid);
+    return {
+      ...c,
+      resourceIds: has
+        ? c.resourceIds.filter((x) => x !== rid)
+        : [...c.resourceIds, rid],
+    };
+  });
+  writeJson(SAVED_COLLECTIONS_KEY, next);
 }

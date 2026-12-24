@@ -4,8 +4,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { MobileNav } from "@/components/MobileNav";
 import { CapacitorAppBridge } from "@/components/CapacitorAppBridge";
+import { OfflineBanner } from "@/components/OfflineBanner";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { hydratePublicQueryCache, subscribePublicQueryCache } from "./lib/query-cache";
+import { isAppCompanionMode, syncAppCompanionRootClass } from "./lib/app-mode";
 import { flushPendingEmailSync, recordLastSyncedAt } from "./lib/public-rest";
 
 import { useAnalytics } from "./hooks/useAnalytics";
@@ -85,11 +87,14 @@ const Semester = lazyWithRetry(() => import("./pages/Semester"), "semester");
 const Subject = lazyWithRetry(() => import("./pages/Subject"), "subject");
 const Contributors = lazyWithRetry(() => import("./pages/Contributors"), "contributors");
 const Privacy = lazyWithRetry(() => import("./pages/Privacy"), "privacy");
-const Keywords = lazyWithRetry(() => import("./pages/Keywords"), "keywords");
-const NoticeBoard = lazyWithRetry(() => import("./pages/NoticeBoard"), "notices");
+const Blog = lazyWithRetry(() => import("./pages/Blog"), "blog");
+const NoticeBoard = lazyWithRetry(() => isAppCompanionMode() ? import("./pages/NoticeBoard") : import("./pages/WebNotices"), "notices");
 const CoursesExplorer = lazyWithRetry(() => import("./pages/CoursesExplorer"), "courses");
 const SavedLibrary = lazyWithRetry(() => import("./pages/SavedLibrary"), "saved");
 const StudentHub = lazyWithRetry(() => import("./pages/StudentHub"), "hub");
+const SearchPage = lazyWithRetry(() => import("./pages/SearchPage"), "search");
+const Planner = lazyWithRetry(() => import("./pages/Planner"), "planner");
+const Contribute = lazyWithRetry(() => import("./pages/Contribute"), "contribute");
 const NotFound = lazyWithRetry(() => import("./pages/NotFound"), "not-found");
 
 // Helper to determine if a pathname matches an SEO keyword route
@@ -163,10 +168,12 @@ const AnalyticsWrapper = ({ children }: { children: React.ReactNode }) => {
 };
 
 // Loading fallback component - sleek and centered
-const PageLoader = () => (
-  <div className="min-h-[60vh] flex flex-col items-center justify-center animate-pulse">
-    <div className="h-10 w-10 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4 shadow-lg shadow-primary/20"></div>
-    <p className="text-muted-foreground font-medium animate-pulse">Loading amazing notes...</p>
+const PageLoader = () => !isAppCompanionMode() ? (
+  <div role="status" aria-label="Loading page" className="h-1 bg-primary" />
+) : (
+  <div className="min-h-[60vh] flex flex-col items-center justify-center">
+    <div className="h-8 w-8 border-2 border-primary border-t-transparent rounded-full animate-spin mb-3"></div>
+    <p className="text-sm text-muted-foreground font-medium">Loading...</p>
   </div>
 );
 
@@ -187,6 +194,8 @@ subscribePublicQueryCache(queryClient);
 
 function StartupSync() {
   useEffect(() => {
+    // Activate Forest/Paper Study Companion design system inside native app or ?app=1
+    syncAppCompanionRootClass();
     // Clear any legacy inline accent override left by older app versions.
     document.documentElement.style.removeProperty("--primary");
 
@@ -221,6 +230,7 @@ const App = () => (
         <AnalyticsWrapper>
           <ScrollToTop />
           <CapacitorAppBridge />
+          <OfflineBanner />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Suspense fallback={<PageLoader />}><Auth /></Suspense>} />
@@ -250,11 +260,16 @@ const App = () => (
             <Route path="/subject/:id" element={<Suspense fallback={<PageLoader />}><Subject /></Suspense>} />
             <Route path="/contributors" element={<Suspense fallback={<PageLoader />}><Contributors /></Suspense>} />
             <Route path="/privacy" element={<Suspense fallback={<PageLoader />}><Privacy /></Suspense>} />
-            <Route path="/keywords" element={<Suspense fallback={<PageLoader />}><Keywords /></Suspense>} />
+            <Route path="/keywords" element={<Navigate replace to="/blog" />} />
+            <Route path="/blog/:semester?" element={<Suspense fallback={<PageLoader />}><Blog /></Suspense>} />
             <Route path="/notices" element={<Suspense fallback={<PageLoader />}><NoticeBoard /></Suspense>} />
             <Route path="/courses" element={<Suspense fallback={<PageLoader />}><CoursesExplorer /></Suspense>} />
             <Route path="/saved" element={<Suspense fallback={<PageLoader />}><SavedLibrary /></Suspense>} />
+            <Route path="/search" element={<Suspense fallback={<PageLoader />}><SearchPage /></Suspense>} />
+            <Route path="/planner" element={<Suspense fallback={<PageLoader />}><Planner /></Suspense>} />
+            <Route path="/contribute" element={<Suspense fallback={<PageLoader />}><Contribute /></Suspense>} />
             <Route path="/hub" element={<Suspense fallback={<PageLoader />}><StudentHub /></Suspense>} />
+            <Route path="/account" element={<Navigate to="/hub" replace />} />
             <Route path="/settings" element={<Navigate to="/hub" replace />} />
             <Route path="/about" element={<Navigate to="/hub?tab=about" replace />} />
             <Route path="/404" element={<Suspense fallback={<PageLoader />}><NotFound /></Suspense>} />

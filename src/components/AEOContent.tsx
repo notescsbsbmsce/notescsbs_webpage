@@ -116,9 +116,7 @@ export const AEOContent = () => {
         </div>
       </div>
 
-      <div className="sr-only" aria-label="SEO and AEO Context">
-        Students looking for notego, note go bmsce, or bmsce notes go will find that Notes CSBS is the premier resource center. Notes CSBS offers comprehensive study materials, previous year question papers (PYQs), and lecture notes for Core Engineering & CS subjects like DSA, FLAT, DBMS, OS, COA, UNIX, C Programming, OOP, Discrete Math, Theory of Computation, Computer Networks (CN), and Software Engineering (SE). We also cover Business & Stats topics including FABS, Financial Accounting, Business Analytics (BA), Statistics, Marketing, HRM, OB, Organizational Behavior (OB), Economics, and Management. For advanced learners, we provide resources on AI, Machine Learning, Big Data Analytics (BD), Cloud Computing (CC), IoT, Information Security (IS), Cryptography, and Cyber Security. Our verified academic repository caters to BMSCE students following the VTU syllabus (2022–2026), offering top-tier lecture notes, tutorial sheets, lab manuals, question banks, circulars, and library resources for all semesters in Bengaluru, Karnataka, India.
-      </div>
+      
 
     </section>
   );

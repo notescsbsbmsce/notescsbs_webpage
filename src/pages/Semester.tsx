@@ -3,12 +3,12 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams, Link as RouterLink, useNavigate } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import { SEOHead, buildBreadcrumbJsonLd } from "@/components/SEOHead";
-import { HiddenSemesterSEO } from "@/components/seo/HiddenSemesterSEO";
-import { buildCollectionPageSchema, buildFAQSchema } from "@/config/seo-schemas";
+import { buildCollectionPageSchema } from "@/config/seo-schemas";
 import { SEMESTER_SEO, getSubjectsBySemester } from "@/config/seo-data";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchPublicSemesterById, fetchPublicSubjectsBySemester, normalizeSubjectMode, type Semester as SemesterRecord } from "@/lib/public-rest";
 import { APP_LIBRARY_EVENT, getSavedSubjects, toggleSavedSubject } from "@/lib/app-bookmarks";
+import { isAppCompanionMode } from "@/lib/app-mode";
 import { Header } from "@/components/Header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Footer } from "@/components/Footer";
@@ -48,7 +48,7 @@ const Semester = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const semesterId = id && /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id)) ? Number(id) : 0;
-  const isNativeApp = Capacitor.isNativePlatform();
+  const isNativeApp = isAppCompanionMode();
 
   // Resolve semester immediately from hydrated ["semesters"] list cache when navigating from Home
   const cachedSemesterList = queryClient.getQueryData<SemesterRecord[]>(["semesters"]);
@@ -85,14 +85,186 @@ const Semester = () => {
   useEffect(() => {
     const sync = () => setSavedIds(new Set(getSavedSubjects().map((s) => s.id)));
     window.addEventListener(APP_LIBRARY_EVENT, sync);
-    return () => window.removeEventListener(APP_LIBRARY_EVENT, sync);
+    if (isNativeApp) {
+    return (
+      <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
+        <SEOHead
+          title={semester ? `${semester.name} · NOTESCSBS` : "Semester · NOTESCSBS"}
+          description="Subjects and study resources for your selected CSBS semester."
+          canonicalPath={`/semester/${id}`}
+        />
+        <Header />
+        <main className="flex-1 mx-auto w-full max-w-2xl px-5 pt-5 pb-24 space-y-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                Course catalog
+              </p>
+              <h1 className="text-[28px] font-bold tracking-tight leading-tight mt-0.5">
+                {semester?.name || `Semester ${semNumber}`}
+              </h1>
+            </div>
+            <RouterLink
+              to="/courses"
+              className="text-xs font-semibold text-primary hover:underline mt-3 min-h-[36px] inline-flex items-center"
+            >
+              All semesters
+            </RouterLink>
+          </div>
+
+          <div className="relative flex items-center">
+            <Search className="h-4 w-4 text-muted-foreground absolute left-3.5 pointer-events-none" />
+            <Input
+              type="search"
+              value={subjectSearch}
+              onChange={(e) => setSubjectSearch(e.target.value)}
+              placeholder="Find a subject"
+              className="h-11 pl-10 pr-10 rounded-md bg-card border-border text-sm"
+            />
+            {subjectSearch && (
+              <button
+                type="button"
+                onClick={() => setSubjectSearch("")}
+                aria-label="Clear filter"
+                className="absolute right-2.5 flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
+          {isLoading ? (
+            <div className="space-y-2.5">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Skeleton key={i} className="h-[60px] rounded-md" />
+              ))}
+            </div>
+          ) : filteredSubjects.length > 0 ? (
+            <div className="rounded-md border border-border bg-card divide-y divide-border overflow-hidden">
+              {filteredSubjects.map((sub) => {
+                const mode = normalizeSubjectMode(sub);
+                return (
+                  <RouterLink
+                    key={sub.id}
+                    to={`/subject/${sub.id}`}
+                    className="flex items-center justify-between gap-3 px-4 py-3.5 min-h-[60px] hover:bg-muted/50"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-foreground truncate">{sub.name}</p>
+                      <p className="text-[11px] text-muted-foreground">
+                        {sub.code} · {mode === "integrated" ? "Theory + lab" : mode === "lab" ? "Lab" : "Theory"}
+                      </p>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                  </RouterLink>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="rounded-md border border-dashed border-border bg-card p-8 text-center text-xs text-muted-foreground">
+              No subjects match this filter.
+            </div>
+          )}
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  return () => window.removeEventListener(APP_LIBRARY_EVENT, sync);
   }, []);
 
   const isLoading = semesterLoading || subjectsLoading;
 
   const filteredSubjects = useMemo(() => {
     const q = subjectSearch.trim().toLowerCase();
-    return (subjects || []).filter((s) => {
+    if (isNativeApp) {
+    return (
+      <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
+        <SEOHead
+          title={semester ? `${semester.name} · NOTESCSBS` : "Semester · NOTESCSBS"}
+          description="Subjects and study resources for your selected CSBS semester."
+          canonicalPath={`/semester/${id}`}
+        />
+        <Header />
+        <main className="flex-1 mx-auto w-full max-w-2xl px-5 pt-5 pb-24 space-y-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                Course catalog
+              </p>
+              <h1 className="text-[28px] font-bold tracking-tight leading-tight mt-0.5">
+                {semester?.name || `Semester ${semNumber}`}
+              </h1>
+            </div>
+            <RouterLink
+              to="/courses"
+              className="text-xs font-semibold text-primary hover:underline mt-3 min-h-[36px] inline-flex items-center"
+            >
+              All semesters
+            </RouterLink>
+          </div>
+
+          <div className="relative flex items-center">
+            <Search className="h-4 w-4 text-muted-foreground absolute left-3.5 pointer-events-none" />
+            <Input
+              type="search"
+              value={subjectSearch}
+              onChange={(e) => setSubjectSearch(e.target.value)}
+              placeholder="Find a subject"
+              className="h-11 pl-10 pr-10 rounded-md bg-card border-border text-sm"
+            />
+            {subjectSearch && (
+              <button
+                type="button"
+                onClick={() => setSubjectSearch("")}
+                aria-label="Clear filter"
+                className="absolute right-2.5 flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
+          {isLoading ? (
+            <div className="space-y-2.5">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Skeleton key={i} className="h-[60px] rounded-md" />
+              ))}
+            </div>
+          ) : filteredSubjects.length > 0 ? (
+            <div className="rounded-md border border-border bg-card divide-y divide-border overflow-hidden">
+              {filteredSubjects.map((sub) => {
+                const mode = normalizeSubjectMode(sub);
+                return (
+                  <RouterLink
+                    key={sub.id}
+                    to={`/subject/${sub.id}`}
+                    className="flex items-center justify-between gap-3 px-4 py-3.5 min-h-[60px] hover:bg-muted/50"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-foreground truncate">{sub.name}</p>
+                      <p className="text-[11px] text-muted-foreground">
+                        {sub.code} · {mode === "integrated" ? "Theory + lab" : mode === "lab" ? "Lab" : "Theory"}
+                      </p>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                  </RouterLink>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="rounded-md border border-dashed border-border bg-card p-8 text-center text-xs text-muted-foreground">
+              No subjects match this filter.
+            </div>
+          )}
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  return (subjects || []).filter((s) => {
       const mode = normalizeSubjectMode(s);
       if (subjectFilter === "saved" && !savedIds.has(s.id)) return false;
       if (
@@ -119,6 +291,92 @@ const Semester = () => {
   if (catalogError || subjectsError) return <CatalogError error={catalogError || subjectsError} />;
   if (!isLoading && !semester) return <CatalogError />;
 
+  if (isNativeApp) {
+    return (
+      <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
+        <SEOHead
+          title={semester ? `${semester.name} · NOTESCSBS` : "Semester · NOTESCSBS"}
+          description="Subjects and study resources for your selected CSBS semester."
+          canonicalPath={`/semester/${id}`}
+        />
+        <Header />
+        <main className="flex-1 mx-auto w-full max-w-2xl px-5 pt-5 pb-24 space-y-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                Course catalog
+              </p>
+              <h1 className="text-[28px] font-bold tracking-tight leading-tight mt-0.5">
+                {semester?.name || `Semester ${semNumber}`}
+              </h1>
+            </div>
+            <RouterLink
+              to="/courses"
+              className="text-xs font-semibold text-primary hover:underline mt-3 min-h-[36px] inline-flex items-center"
+            >
+              All semesters
+            </RouterLink>
+          </div>
+
+          <div className="relative flex items-center">
+            <Search className="h-4 w-4 text-muted-foreground absolute left-3.5 pointer-events-none" />
+            <Input
+              type="search"
+              value={subjectSearch}
+              onChange={(e) => setSubjectSearch(e.target.value)}
+              placeholder="Find a subject"
+              className="h-11 pl-10 pr-10 rounded-md bg-card border-border text-sm"
+            />
+            {subjectSearch && (
+              <button
+                type="button"
+                onClick={() => setSubjectSearch("")}
+                aria-label="Clear filter"
+                className="absolute right-2.5 flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
+          {isLoading ? (
+            <div className="space-y-2.5">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Skeleton key={i} className="h-[60px] rounded-md" />
+              ))}
+            </div>
+          ) : filteredSubjects.length > 0 ? (
+            <div className="rounded-md border border-border bg-card divide-y divide-border overflow-hidden">
+              {filteredSubjects.map((sub) => {
+                const mode = normalizeSubjectMode(sub);
+                return (
+                  <RouterLink
+                    key={sub.id}
+                    to={`/subject/${sub.id}`}
+                    className="flex items-center justify-between gap-3 px-4 py-3.5 min-h-[60px] hover:bg-muted/50"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-foreground truncate">{sub.name}</p>
+                      <p className="text-[11px] text-muted-foreground">
+                        {sub.code} · {mode === "integrated" ? "Theory + lab" : mode === "lab" ? "Lab" : "Theory"}
+                      </p>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                  </RouterLink>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="rounded-md border border-dashed border-border bg-card p-8 text-center text-xs text-muted-foreground">
+              No subjects match this filter.
+            </div>
+          )}
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-primary/30 selection:text-primary transition-colors duration-300">
       <SEOHead
@@ -141,7 +399,6 @@ const Semester = () => {
                 url: `https://notescsbs.vercel.app/subject/${s.id}`
               }))
             }),
-            buildFAQSchema(SEMESTER_SEO[semesterId]?.faqs || [])
           ] : [])
         ]}
       />
@@ -173,7 +430,7 @@ const Semester = () => {
             Semester <span className="italic font-serif text-primary">{semNumber}</span>
           </h1>
           <p className="text-sm sm:text-lg md:text-xl text-muted-foreground max-w-2xl font-serif italic opacity-80 leading-relaxed font-medium">
-            Academic Excellence. Curated BMSCE resources, verified by the council.
+            {isNativeApp ? "Academic Excellence. Curated BMSCE resources, verified by the council." : "Choose a subject for notes, labs and exam papers."}
           </p>
         </header>
 
@@ -440,7 +697,6 @@ const Semester = () => {
         )}
       </main>
       
-      {!isNativeApp && <HiddenSemesterSEO semester={semesterId} />}
       <Footer />
     </div>
   );

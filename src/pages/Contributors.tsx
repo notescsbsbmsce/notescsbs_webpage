@@ -1,6 +1,7 @@
+import { isAppCompanionMode } from "@/lib/app-mode";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { Linkedin, Users, ChevronLeft, Github, Globe } from "@/components/icons";
+import { Linkedin, Users, ChevronLeft, ArrowLeft, Github, Globe } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { SEOHead, buildBreadcrumbJsonLd } from "@/components/SEOHead";
@@ -114,6 +115,126 @@ const ContributorCard = ({ contributor, index }: { contributor: Contributor; ind
 
 export default function Contributors() {
   const navigate = useNavigate();
+  const appMode = isAppCompanionMode();
+
+  if (appMode) {
+    return (
+      <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
+        <SEOHead
+          title="Contributors · NOTESCSBS"
+          description="Meet Tushar Jain and student contributors behind NOTESCSBS at BMSCE."
+          canonicalPath="/contributors"
+        />
+        <header className="sticky top-0 z-40 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)]">
+          <div className="mx-auto flex h-14 max-w-2xl items-center px-4">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="inline-flex items-center gap-2 min-h-[44px] px-1 text-sm font-medium text-foreground"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>Contributors</span>
+            </button>
+          </div>
+        </header>
+
+        <main className="flex-1 mx-auto w-full max-w-2xl px-5 pt-5 pb-16 space-y-6">
+          <div className="space-y-1">
+            <h1 className="text-[28px] font-bold tracking-tight leading-tight">
+              Student Contributors
+            </h1>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Engineered by Tushar Jain with lecture notes and papers contributed by BMSCE CSBS students.
+            </p>
+          </div>
+
+          <section className="space-y-2">
+            <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
+              Maker
+            </h2>
+            {makers.map((m) => (
+              <div key={m.name} className="rounded-md border border-border bg-card p-4 space-y-3">
+                <div>
+                  <p className="text-base font-bold text-foreground">{m.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {m.role} · Batch of {m.batch}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <a
+                    href={m.linkedIn}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-2 text-xs font-medium text-foreground hover:border-primary/40 min-h-[40px]"
+                  >
+                    <Linkedin className="h-3.5 w-3.5" />
+                    <span>LinkedIn</span>
+                  </a>
+                  {m.portfolio && (
+                    <a
+                      href={m.portfolio}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-2 text-xs font-medium text-foreground hover:border-primary/40 min-h-[40px]"
+                    >
+                      <Globe className="h-3.5 w-3.5" />
+                      <span>Portfolio</span>
+                    </a>
+                  )}
+                  {m.github && (
+                    <a
+                      href={m.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-2 text-xs font-medium text-foreground hover:border-primary/40 min-h-[40px]"
+                    >
+                      <Github className="h-3.5 w-3.5" />
+                      <span>GitHub</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+            ))}
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
+              Contributors
+            </h2>
+            <div className="rounded-md border border-border bg-card divide-y divide-border overflow-hidden">
+              {contributorsList.map((c) => (
+                <div key={c.name} className="p-4 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-foreground">{c.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {c.role} · Batch of {c.batch}
+                    </p>
+                  </div>
+                  <a
+                    href={c.linkedIn}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-semibold text-primary hover:underline shrink-0 min-h-[40px] inline-flex items-center"
+                  >
+                    LinkedIn
+                  </a>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <Button
+            type="button"
+            onClick={() => navigate("/contribute")}
+            className="w-full h-11 rounded-md font-semibold"
+          >
+            Contribute Resources
+          </Button>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-primary/20 selection:text-primary transition-colors duration-300">
       <SEOHead
@@ -235,7 +356,7 @@ export default function Contributors() {
                 Notes CSBS is a student-founded academic registry. Our mission is to leverage state-of-the-art technology to curate and democratize high-fidelity educational assets across the BMSCE community.
              </p>
              <div className="pt-8">
-                <Button variant="outline" className="rounded-2xl h-12 px-8 font-black uppercase tracking-widest text-[10px] bg-card border-border hover:scale-105 active:scale-95 transition-all">
+                <Button onClick={() => navigate("/contribute")} variant="outline" className="rounded-2xl h-12 px-8 font-black uppercase tracking-widest text-[10px] bg-card border-border hover:scale-105 active:scale-95 transition-all">
                     Inquire for Contribution
                 </Button>
              </div>

@@ -4,6 +4,7 @@ import { Capacitor } from "@capacitor/core";
 import { Bell, X } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { isAppCompanionMode } from "@/lib/app-mode";
 import { openNativeNotificationSettings } from "@/lib/native-prefs";
 import {
   dismissPushPrompt,
@@ -29,6 +30,7 @@ export function NotificationPermissionPrompt() {
   visibleRef.current = visible;
 
   const isPortalOrAuth =
+    isAppCompanionMode() ||
     location.pathname.startsWith("/admin") ||
     location.pathname.startsWith("/super-admin") ||
     location.pathname.startsWith("/auth");
@@ -162,8 +164,8 @@ export function NotificationPermissionPrompt() {
         : "Get real-time alerts on your device when teachers post new notes, lab sheets, or exam timetables.";
 
   return (
-    <div className="fixed bottom-24 left-4 right-4 sm:right-auto md:bottom-6 md:left-6 z-[120] sm:max-w-sm animate-in slide-in-from-bottom-5 fade-in duration-300">
-      <div className="rounded-2xl border border-border bg-background/95 backdrop-blur-xl p-4 shadow-2xl flex items-start gap-3">
+    <div className="cs-alert-invite fixed bottom-24 left-4 right-4 sm:right-auto md:bottom-6 md:left-6 z-[120] sm:max-w-sm animate-in slide-in-from-bottom-5 fade-in duration-300">
+      <div className="rounded-lg border border-border bg-card p-4 shadow-lg flex items-start gap-3">
         <div className="w-10 h-10 rounded-xl bg-primary/15 text-primary flex items-center justify-center shrink-0">
           <Bell className="h-5 w-5" />
         </div>

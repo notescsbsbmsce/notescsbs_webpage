@@ -11,8 +11,6 @@ import {
 } from "@/lib/public-rest";
 import {
   getLastNotificationSyncTime,
-  isPushPromptDismissed,
-  requestAndRegisterNotifications,
   setLastNotificationSyncTime,
   showLocalOsNotification,
 } from "@/lib/push-notifications";
@@ -123,7 +121,7 @@ export function CapacitorAppBridge() {
           void StatusBar.setStyle({ style: isDark ? Style.Dark : Style.Light }).catch(
             () => undefined
           );
-          void StatusBar.setBackgroundColor({ color: isDark ? "#050505" : "#ffffff" }).catch(
+          void StatusBar.setBackgroundColor({ color: isDark ? "#121416" : "#F7F8FA" }).catch(
             () => undefined
           );
         };
@@ -135,17 +133,8 @@ export function CapacitorAppBridge() {
           attributeFilter: ["class"],
         });
 
-        // Request Android notification permission promptly when app opens if not yet allowed
-        const permStatus = await LocalNotifications.checkPermissions();
-        if (
-          (permStatus.display === "prompt" || permStatus.display === "prompt-with-rationale") &&
-          !isPushPromptDismissed()
-        ) {
-          await requestAndRegisterNotifications();
-          window.dispatchEvent(new CustomEvent("notescsbs:notif-perm-changed"));
-        }
-
-        // Prime latest notifications & notice board on cold open
+        // Apply theme-synced status bar and initial background cache prime
+        // (Notification permission is requested only in context when the user opts in.)
         void syncMissedAlerts();
         void fetchPublicNotices().catch(() => undefined);
 
