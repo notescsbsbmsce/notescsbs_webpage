@@ -112,22 +112,19 @@ export function SubjectNotesUnits({
           <button
             type="button"
             onClick={onDownloadAvailable}
-            className="w-full flex items-center justify-center gap-2 rounded-md border border-border bg-card px-4 py-3 min-h-[44px] text-xs font-semibold text-foreground hover:border-primary/40 transition-colors"
+            className="w-full flex items-center justify-center gap-2 rounded-md border border-primary/30 bg-primary/12 px-4 py-3 min-h-[44px] text-xs font-semibold text-primary hover:bg-primary/20 active:scale-[0.99] transition-all"
           >
-            <Download className="h-4 w-4 text-muted-foreground" />
+            <Download className="h-4 w-4" />
             <span>Download available unit notes</span>
           </button>
         )}
 
-        <p className="text-center text-[11px] text-muted-foreground">
-          Missing a unit?{" "}
-          <Link
-            to={`/contribute?subject=${subjectId}`}
-            className="font-semibold text-primary underline underline-offset-2"
-          >
-            Contribute or request material
-          </Link>
-        </p>
+        <Link
+          to={`/contribute?subject=${subjectId}`}
+          className="w-full flex items-center justify-center gap-2 rounded-md border border-border bg-card px-4 py-2.5 min-h-[42px] text-xs font-semibold text-foreground hover:border-primary/40 active:scale-[0.99] transition-all"
+        >
+          <span>Missing a unit? Contribute or request material</span>
+        </Link>
       </div>
     </div>
   );

@@ -22,7 +22,7 @@ import {
   getNextUpcomingTask,
   type PlannerTask,
 } from "@/lib/app-planner";
-import { getSubjectMonogram } from "@/lib/app-mode";
+import { SubjectEmblem } from "@/components/subject/SubjectEmblem";
 import { MobileOnboarding } from "@/components/mobile/MobileOnboarding";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -53,16 +53,6 @@ function getSectionQueryParam(type: string): string {
   if (type === "book") return "books";
   if (["cie1", "cie2", "cie3", "see"].includes(type)) return "pyq";
   return "notes";
-}
-
-function getMonogramToneStyle(mode: string): React.CSSProperties {
-  if (mode === "integrated") {
-    return { backgroundColor: "var(--tone-sand, #F5F1EA)", color: "var(--tone-sand-ink, #6B4E16)" };
-  }
-  if (mode === "lab") {
-    return { backgroundColor: "var(--tone-slate, #EEF1F5)", color: "var(--tone-slate-ink, #334155)" };
-  }
-  return { backgroundColor: "var(--tone-sage, #EAF2FE)", color: "var(--tone-sage-ink, #1D4ED8)" };
 }
 
 function formatShortDateHeading(): string {
@@ -222,8 +212,8 @@ export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppH
             </div>
 
             <div className="flex items-center justify-between text-xs">
-              <span className="opacity-80">{formatRelativeOpened(lastFile.openedAt)}</span>
-              <span className="inline-flex items-center gap-1 font-semibold">
+              <span className="opacity-85">{formatRelativeOpened(lastFile.openedAt)}</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-foreground/15 border border-primary-foreground/25 px-3 py-1.5 text-xs font-semibold">
                 Resume
                 <ArrowRight className="h-3.5 w-3.5" />
               </span>
@@ -249,9 +239,11 @@ export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppH
               </div>
               <BookOpen className="h-5 w-5 opacity-80 shrink-0 mt-0.5" />
             </div>
-            <div className="inline-flex items-center gap-1 text-xs font-semibold pt-1">
-              <span>Open subjects</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+            <div className="pt-1">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-foreground/15 border border-primary-foreground/25 px-3 py-1.5 text-xs font-semibold">
+                <span>Open subjects</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </span>
             </div>
           </button>
         )}
@@ -263,10 +255,10 @@ export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppH
           <h2 className="text-[15px] font-bold text-foreground">Your subjects</h2>
           <Link
             to="/courses"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-primary min-h-[32px]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 min-h-[36px] text-xs font-semibold text-foreground hover:border-primary/40 active:scale-[0.98] transition-all"
           >
-            View all
-            <ArrowRight className="h-3 w-3" />
+            <span>View all</span>
+            <ArrowRight className="h-3 w-3 text-primary" />
           </Link>
         </div>
 
@@ -290,14 +282,9 @@ export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppH
                 <Link
                   key={sub.id}
                   to={`/subject/${sub.id}`}
-                  className="flex items-center gap-3.5 px-3.5 py-3 min-h-[60px] hover:bg-muted/50 active:bg-muted transition-colors"
+                  className="flex items-center gap-3.5 px-3.5 py-3 min-h-[64px] hover:bg-muted/50 active:bg-muted transition-colors"
                 >
-                  <span
-                    style={getMonogramToneStyle(mode)}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded text-[11px] font-bold tracking-tight"
-                  >
-                    {getSubjectMonogram(sub.name, sub.code)}
-                  </span>
+                  <SubjectEmblem name={sub.name} code={sub.code} mode={mode} size="sm" />
                   <div className="min-w-0 flex-1">
                     <p className="text-[14px] font-semibold text-foreground truncate leading-snug">
                       {sub.name}
@@ -306,16 +293,22 @@ export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppH
                       {sub.code} · {modeLabel}
                     </p>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-secondary/75 text-foreground/75">
+                    <ChevronRight className="h-4 w-4" />
+                  </span>
                 </Link>
               );
             })}
           </div>
         ) : (
-          <div className="rounded-md border border-dashed border-border bg-card p-5 text-center text-xs text-muted-foreground">
-            No subjects loaded for this semester yet.{" "}
-            <Link to="/courses" className="text-primary font-semibold underline">
-              Browse all semesters
+          <div className="rounded-md border border-dashed border-border bg-card p-5 text-center space-y-2.5 text-xs text-muted-foreground">
+            <p>No subjects loaded for this semester yet.</p>
+            <Link
+              to="/courses"
+              className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-primary/12 px-3.5 min-h-[38px] text-xs font-semibold text-primary"
+            >
+              <span>Browse all semesters</span>
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         )}
@@ -327,10 +320,10 @@ export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppH
           <h2 className="text-[15px] font-bold text-foreground">Upcoming</h2>
           <Link
             to="/planner"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-primary min-h-[32px]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 min-h-[36px] text-xs font-semibold text-foreground hover:border-primary/40 active:scale-[0.98] transition-all"
           >
-            Open planner
-            <ArrowRight className="h-3 w-3" />
+            <span>Open planner</span>
+            <ArrowRight className="h-3 w-3 text-primary" />
           </Link>
         </div>
 
@@ -379,23 +372,29 @@ export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppH
         <div className="grid grid-cols-3 gap-2.5">
           <Link
             to="/search?type=pyq"
-            className="flex items-center justify-center gap-1.5 rounded-md border border-border bg-card px-2 py-3 min-h-[48px] text-xs font-semibold text-foreground hover:border-primary/40 transition-colors"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-2 py-3 min-h-[76px] text-xs font-semibold text-foreground hover:border-primary/40 active:scale-[0.98] transition-all"
           >
-            <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/12 text-primary border border-primary/20">
+              <FileText className="h-4 w-4" />
+            </span>
             <span>PYQs</span>
           </Link>
           <Link
             to="/saved?tab=downloads"
-            className="flex items-center justify-center gap-1.5 rounded-md border border-border bg-card px-2 py-3 min-h-[48px] text-xs font-semibold text-foreground hover:border-primary/40 transition-colors"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-2 py-3 min-h-[76px] text-xs font-semibold text-foreground hover:border-primary/40 active:scale-[0.98] transition-all"
           >
-            <Download className="h-4 w-4 text-muted-foreground shrink-0" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/12 text-primary border border-primary/20">
+              <Download className="h-4 w-4" />
+            </span>
             <span>Downloads</span>
           </Link>
           <Link
             to="/notices"
-            className="flex items-center justify-center gap-1.5 rounded-md border border-border bg-card px-2 py-3 min-h-[48px] text-xs font-semibold text-foreground hover:border-primary/40 transition-colors"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-2 py-3 min-h-[76px] text-xs font-semibold text-foreground hover:border-primary/40 active:scale-[0.98] transition-all"
           >
-            <Bell className="h-4 w-4 text-muted-foreground shrink-0" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/12 text-primary border border-primary/20">
+              <Bell className="h-4 w-4" />
+            </span>
             <span>Notices{notices.length > 0 ? ` (${notices.length})` : ""}</span>
           </Link>
         </div>

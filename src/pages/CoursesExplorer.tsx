@@ -12,7 +12,8 @@ import {
   type Subject,
   type SubjectMode,
 } from "@/lib/public-rest";
-import { getSubjectMonogram, isAppCompanionMode } from "@/lib/app-mode";
+import { isAppCompanionMode } from "@/lib/app-mode";
+import { SubjectEmblem } from "@/components/subject/SubjectEmblem";
 import { getStudentProfile, updateStudentProfile } from "@/lib/app-profile";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -23,22 +24,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
+  ArrowRight,
   Check,
   ChevronDown,
   ChevronRight,
   Search,
   X,
 } from "@/components/icons";
-
-function getToneStyle(mode: SubjectMode): React.CSSProperties {
-  if (mode === "integrated") {
-    return { backgroundColor: "var(--tone-sand, #F5F1EA)", color: "var(--tone-sand-ink, #6B4E16)" };
-  }
-  if (mode === "lab") {
-    return { backgroundColor: "var(--tone-slate, #EEF1F5)", color: "var(--tone-slate-ink, #334155)" };
-  }
-  return { backgroundColor: "var(--tone-sage, #EAF2FE)", color: "var(--tone-sage-ink, #1D4ED8)" };
-}
 
 /**
  * Screen 04 - Semester Subject Catalogue.
@@ -152,14 +144,9 @@ export default function CoursesExplorer() {
               <Link
                 key={sub.id}
                 to={`/subject/${sub.id}`}
-                className="flex items-center gap-3.5 px-3.5 py-3 min-h-[60px] hover:bg-muted/50 active:bg-muted transition-colors"
+                className="flex items-center gap-3.5 px-3.5 py-3 min-h-[64px] hover:bg-muted/50 active:bg-muted transition-colors"
               >
-                <span
-                  style={getToneStyle(mode)}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded text-[11px] font-bold tracking-tight"
-                >
-                  {getSubjectMonogram(sub.name, sub.code)}
-                </span>
+                <SubjectEmblem name={sub.name} code={sub.code} mode={mode} size="sm" />
                 <div className="min-w-0 flex-1">
                   <p className="text-[14px] font-semibold text-foreground leading-snug truncate">
                     {sub.name}
@@ -168,7 +155,9 @@ export default function CoursesExplorer() {
                     {sub.code} · {desc}
                   </p>
                 </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-secondary/75 text-foreground/75">
+                  <ChevronRight className="h-4 w-4" />
+                </span>
               </Link>
             );
           })}
@@ -253,9 +242,9 @@ export default function CoursesExplorer() {
                 key={m.key}
                 type="button"
                 onClick={() => setModeFilter(m.key)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 border transition-colors min-h-[34px] ${
+                className={`px-3.5 py-2 rounded-full text-xs font-semibold shrink-0 border transition-colors min-h-[38px] ${
                   active
-                    ? "bg-secondary text-secondary-foreground border-primary/40"
+                    ? "bg-primary/14 text-primary border-primary/35"
                     : "bg-card text-muted-foreground border-border hover:text-foreground"
                 }`}
               >
@@ -263,15 +252,20 @@ export default function CoursesExplorer() {
               </button>
             );
           })}
-          {appMode && (
-            <Link
-              to="/search"
-              className="ml-auto px-3 py-1.5 rounded-full text-xs font-semibold text-primary shrink-0 hover:underline"
-            >
-              Search files →
-            </Link>
-          )}
         </div>
+
+        {appMode && (
+          <Link
+            to="/search"
+            className="flex items-center justify-between rounded-md border border-primary/25 bg-primary/10 px-3.5 py-2.5 min-h-[42px] text-xs font-semibold text-primary hover:bg-primary/15 active:scale-[0.99] transition-all"
+          >
+            <span className="inline-flex items-center gap-2">
+              <Search className="h-3.5 w-3.5" />
+              <span>Search inside notes, PYQs &amp; labs</span>
+            </span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        )}
 
         {/* Grouped Subject Catalogue */}
         {loadingSems || loadingSubjects ? (

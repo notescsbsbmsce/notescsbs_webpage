@@ -215,15 +215,15 @@ export default function StudentHub() {
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="inline-flex items-center gap-2 min-h-[44px] px-1 text-sm font-medium text-foreground"
+              className="inline-flex items-center gap-2 min-h-[40px] rounded-md border border-border bg-card px-3 text-xs font-semibold text-foreground hover:border-primary/40 transition-colors"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-3.5 w-3.5" />
               <span>{activeTab === "about" ? "About" : "Account"}</span>
             </button>
             <button
               type="button"
               onClick={() => setTab(activeTab === "about" ? "settings" : "about")}
-              className="text-xs font-semibold text-primary min-h-[36px] px-2"
+              className="inline-flex items-center rounded-full border border-border bg-secondary/75 px-3 min-h-[36px] text-xs font-semibold text-foreground hover:border-primary/40 transition-colors"
             >
               {activeTab === "about" ? "Preferences" : "About & legal"}
             </button>
@@ -292,9 +292,10 @@ export default function StudentHub() {
                   setNameDialogOpen(true);
                 }}
                 aria-label="Edit display name"
-                className="flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted shrink-0"
+                className="inline-flex h-10 items-center gap-1.5 rounded-md border border-border bg-card px-3 text-xs font-semibold text-foreground hover:border-primary/40 shrink-0 transition-colors"
               >
-                <Pencil className="h-4 w-4" />
+                <Pencil className="h-3.5 w-3.5" />
+                <span>Edit</span>
               </button>
             </section>
 

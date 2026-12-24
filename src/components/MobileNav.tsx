@@ -26,6 +26,8 @@ const COMPANION_HIDDEN_PREFIXES = [
   "/account",
   "/settings",
   "/about",
+  "/contributors",
+  "/blog",
 ];
 
 interface NavItemConfig {

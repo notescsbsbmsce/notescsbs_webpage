@@ -181,23 +181,23 @@ export function LiveNotificationListener() {
       {notifications.map((notif) => (
         <div
           key={notif.key}
-          className="relative pointer-events-auto animate-in slide-in-from-right-full fade-in duration-500 bg-background/95 backdrop-blur-xl border border-border/80 rounded-2xl p-4 shadow-2xl shadow-black/20 flex gap-3 items-start group hover:border-primary/30 transition-all"
+          className="relative pointer-events-auto animate-in slide-in-from-right-full fade-in duration-300 bg-card border border-border rounded-lg p-4 shadow-lg flex gap-3 items-start group hover:border-primary/40 transition-colors"
         >
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
+          <div className="w-10 h-10 rounded-md bg-primary/12 flex items-center justify-center shrink-0 border border-primary/25">
             {notif.category === "resource" ? (
               <BookOpen className="h-5 w-5 text-primary" />
             ) : (
-              <Bell className="h-5 w-5 text-primary animate-pulse" />
+              <Bell className="h-5 w-5 text-primary" />
             )}
           </div>
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-[9px] font-black uppercase tracking-[0.15em] text-primary">
+              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-primary">
                 {notif.category}
               </span>
-              <span className="w-1 h-1 rounded-full bg-primary animate-pulse" />
-              <span className="text-[9px] font-bold text-muted-foreground">Just now</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+              <span className="text-[10px] font-semibold text-muted-foreground">Just now</span>
             </div>
             <p className="text-sm font-bold text-foreground leading-snug truncate">
               {notif.title}
@@ -212,10 +212,10 @@ export function LiveNotificationListener() {
                   dismiss(notif.key);
                   navigate(notif.targetUrl!);
                 }}
-                className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline min-h-0"
+                className="mt-2.5 inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-primary/12 px-3 min-h-[34px] text-xs font-semibold text-primary hover:bg-primary/20 transition-colors"
               >
-                Open Now
-                <ArrowRight className="h-3 w-3" />
+                <span>Open now</span>
+                <ArrowRight className="h-3.5 w-3.5" />
               </button>
             )}
           </div>

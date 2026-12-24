@@ -126,15 +126,16 @@ export default function Contributors() {
           canonicalPath="/contributors"
         />
         <header className="sticky top-0 z-40 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)]">
-          <div className="mx-auto flex h-14 max-w-2xl items-center px-4">
+          <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="inline-flex items-center gap-2 min-h-[44px] px-1 text-sm font-medium text-foreground"
+              className="inline-flex items-center gap-2 min-h-[40px] rounded-md border border-border bg-card px-3 text-xs font-semibold text-foreground hover:border-primary/40 transition-colors"
             >
-              <ArrowLeft className="h-4 w-4" />
-              <span>Contributors</span>
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Back</span>
             </button>
+            <span className="text-xs font-semibold text-muted-foreground">Contributors</span>
           </div>
         </header>
 
@@ -214,9 +215,10 @@ export default function Contributors() {
                     href={c.linkedIn}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs font-semibold text-primary hover:underline shrink-0 min-h-[40px] inline-flex items-center"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary/70 px-3 min-h-[36px] text-xs font-semibold text-foreground hover:border-primary/40 shrink-0 transition-colors"
                   >
-                    LinkedIn
+                    <Linkedin className="h-3.5 w-3.5 text-primary" />
+                    <span>LinkedIn</span>
                   </a>
                 </div>
               ))}
@@ -271,30 +273,27 @@ export default function Contributors() {
         </div>
 
         {/* Hero Section */}
-        <header className="relative p-6 sm:p-12 md:p-20 rounded-[32px] md:rounded-[60px] bg-card border border-border overflow-hidden shadow-2xl mb-12 sm:mb-16">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-[120px] pointer-events-none"></div>
-          <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-purple-accent/5 rounded-full blur-[100px] pointer-events-none"></div>
-          
+        <header className="relative p-6 sm:p-10 md:p-12 rounded-lg bg-card border border-border overflow-hidden mb-10 sm:mb-12">
           <div className="relative z-10">
-            <div className="flex items-center gap-4 mb-8">
-              <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary border border-primary/20 shadow-xl shadow-primary/5">
-                <Users className="h-7 w-7" />
+            <div className="flex items-center gap-3 mb-5">
+              <div className="w-11 h-11 rounded-lg bg-primary/12 flex items-center justify-center text-primary border border-primary/25">
+                <Users className="h-5 w-5" />
               </div>
-              <span className="text-[11px] font-black uppercase tracking-[0.4em] text-primary/60 italic font-serif">Curated Intelligence</span>
+              <span className="text-xs font-bold uppercase tracking-[0.16em] text-primary">BMSCE CSBS Community</span>
             </div>
             
-            <h1 className="text-3xl sm:text-5xl md:text-8xl font-black mb-6 sm:mb-8 tracking-tighter uppercase font-serif text-foreground leading-[0.9]">
-              Meet the <span className="italic italic-none block">Maker of NOTESCSBS</span>
+            <h1 className="text-3xl sm:text-5xl font-bold mb-4 tracking-tight text-foreground leading-[1.08]">
+              Maker &amp; Contributors of NOTESCSBS
             </h1>
             
-            <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl leading-relaxed font-medium opacity-80">
+            <p className="text-base sm:text-lg text-muted-foreground max-w-3xl leading-relaxed">
               This digital repository was engineered by Tushar Jain with support from dedicated student contributors, for students across the BMSCE CSBS community.
             </p>
           </div>
         </header>
 
-        <div className="space-y-10 mb-20">
-          <div className="grid grid-cols-1 gap-10">
+        <div className="space-y-8 mb-16">
+          <div className="grid grid-cols-1 gap-8">
             {makers.map((maker, index) => (
               <ContributorCard key={maker.name} contributor={maker} index={index} />
             ))}
@@ -302,62 +301,57 @@ export default function Contributors() {
         </div>
 
         {/* Contributors Section */}
-        <section className="mb-24">
-          <div className="flex items-center gap-4 mb-10">
-            <div className="h-px flex-1 bg-border/50"></div>
-            <div className="px-6 py-2 rounded-full border border-primary/20 bg-primary/5 text-[10px] font-black uppercase tracking-[0.3em] text-primary italic font-serif">
-              Special Recognition: Contributors
+        <section className="mb-20">
+          <div className="flex items-center gap-4 mb-8">
+            <div className="h-px flex-1 bg-border"></div>
+            <div className="px-4 py-1.5 rounded-full border border-border bg-card text-xs font-semibold uppercase tracking-wider text-primary">
+              Student Contributors
             </div>
-            <div className="h-px flex-1 bg-border/50"></div>
+            <div className="h-px flex-1 bg-border"></div>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {contributorsList.map((contributor, index) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {contributorsList.map((contributor) => (
               <div 
                 key={contributor.name}
-                className="group relative p-8 rounded-[40px] bg-card border border-border hover:border-primary/20 transition-all duration-500 hover:shadow-xl overflow-hidden animate-in fade-in zoom-in-95"
-                style={{ animationDelay: `${index * 150}ms` }}
+                className="p-6 rounded-lg bg-card border border-border hover:border-primary/30 transition-colors"
               >
-                <div className="absolute top-0 right-0 w-48 h-48 bg-primary/5 rounded-full blur-[60px] -mr-24 -mt-24 group-hover:bg-primary/10 transition-colors"></div>
-                
-                <div className="relative z-10">
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <h3 className="text-xl font-black text-foreground uppercase font-serif italic tracking-tight">{contributor.name}</h3>
-                    <span className="text-[9px] font-black px-2.5 py-1 rounded-lg bg-muted text-muted-foreground uppercase tracking-widest border border-border shrink-0">2028 BATCH</span>
-                  </div>
-                  <div className="mb-4">
-                    <span className="text-[9px] font-black px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 uppercase tracking-widest">
-                      {contributor.role}
-                    </span>
-                  </div>
-                  <p className="text-[13px] text-muted-foreground font-medium leading-relaxed mb-6 opacity-70">
-                    {contributor.bio}
-                  </p>
-                  <a
-                    href={contributor.linkedIn}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-primary hover:gap-3 transition-all underline underline-offset-4 decoration-primary/20"
-                  >
-                    LinkedIn Profile <ChevronLeft className="h-3 w-3 rotate-180" />
-                  </a>
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <h3 className="text-lg font-bold text-foreground tracking-tight">{contributor.name}</h3>
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded bg-muted text-muted-foreground border border-border shrink-0">2028 Batch</span>
                 </div>
+                <div className="mb-3">
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-primary/12 text-primary border border-primary/25">
+                    {contributor.role}
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed mb-5">
+                  {contributor.bio}
+                </p>
+                <a
+                  href={contributor.linkedIn}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary/70 px-3 min-h-[38px] text-xs font-semibold text-foreground hover:border-primary/40 transition-colors"
+                >
+                  <Linkedin className="h-3.5 w-3.5 text-primary" />
+                  <span>LinkedIn Profile</span>
+                </a>
               </div>
             ))}
           </div>
         </section>
 
-        {/* Closing Statment */}
-        <div className="relative p-8 sm:p-12 rounded-[32px] md:rounded-[50px] border border-dashed border-border flex flex-col items-center justify-center text-center space-y-6 bg-muted/10 overflow-hidden">
-             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-1 bg-gradient-to-r from-transparent via-primary/30 to-transparent"></div>
-             <Globe className="h-10 w-10 text-primary/30 animate-pulse" />
-             <h2 className="text-xl md:text-2xl font-black tracking-tight text-foreground/70 uppercase font-serif italic">The Open Registry Initiative</h2>
-             <p className="text-muted-foreground text-sm max-w-xl font-medium opacity-60 leading-relaxed">
-                Notes CSBS is a student-founded academic registry. Our mission is to leverage state-of-the-art technology to curate and democratize high-fidelity educational assets across the BMSCE community.
+        {/* Closing Statement */}
+        <div className="p-8 sm:p-10 rounded-lg border border-dashed border-border flex flex-col items-center justify-center text-center space-y-4 bg-card/50">
+             <Globe className="h-8 w-8 text-primary/70" />
+             <h2 className="text-xl font-bold tracking-tight text-foreground">The Open Registry Initiative</h2>
+             <p className="text-muted-foreground text-sm max-w-xl leading-relaxed">
+                Notes CSBS is a student-founded academic registry built to curate and organize verified educational assets across the BMSCE CSBS community.
              </p>
-             <div className="pt-8">
-                <Button onClick={() => navigate("/contribute")} variant="outline" className="rounded-2xl h-12 px-8 font-black uppercase tracking-widest text-[10px] bg-card border-border hover:scale-105 active:scale-95 transition-all">
-                    Inquire for Contribution
+             <div className="pt-2">
+                <Button onClick={() => navigate("/contribute")} variant="tonal" className="rounded-md h-11 px-6 text-xs">
+                    Contribute Resources
                 </Button>
              </div>
         </div>

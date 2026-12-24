@@ -1,11 +1,13 @@
 import { unitPractice } from "@/config/unit-practice";
 import { buildFAQSchema } from "@/config/seo-schemas";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { AEOContent } from "@/components/AEOContent";
+import { ArrowLeft, ChevronRight } from "@/components/icons";
+import { isAppCompanionMode } from "@/lib/app-mode";
 import { SEMESTER_SEO, getSubjectsBySemester, BASE_URL, type FAQ } from "@/config/seo-data";
 import { fetchPublicSemesters } from "@/lib/public-rest";
 import NotFound from "./NotFound";
@@ -27,6 +29,8 @@ function Questions({items}:{items:FAQ[]}) {
 
 export default function Blog() {
   const { semester } = useParams();
+  const navigate = useNavigate();
+  const appMode = isAppCompanionMode();
   const number = Number(semester);
   const { data } = useQuery({queryKey:["semesters"], queryFn:fetchPublicSemesters, staleTime:600000});
   if (semester && !/^[1-8]$/.test(semester)) return <NotFound/>;
@@ -37,6 +41,108 @@ export default function Blog() {
   const title = guide ? guides[number-1][0] : "CSBS study guides";
   const description = guide ? guide.description : "Explore the BMSCE Computer Science and Business Systems syllabus, practice questions and study advice for all eight semesters.";
   const path = guide ? "/blog/"+number : "/blog";
+
+  if (appMode) {
+    return (
+      <div className="min-h-screen flex flex-col bg-background text-foreground font-sans">
+        <SEOHead title={title+" | Notes CSBS"} description={description} canonicalPath={path} />
+        <header className="sticky top-0 z-40 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)]">
+          <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="inline-flex items-center gap-2 min-h-[40px] rounded-md border border-border bg-card px-3 text-xs font-semibold text-foreground hover:border-primary/40 transition-colors"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Back</span>
+            </button>
+            <span className="text-xs font-semibold text-muted-foreground">
+              {guide ? `Semester ${number}` : "Study Guides"}
+            </span>
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-2xl flex-1 px-5 pt-5 pb-16 space-y-5">
+          <div className="space-y-1.5">
+            <h1 className="text-[26px] font-bold tracking-tight leading-tight">{title}</h1>
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">{description}</p>
+          </div>
+
+          {!guide ? (
+            <div className="rounded-md border border-border bg-card divide-y divide-border overflow-hidden">
+              {guides.map(([heading], i) => (
+                <Link
+                  key={heading}
+                  to={"/blog/" + (i + 1)}
+                  className="flex items-center justify-between gap-3 px-3.5 py-3 min-h-[60px] hover:bg-muted/50 transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-secondary text-xs font-bold tabular-nums">
+                      0{i + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-foreground truncate">{heading}</p>
+                      <p className="text-[11px] text-muted-foreground">Semester {i + 1}</p>
+                    </div>
+                  </div>
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-secondary/75 text-foreground/75">
+                    <ChevronRight className="h-4 w-4" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="rounded-md border border-border bg-secondary/60 p-4 space-y-1">
+                <p className="text-xs font-bold uppercase tracking-wider text-primary">Study exercise</p>
+                <p className="text-xs sm:text-sm text-foreground leading-relaxed">{guides[number - 1][1]}</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  to={live ? "/semester/" + live.id : "/courses"}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-primary/12 px-3.5 min-h-[38px] text-xs font-semibold text-primary"
+                >
+                  {live ? `Open Semester ${number} resources` : "Browse courses"}
+                </Link>
+                <Link
+                  to="/blog"
+                  className="inline-flex items-center rounded-md border border-border bg-card px-3.5 min-h-[38px] text-xs font-semibold text-foreground"
+                >
+                  All guides
+                </Link>
+              </div>
+              <div className="space-y-2.5">
+                {subjects.map((s) => (
+                  <details key={s.code} className="rounded-md border border-border bg-card p-3.5 space-y-2">
+                    <summary className="cursor-pointer text-sm font-semibold text-foreground">
+                      {s.name} ({s.code})
+                    </summary>
+                    <p className="text-xs text-muted-foreground pt-1 leading-relaxed">{s.description}</p>
+                    {s.units.map((u, idx) => {
+                      const ex = unitPractice[s.code]?.[idx];
+                      return (
+                        <div key={u.number} className="border-t border-border pt-2 space-y-1">
+                          <p className="text-xs font-semibold text-foreground">Unit {u.number}: {u.title}</p>
+                          <p className="text-[11px] text-muted-foreground">{u.topics.join(", ")}</p>
+                          {ex && (
+                            <details className="rounded border border-border bg-background p-2.5 mt-1">
+                              <summary className="text-xs font-medium text-primary cursor-pointer">{ex[0]}</summary>
+                              <p className="text-xs text-muted-foreground pt-1.5">{ex[1]}</p>
+                            </details>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </details>
+                ))}
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
+    );
+  }
+
   return <div className="min-h-screen flex flex-col bg-background text-foreground">
     <SEOHead title={title+" | Notes CSBS Blog"} description={description} canonicalPath={path}
       jsonLd={[{"@context":"https://schema.org","@type":guide?"Article":"CollectionPage",headline:title,description,url:BASE_URL+path}, ...(guide && examples.length ? [buildFAQSchema([...guide.faqs,...examples])] : [])]}/>

@@ -1,6 +1,6 @@
-import { getSubjectMonogram } from "@/lib/app-mode";
 import type { SubjectMode } from "@/lib/public-rest";
 import { ArrowLeft, BookMarked } from "@/components/icons";
+import { SubjectEmblem } from "./SubjectEmblem";
 import type { SubjectSectionKey } from "./types";
 
 interface SubjectHeaderProps {
@@ -15,16 +15,6 @@ interface SubjectHeaderProps {
   onBack: () => void;
   onToggleSave: () => void;
   onTabChange: (tab: SubjectSectionKey) => void;
-}
-
-function getToneStyle(mode: SubjectMode): React.CSSProperties {
-  if (mode === "integrated") {
-    return { backgroundColor: "var(--tone-sand, #F5F1EA)", color: "var(--tone-sand-ink, #6B4E16)" };
-  }
-  if (mode === "lab") {
-    return { backgroundColor: "var(--tone-slate, #EEF1F5)", color: "var(--tone-slate-ink, #334155)" };
-  }
-  return { backgroundColor: "var(--tone-sage, #EAF2FE)", color: "var(--tone-sage-ink, #1D4ED8)" };
 }
 
 export function SubjectHeader({
@@ -54,40 +44,43 @@ export function SubjectHeader({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 min-h-[44px] px-1 text-sm font-medium text-foreground"
+          className="inline-flex items-center gap-2 min-h-[40px] rounded-md border border-border bg-card px-3 text-xs font-semibold text-foreground hover:border-primary/40 transition-colors"
         >
-          <ArrowLeft className="h-4 w-4" />
-          <span>Subject</span>
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Back</span>
         </button>
 
         <button
           type="button"
           onClick={onToggleSave}
           aria-label={saved ? "Remove subject bookmark" : "Save subject"}
-          className={`flex h-10 w-10 items-center justify-center rounded-md border transition-colors ${
+          className={`inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-md border text-xs font-semibold transition-colors ${
             saved
-              ? "border-primary/40 bg-secondary text-primary"
-              : "border-transparent text-foreground hover:bg-muted"
+              ? "border-primary/40 bg-primary/12 text-primary"
+              : "border-border bg-card text-foreground hover:border-primary/40"
           }`}
         >
-          <BookMarked className="h-[18px] w-[18px]" />
+          <BookMarked className="h-4 w-4" />
+          <span>{saved ? "Saved" : "Save"}</span>
         </button>
       </div>
 
       {/* Subject Identity + Underline Tabs */}
       <div className="mx-auto max-w-2xl px-5 pt-2 space-y-3.5">
-        <span
-          style={getToneStyle(mode)}
-          className="inline-flex h-10 min-w-[40px] px-2.5 items-center justify-center rounded text-xs font-bold tracking-tight"
-        >
-          {getSubjectMonogram(name, code)}
-        </span>
+        <div className="flex items-center gap-3">
+          <SubjectEmblem name={name} code={code} mode={mode} size="lg" />
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded border border-border bg-card px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-foreground">
+              {code}
+            </span>
+            <span className="rounded bg-secondary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              {modeMeta}
+            </span>
+          </div>
+        </div>
 
         <div className="space-y-1">
-          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-            {code} · {modeMeta}
-          </p>
-          <h1 className="text-[28px] font-bold leading-[1.12] tracking-tight text-foreground">
+          <h1 className="text-[26px] font-bold leading-[1.12] tracking-tight text-foreground">
             {name}
           </h1>
           <p className="text-xs text-muted-foreground">

@@ -210,18 +210,6 @@ export function SecurityCenter({ userEmail, onJumpToTeachers }: SecurityCenterPr
 
   return (
     <div className="max-w-5xl mx-auto space-y-8">
-      <div className="space-y-3">
-        <div className="flex items-center gap-2 text-amber-500 font-black uppercase tracking-[0.2em] text-[10px]">
-          <ShieldCheck className="h-3.5 w-3.5" />
-          <span>Super Admin Login Security &amp; Recovery</span>
-        </div>
-        <h1 className="text-3xl sm:text-5xl font-black tracking-tighter italic font-serif">
-          Security Center
-        </h1>
-        <p className="text-muted-foreground font-medium max-w-2xl">
-          Protect your Super Admin account with 2FA, manage your password, and recover access if a Super Admin or Teacher forgets their password.
-        </p>
-      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Change Own Password */}

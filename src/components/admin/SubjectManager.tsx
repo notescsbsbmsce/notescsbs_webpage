@@ -314,20 +314,6 @@ export function SubjectManager({
 
   return (
     <div className="max-w-6xl mx-auto space-y-10">
-      <div className="space-y-3">
-        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.2em] text-[10px]">
-          <BookOpen className="h-3.5 w-3.5" />
-          <span>{isSuperAdmin ? "Super Admin Curriculum Control" : "Allotted Subject Settings"}</span>
-        </div>
-        <h1 className="text-3xl sm:text-5xl font-black tracking-tighter italic font-serif">
-          {isSuperAdmin ? "Subject Manager" : "My Subjects"}
-        </h1>
-        <p className="text-muted-foreground font-medium max-w-2xl">
-          {isSuperAdmin
-            ? "Add, edit, or remove subjects across semesters and switch any subject between Theory, Integrated (Lab + Theory), or Lab Only."
-            : "View your allotted subjects and switch whether a subject is Theory, Integrated (Lab + Theory), or Lab Only."}
-        </p>
-      </div>
 
       {isSuperAdmin && (
         <Card className="rounded-[32px] border border-border bg-card shadow-sm overflow-hidden">

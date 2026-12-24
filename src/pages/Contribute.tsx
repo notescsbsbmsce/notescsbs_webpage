@@ -211,7 +211,7 @@ export default function Contribute() {
                 void navigator.clipboard?.writeText(buildSummary(submittedItem));
                 toast({ title: "Submission details copied" });
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+              className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-primary/12 px-3.5 min-h-[38px] text-xs font-semibold text-primary hover:bg-primary/20 transition-colors"
             >
               <Copy className="h-3.5 w-3.5" />
               <span>Copy submission details</span>

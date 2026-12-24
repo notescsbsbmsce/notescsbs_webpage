@@ -15,6 +15,7 @@ import {
   HelpCircle,
 } from "@/components/icons";
 import { getReadingPosition } from "@/lib/app-profile";
+import { FileFormatTile } from "./SubjectEmblem";
 import { getShortFileTag, type SubjectResource } from "./types";
 
 interface UnitResourceSheetProps {
@@ -126,9 +127,7 @@ export function UnitResourceSheet({
                     className="rounded-md border border-border bg-card p-3.5 space-y-3"
                   >
                     <div className="flex items-start gap-3">
-                      <div className="flex h-11 w-10 shrink-0 flex-col items-center justify-center rounded border border-border bg-muted/60 text-[8px] font-bold uppercase tracking-wider text-muted-foreground">
-                        {tag}
-                      </div>
+                      <FileFormatTile tag={tag} />
                       <div className="min-w-0 flex-1 space-y-0.5">
                         <p className="text-sm font-semibold text-foreground leading-snug">
                           {res.title}
@@ -150,9 +149,9 @@ export function UnitResourceSheet({
                         type="button"
                         onClick={() => onOpenResource(res)}
                         className="flex-1 h-10 rounded-md text-xs font-semibold justify-between px-4"
-                        variant={pos ? "default" : "outline"}
+                        variant={pos ? "default" : "tonal"}
                       >
-                        <span>{pos ? "Resume" : "Open"}</span>
+                        <span>{pos ? "Resume reading" : "Open resource"}</span>
                         <ArrowRight className="h-3.5 w-3.5" />
                       </Button>
                       <button
@@ -161,8 +160,8 @@ export function UnitResourceSheet({
                         aria-label={saved ? "Remove bookmark" : "Bookmark resource"}
                         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md border transition-colors ${
                           saved
-                            ? "border-primary/40 bg-secondary text-primary"
-                            : "border-border bg-card text-foreground hover:bg-muted"
+                            ? "border-primary/40 bg-primary/12 text-primary"
+                            : "border-border bg-secondary/50 text-foreground hover:bg-muted"
                         }`}
                       >
                         <BookMarked className="h-4 w-4" />
@@ -171,7 +170,7 @@ export function UnitResourceSheet({
                         type="button"
                         onClick={() => onDownloadResource(res)}
                         aria-label="Download resource"
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border bg-card text-foreground hover:bg-muted transition-colors"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border bg-secondary/50 text-foreground hover:bg-muted transition-colors"
                       >
                         <Download className="h-4 w-4" />
                       </button>
@@ -189,9 +188,10 @@ export function UnitResourceSheet({
                 </p>
                 <Link
                   to={`/contribute?subject=${subjectId}&unit=${selectedUnitNum}`}
-                  className="inline-flex text-xs font-semibold text-primary underline underline-offset-2 pt-1"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-md border border-primary/30 bg-primary/12 px-4 min-h-[40px] text-xs font-semibold text-primary mt-1"
                 >
-                  Contribute {unitLabel} material →
+                  <span>Contribute {unitLabel} material</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
             )}
@@ -227,7 +227,7 @@ export function UnitResourceSheet({
             href={`mailto:notescsbsbmsce@gmail.com?subject=${encodeURIComponent(
               `Material report: ${subjectCode} ${unitLabel}`
             )}`}
-            className="inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground min-h-[36px]"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-md border border-border bg-card px-3.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:border-primary/40 min-h-[40px] transition-colors"
           >
             <HelpCircle className="h-3.5 w-3.5" />
             <span>Report missing or incorrect material</span>

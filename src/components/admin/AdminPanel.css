@@ -1,0 +1,95 @@
+.ap {
+  --background: 220 100% 99%;
+  --foreground: 222 42% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: var(--foreground);
+  --primary: 219 80% 46%;
+  --primary-foreground: 0 0% 100%;
+  --muted-foreground: 217 22% 37%;
+  --border: 216 31% 87%;
+  --input: var(--border);
+  --rail: 246px;
+  min-height:100dvh;
+  color:hsl(var(--foreground));
+  background:hsl(var(--background));
+  font: 15px/1.5 system-ui,sans-serif;
+}
+.dark .ap {
+  --background:220 33% 5%;
+  --foreground:224 100% 98%;
+  --card:220 32% 9%;
+  --primary:216 100% 73%;
+  --primary-foreground:222 65% 10%;
+  --muted-foreground:219 21% 70%;
+  --border:218 26% 20%;
+}
+.ap-top,.ap-side {background:hsl(var(--card));border-color:hsl(var(--border))}
+.ap-top,.ap-top a,.ap-exit,.ap-account,.ap-group button,.ap-switch,.ap-intro {display:flex;align-items:center}
+.ap-top {height:68px;padding:0 26px;gap:20px;border-bottom-width:1px;position:sticky;top:0;z-index:35}
+.ap-brand {margin-right:auto;font-size:22px;font-weight:750;letter-spacing:-1px}
+.ap-brand svg {margin-right:10px}
+.ap-brand span,.ap-switch,.ap-intro small,.ap-art {color:hsl(var(--primary))}
+.ap-site,.ap-exit,.ap-group button,.ap-account small,.ap-intro p {color:hsl(var(--muted-foreground))}
+.ap-site,.ap-exit {font-size:14px;gap:8px;min-height:42px;font-weight:550}
+.ap-exit:hover {color:hsl(var(--destructive))}
+.ap button:focus-visible,.ap a:focus-visible,.ap select:focus-visible {outline:2px solid hsl(var(--primary));outline-offset:2px}
+.ap-frame {display:grid;grid-template-columns:var(--rail) minmax(0,1fr)}
+.ap-side {position:sticky;top:68px;height:calc(100dvh - 68px);overflow-y:auto;border-right-width:1px;padding:24px 14px;display:flex;flex-direction:column;gap:26px}
+.ap-side select {display:none}
+.ap-account {justify-content:space-between;gap:5px;padding-left:12px}
+.ap-account div {min-width:0}
+.ap-account small {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-account button {padding:10px}
+.ap-group + .ap-group {margin-top:22px}
+.ap-group small,.ap-intro small {display:block;font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.105em;text-transform:uppercase}
+.ap-group small {padding:0 12px 7px;color:hsl(var(--muted-foreground))}
+.ap-group button,.ap-switch {gap:12px;width:100%;padding:0 12px;min-height:44px;border-radius:10px;font-size:14px;font-weight:550;transition:background .16s,color .16s}
+.ap-group button:hover,.ap-account button:hover,.ap-site:hover,.ap-switch:hover {color:hsl(var(--primary))}
+.ap-group button:hover,.ap-group [aria-current],.ap-switch:hover {background:hsl(var(--primary)/.09)}
+.ap-group [aria-current] {color:hsl(var(--primary));font-weight:680}
+.ap-switch {margin-top:auto;border:1px solid hsl(var(--border))}
+.ap-main {width:min(100%,1190px);padding:0 clamp(20px,4vw,60px) 72px;margin:auto;align-self:start;margin-block:0;min-width:0;overflow-wrap:anywhere}
+.ap-intro {justify-content:space-between;gap:20px;padding:26px 0;margin-bottom:26px;border-bottom:1px solid hsl(var(--border))}
+.ap-intro h1 {font:730 clamp(30px,3.2vw,44px)/1.13 system-ui,sans-serif;letter-spacing:-.05em;margin:9px 0}
+.ap-intro p {max-width:55ch;line-height:1.55}
+.ap-art {width:clamp(155px,19vw,240px);flex:none}
+.ap-main > .mx-auto {max-width:none}
+.ap-main > .mx-auto + .mx-auto {margin-top:24px}
+.ap-main .font-serif {font-family:inherit;font-style:normal}
+.ap-main .font-black {font-weight:650;letter-spacing:normal;text-transform:none}
+.ap-main .font-black.text-\[10px\] {font-size:13px}
+.ap-main :is(.rounded-3xl,.rounded-\[32px\]) {border-radius:16px}
+.ap-main :is(input,textarea,button[role=combobox]) {border-radius:10px;min-width:0;max-width:100%}
+.ap-main button[role=combobox] span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ap-main .space-y-10 > :not([hidden]) ~ :not([hidden]) {margin-top:24px}
+.ap-form {background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:16px;padding:clamp(16px,2.4vw,32px)}
+@media(min-width:961px){
+  .ap[data-compact=true] {--rail:76px}
+  .ap[data-compact=true] .ap-side :is(span,small,.ap-account div) {display:none}
+  .ap[data-compact=true] .ap-side :is(button,.ap-switch,.ap-account) {justify-content:center;padding:0}
+  .ap[data-compact=true] .ap-account button {min-height:40px;width:100%}
+}
+@media(max-width:960px){
+  .ap-frame {display:block}
+  .ap-top {height:58px;padding:0 16px;gap:14px}
+  .ap-side {position:static;height:auto;border-width:0 0 1px;flex-direction:row;padding:10px 16px;gap:10px}
+  .ap-side nav,.ap-account {display:none}
+  .ap-side select {display:block;flex:1;min-width:0;background:hsl(var(--card));padding:0 8px;border-radius:10px;border:1px solid hsl(var(--border));font-weight:600;font-size:16px;min-height:44px}
+  .ap-switch {width:auto;gap:6px;font-size:13px}
+  .ap-main {padding-inline:16px}
+}
+@media(max-width:600px){
+  .ap-site,.ap-top .ap-site,.ap-exit span {display:none}
+  .ap-exit {width:40px;justify-content:center}
+  .ap-intro {position:relative;padding:22px 0 18px;margin-bottom:18px}
+  .ap-intro h1 {padding-right:76px;font-size:26px}
+  .ap-intro p {font-size:14px}
+  .ap-art {position:absolute;right:-8px;top:20px;width:88px}
+  .ap-main .grid > * {min-width:0}
+  .ap-main button:not([role=combobox]) {max-width:100%;white-space:normal}
+  .ap-switch svg {display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  .ap-intro {animation:ap-enter .2s ease-out}
+  @keyframes ap-enter {from{opacity:.4;transform:translateY(4px)}}
+}

@@ -193,14 +193,14 @@ const NoticeBoard = () => {
 
         {/* Heading + Mark all read */}
         <header className="space-y-2.5">
-          <div className="flex items-baseline justify-between gap-3">
+          <div className="flex items-center justify-between gap-3">
             <h1 className="text-[28px] font-bold tracking-tight leading-tight">
               Notices
             </h1>
             <button
               type="button"
               onClick={handleMarkAllRead}
-              className="text-xs font-semibold text-primary hover:underline min-h-[32px]"
+              className="inline-flex items-center rounded-full border border-border bg-card px-3 min-h-[36px] text-xs font-semibold text-foreground hover:border-primary/40 transition-colors"
             >
               Mark all read
             </button>
@@ -215,9 +215,9 @@ const NoticeBoard = () => {
               <button
                 type="button"
                 onClick={() => setScope("semester")}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border shrink-0 min-h-[34px] ${
+                className={`px-3.5 py-2 rounded-full text-xs font-semibold border shrink-0 min-h-[38px] transition-colors ${
                   scope === "semester"
-                    ? "bg-secondary text-secondary-foreground border-primary/40"
+                    ? "bg-primary/14 text-primary border-primary/35"
                     : "bg-card text-muted-foreground border-border"
                 }`}
               >
@@ -227,9 +227,9 @@ const NoticeBoard = () => {
             <button
               type="button"
               onClick={() => setScope("all")}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border shrink-0 min-h-[34px] ${
+              className={`px-3.5 py-2 rounded-full text-xs font-semibold border shrink-0 min-h-[38px] transition-colors ${
                 scope === "all"
-                  ? "bg-secondary text-secondary-foreground border-primary/40"
+                  ? "bg-primary/14 text-primary border-primary/35"
                   : "bg-card text-muted-foreground border-border"
               }`}
             >
@@ -238,9 +238,9 @@ const NoticeBoard = () => {
             <button
               type="button"
               onClick={() => setScope("unread")}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border shrink-0 min-h-[34px] ${
+              className={`px-3.5 py-2 rounded-full text-xs font-semibold border shrink-0 min-h-[38px] transition-colors ${
                 scope === "unread"
-                  ? "bg-secondary text-secondary-foreground border-primary/40"
+                  ? "bg-primary/14 text-primary border-primary/35"
                   : "bg-card text-muted-foreground border-border"
               }`}
             >
@@ -296,13 +296,15 @@ const NoticeBoard = () => {
                           </p>
                         )}
                         {dest && (
-                          <Link
-                            to={dest}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-primary pt-1"
-                          >
-                            <span>Open resource</span>
-                            <ArrowRight className="h-3 w-3" />
-                          </Link>
+                          <div className="pt-1">
+                            <Link
+                              to={dest}
+                              className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-primary/12 px-3.5 min-h-[38px] text-xs font-semibold text-primary hover:bg-primary/20 active:scale-[0.985] transition-all"
+                            >
+                              <span>Open resource</span>
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </Link>
+                          </div>
                         )}
                       </article>
                     );
@@ -352,14 +354,16 @@ const NoticeBoard = () => {
                             {notice.description}
                           </p>
                         )}
-                        <button
-                          type="button"
-                          onClick={() => setSelectedNotice(notice)}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-primary pt-1"
-                        >
-                          <span>View notice</span>
-                          <ArrowRight className="h-3 w-3" />
-                        </button>
+                        <div className="pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedNotice(notice)}
+                            className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-primary/12 px-3.5 min-h-[38px] text-xs font-semibold text-primary hover:bg-primary/20 active:scale-[0.985] transition-all"
+                          >
+                            <span>View notice</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       </article>
                     );
                   })}

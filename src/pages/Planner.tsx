@@ -293,9 +293,10 @@ export default function Planner() {
             <button
               type="button"
               onClick={openAddSheet}
-              className="text-xs font-semibold text-primary hover:underline min-h-[32px]"
+              className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-primary/12 px-3 min-h-[38px] text-xs font-semibold text-primary hover:bg-primary/20 active:scale-[0.985] transition-all"
             >
-              + Add task
+              <Plus className="h-3.5 w-3.5" />
+              <span>Add task</span>
             </button>
           </div>
 
@@ -362,11 +363,20 @@ export default function Planner() {
               ))}
             </div>
           ) : (
-            <div className="rounded-md border border-dashed border-border bg-card p-6 text-center space-y-2">
+            <div className="rounded-md border border-dashed border-border bg-card p-6 text-center space-y-3">
               <Calendar className="h-5 w-5 text-muted-foreground mx-auto" />
               <p className="text-xs text-muted-foreground">
-                No tasks scheduled for this day. Tap + Add task or build a checklist from any subject&apos;s PYQs tab.
+                No tasks scheduled for this day. Build a checklist from any subject&apos;s PYQs tab or add your own task.
               </p>
+              <Button
+                type="button"
+                variant="tonal"
+                onClick={openAddSheet}
+                className="h-10 rounded-md px-4 text-xs"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Create study task</span>
+              </Button>
             </div>
           )}
         </section>

@@ -282,9 +282,9 @@ export default function SavedLibrary() {
                   key={chip.key}
                   type="button"
                   onClick={() => setTypeFilter(chip.key)}
-                  className={`px-3 py-1 rounded-full text-xs font-semibold border min-h-[32px] ${
+                  className={`px-3.5 py-2 rounded-full text-xs font-semibold border min-h-[38px] transition-colors ${
                     typeFilter === chip.key
-                      ? "bg-secondary text-secondary-foreground border-primary/40"
+                      ? "bg-primary/14 text-primary border-primary/35"
                       : "bg-card text-muted-foreground border-border"
                   }`}
                 >
@@ -338,7 +338,7 @@ export default function SavedLibrary() {
                     <button
                       type="button"
                       onClick={() => setActiveCollectionId(null)}
-                      className="text-xs font-medium text-primary hover:underline"
+                      className="inline-flex items-center rounded-full border border-border bg-card px-2.5 min-h-[32px] text-xs font-semibold text-primary hover:border-primary/40"
                     >
                       Show all
                     </button>
@@ -388,7 +388,7 @@ export default function SavedLibrary() {
                         type="button"
                         onClick={() => setAssignResource(r)}
                         aria-label="Add to collection"
-                        className="flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground hover:text-foreground shrink-0"
+                        className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-secondary/50 text-foreground hover:bg-muted shrink-0"
                       >
                         <Layers className="h-4 w-4" />
                       </button>
@@ -396,7 +396,7 @@ export default function SavedLibrary() {
                         type="button"
                         onClick={() => toggleSavedResource(r)}
                         aria-label="Remove saved resource"
-                        className="flex h-10 w-10 items-center justify-center rounded-md text-primary shrink-0"
+                        className="flex h-10 w-10 items-center justify-center rounded-md border border-primary/30 bg-primary/12 text-primary shrink-0"
                       >
                         <BookMarked className="h-4 w-4" />
                       </button>
@@ -514,9 +514,10 @@ export default function SavedLibrary() {
               </div>
               <Link
                 to="/hub"
-                className="inline-block text-[11px] font-semibold text-primary hover:underline"
+                className="flex items-center justify-between rounded-md border border-border bg-card px-3.5 py-2.5 min-h-[42px] text-xs font-semibold text-primary hover:border-primary/40 transition-colors"
               >
-                Manage storage in Settings
+                <span>Manage storage &amp; cache in Settings</span>
+                <ChevronRight className="h-4 w-4" />
               </Link>
             </section>
 
@@ -632,9 +633,9 @@ export default function SavedLibrary() {
                 <button
                   type="button"
                   onClick={clearRecentSubjects}
-                  className="text-xs font-semibold text-muted-foreground hover:text-destructive"
+                  className="inline-flex items-center rounded-full border border-border bg-card px-3 min-h-[34px] text-xs font-semibold text-muted-foreground hover:text-destructive hover:border-destructive/40 transition-colors"
                 >
-                  Clear
+                  Clear history
                 </button>
               )}
             </div>

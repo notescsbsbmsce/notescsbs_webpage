@@ -65,9 +65,8 @@ export const ArrowLeft = makeDuotoneSvg("ArrowLeft", () => (
 
 export const ArrowRight = makeDuotoneSvg("ArrowRight", () => (
   <>
-    <rect x="3" y="4.5" width="18" height="15" rx="4.5" fill="currentColor" fillOpacity="0.1" stroke="none" />
-    <path d="M6.5 12h11" />
-    <path d="M13 7.5 17.5 12 13 16.5" />
+    <path d="M5 12h14" />
+    <path d="M13 6.5 18.5 12 13 17.5" />
   </>
 ));
 
@@ -82,7 +81,7 @@ export const Beaker = makeDuotoneSvg("Beaker", () => (
 
 export const Bell = makeDuotoneSvg("Bell", () => (
   <>
-    <path d="M12 3.2a6 6 0 0 0-6 6v3.6l-1.7 2.8a1 1 0 0 0 .85 1.5h13.7a1 1 0 0 0 .85-1.5L18 12.8V9.2a6 6 0 0 0-6-6Z" />
+    <path d="M12 3.2a6 6 0 0 0-6 6v3.6l-1.7 2.8a1 1 0 0 0 .85 1.5h13.7a1 1 0 0 0 .85-1.5L18 12.8V9.2a6 6 0 0 0-6-6Z" fill="currentColor" fillOpacity="0.12" />
     <path d="M9.6 19.6a2.6 2.6 0 0 0 4.8 0" />
   </>
 ));
@@ -96,13 +95,13 @@ export const Book = makeDuotoneSvg("Book", () => (
 ));
 
 export const BookMarked = makeDuotoneSvg("BookMarked", () => (
-  <path d="M6 3.2h12a2 2 0 0 1 2 2v15.6l-8-4.3-8 4.3V5.2a2 2 0 0 1 2-2Z" />
+  <path d="M6 3.2h12a2 2 0 0 1 2 2v15.6l-8-4.3-8 4.3V5.2a2 2 0 0 1 2-2Z" fill="currentColor" fillOpacity="0.12" />
 ));
 
 export const BookOpen = makeDuotoneSvg("BookOpen", () => (
   <>
-    <path d="M3 5.8a2 2 0 0 1 2-2h4.2A2.8 2.8 0 0 1 12 6.6v13a2.2 2.2 0 0 0-2.2-1.8H5a2 2 0 0 1-2-2V5.8Z" />
-    <path d="M21 5.8a2 2 0 0 0-2-2h-4.2A2.8 2.8 0 0 0 12 6.6v13a2.2 2.2 0 0 1 2.2-1.8H19a2 2 0 0 0 2-2V5.8Z" />
+    <path d="M3 5.8a2 2 0 0 1 2-2h4.2A2.8 2.8 0 0 1 12 6.6v13a2.2 2.2 0 0 0-2.2-1.8H5a2 2 0 0 1-2-2V5.8Z" fill="currentColor" fillOpacity="0.12" />
+    <path d="M21 5.8a2 2 0 0 0-2-2h-4.2A2.8 2.8 0 0 0 12 6.6v13a2.2 2.2 0 0 1 2.2-1.8H19a2 2 0 0 0 2-2V5.8Z" fill="currentColor" fillOpacity="0.08" />
   </>
 ));
 
@@ -364,7 +363,7 @@ export const HelpCircle = makeDuotoneSvg("HelpCircle", () => (
 
 export const Home = makeDuotoneSvg("Home", () => (
   <>
-    <path d="M4.2 10.6a2.4 2.4 0 0 1 .9-1.9l5.5-4.4a2.2 2.2 0 0 1 2.8 0l5.5 4.4a2.4 2.4 0 0 1 .9 1.9v7.2a2.4 2.4 0 0 1-2.4 2.4H6.6a2.4 2.4 0 0 1-2.4-2.4v-7.2Z" />
+    <path d="M4.2 10.6a2.4 2.4 0 0 1 .9-1.9l5.5-4.4a2.2 2.2 0 0 1 2.8 0l5.5 4.4a2.4 2.4 0 0 1 .9 1.9v7.2a2.4 2.4 0 0 1-2.4 2.4H6.6a2.4 2.4 0 0 1-2.4-2.4v-7.2Z" fill="currentColor" fillOpacity="0.12" />
     <path d="M9.5 20.2v-6h5v6" />
   </>
 ));
@@ -375,11 +374,11 @@ export const Home = makeDuotoneSvg("Home", () => (
  */
 export const HubIcon = makeDuotoneSvg("HubIcon", () => (
   <>
-    <rect x="3.5" y="3.5" width="7" height="7" rx="1.8" />
-    <rect x="3.5" y="13.5" width="7" height="7" rx="1.8" />
-    <rect x="13.5" y="13.5" width="7" height="7" rx="1.8" />
+    <rect x="3.5" y="3.5" width="7" height="7" rx="1.8" fill="currentColor" fillOpacity="0.12" />
+    <rect x="3.5" y="13.5" width="7" height="7" rx="1.8" fill="currentColor" fillOpacity="0.12" />
+    <rect x="13.5" y="13.5" width="7" height="7" rx="1.8" fill="currentColor" fillOpacity="0.12" />
     <g transform="rotate(12 17 7)">
-      <rect x="13.6" y="3.6" width="6.8" height="6.8" rx="1.8" />
+      <rect x="13.6" y="3.6" width="6.8" height="6.8" rx="1.8" fill="currentColor" fillOpacity="0.22" />
     </g>
   </>
 ));
@@ -621,6 +620,7 @@ export const Section = makeDuotoneSvg("Section", () => (
  */
 export const Settings = makeDuotoneSvg("Settings", () => (
   <>
+    <rect x="2.5" y="3" width="19" height="18" rx="4" fill="currentColor" fillOpacity="0.08" stroke="none" />
     <line x1="3.5" y1="6.5" x2="20.5" y2="6.5" />
     <line x1="3.5" y1="12" x2="20.5" y2="12" />
     <line x1="3.5" y1="17.5" x2="20.5" y2="17.5" />

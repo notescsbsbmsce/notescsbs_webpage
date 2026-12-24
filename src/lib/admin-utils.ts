@@ -271,6 +271,7 @@ export function getResourceTypeLabel(type: ResourceType): string {
     cie3: "CIE-3",
     see: "SEE",
     book: "Book",
+    lab: "Lab",
   };
   return labels[type] || type;
 }
@@ -313,6 +314,7 @@ export function computeResourceStats(resources: Resource[]): ResourceStats {
     cie3: 0,
     see: 0,
     book: 0,
+    lab: 0,
   };
 
   let driveCount = 0;

@@ -25,14 +25,12 @@ import { DeleteConfirmDialog } from "@/components/admin/DeleteConfirmDialog";
 import { ResourceCard } from "@/components/admin/ResourceCard";
 import { EditResourceModal } from "@/components/admin/EditResourceModal";
 import {
-  Database,
   FileCheck,
   Layers,
   Link,
   Loader2,
   PlusCircle,
   Search,
-  Sparkles,
   Trash2,
   Upload,
 } from "@/components/icons";
@@ -245,7 +243,7 @@ export function ResourceWorkspace({
       return inserted;
     },
     onSuccess: (resourcesData) => {
-      toast({ title: "Asset Deployed", description: "Students have been notified automatically." });
+      toast({ title: "Resource uploaded", description: "Students have been notified automatically." });
       const first = resourcesData[0];
       const firstTitle = first?.title || "New Resource";
       const subName = selectedSubjectObj?.name || "Subject";
@@ -308,7 +306,7 @@ export function ResourceWorkspace({
       clearPublicQueryCache(queryClient);
     },
     onError: (err: Error) => {
-      toast({ title: "Deployment Failed", description: err.message, variant: "destructive" });
+      toast({ title: "Upload failed", description: err.message, variant: "destructive" });
     },
   });
 
@@ -321,7 +319,7 @@ export function ResourceWorkspace({
     },
     onSuccess: ({ id, data }) => {
       toast({
-        title: "Asset Updated",
+        title: "Resource updated",
         description: "The resource metadata has been modified & students notified.",
       });
       const updatedTitle = data.title || editResource?.title || "Resource";
@@ -390,7 +388,7 @@ export function ResourceWorkspace({
       }
     },
     onSuccess: () => {
-      toast({ title: "Asset Purged", description: "The resource has been removed from the registry." });
+      toast({ title: "Resource deleted", description: "The resource has been removed." });
       setDeleteDialog({ open: false, id: 0, title: "" });
       queryClient.invalidateQueries({ queryKey: ["resources", selectedSubject] });
       clearPublicQueryCache(queryClient);
@@ -509,18 +507,6 @@ export function ResourceWorkspace({
     <>
       {mode === "upload" ? (
         <div className="max-w-4xl mx-auto space-y-10">
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.2em] text-[10px]">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Curatorial Workflow</span>
-            </div>
-            <h1 className="text-3xl sm:text-5xl font-black tracking-tighter italic font-serif">
-              Deploy Resource
-            </h1>
-            <p className="text-muted-foreground font-medium max-w-xl">
-              Upload new notes, question papers, or textbooks for your subjects.
-            </p>
-          </div>
 
           {!isSuperAdmin && assignedSubjectIds.length === 0 && (
             <Card className="rounded-3xl border-amber-500/30 bg-amber-500/5 p-6">
@@ -530,7 +516,7 @@ export function ResourceWorkspace({
             </Card>
           )}
 
-          <div className="grid gap-8 pt-2">
+          <div className="ap-form grid gap-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8">
               <div className="space-y-3">
                 <Label className="text-[10px] font-black uppercase tracking-widest text-primary ml-1">
@@ -545,7 +531,7 @@ export function ResourceWorkspace({
                   }}
                 >
                   <SelectTrigger className="h-14 rounded-2xl bg-card border-border px-6 font-bold text-sm shadow-sm hover:border-primary/30 transition-all">
-                    <SelectValue placeholder="Select Semester Node" />
+                    <SelectValue placeholder="Choose a semester" />
                   </SelectTrigger>
                   <SelectContent className="bg-card border-border rounded-2xl shadow-xl">
                     {visibleSemesters.map((sem) => (
@@ -559,7 +545,7 @@ export function ResourceWorkspace({
 
               <div className="space-y-3">
                 <Label className="text-[10px] font-black uppercase tracking-widest text-primary ml-1">
-                  Subject Catalog
+                  Subject
                 </Label>
                 <Select
                   value={selectedSubject}
@@ -572,7 +558,7 @@ export function ResourceWorkspace({
                   <SelectTrigger className="h-14 rounded-2xl bg-card border-border px-6 font-bold text-sm shadow-sm hover:border-primary/30 transition-all">
                     <SelectValue
                       placeholder={
-                        isSuperAdmin && isLoadingSubjects ? "Syncing..." : "Select Subject Entry"
+                        isSuperAdmin && isLoadingSubjects ? "Syncing..." : "Choose a subject"
                       }
                     />
                   </SelectTrigger>
@@ -591,7 +577,7 @@ export function ResourceWorkspace({
 
             <div className="space-y-4">
               <Label className="text-[10px] font-black uppercase tracking-widest text-primary ml-1">
-                Asset Classification
+                Resource type
               </Label>
               <div className="flex flex-wrap gap-2">
                 {availableResourceTypes.map(
@@ -695,7 +681,7 @@ export function ResourceWorkspace({
                   <div className="grid md:grid-cols-2 gap-6">
                     <div className="space-y-3">
                       <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">
-                        Asset Title
+                        Resource title
                       </Label>
                       <Input
                         placeholder="Unit 1 Detailed Notes..."
@@ -719,11 +705,11 @@ export function ResourceWorkspace({
                 ) : (
                   <div className="space-y-4">
                     <div
-                      className="border border-border bg-card rounded-[32px] p-12 text-center hover:bg-muted/30 transition-all cursor-pointer shadow-sm group border-dashed"
+                      className="border border-border bg-card rounded-[32px] p-5 sm:p-10 text-center hover:bg-muted/30 transition-all cursor-pointer shadow-sm group border-dashed"
                       onClick={() => fileInputRef.current?.click()}
                     >
                       <PlusCircle className="h-10 w-10 text-primary mx-auto mb-4 opacity-40 group-hover:opacity-100 transition-opacity" />
-                      <p className="text-xl font-bold tracking-tight">Ingest Local Archive</p>
+                      <p className="text-xl font-bold tracking-tight">Choose a file</p>
                       <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest mt-2">
                         Max Size: 50MB
                       </p>
@@ -782,7 +768,7 @@ export function ResourceWorkspace({
                       <Loader2 className="h-5 w-5 animate-spin" />
                     ) : (
                       <>
-                        <FileCheck className="h-5 w-5" /> Execute Deployment
+                        <FileCheck className="h-5 w-5" /> Upload resource
                       </>
                     )}
                   </Button>
@@ -793,18 +779,6 @@ export function ResourceWorkspace({
         </div>
       ) : (
         <div className="max-w-6xl mx-auto space-y-10">
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.2em] text-[10px]">
-              <Database className="h-3.5 w-3.5" />
-              <span>Metadata Repository</span>
-            </div>
-            <h1 className="text-3xl sm:text-5xl font-black tracking-tighter italic font-serif">
-              Archive Manager
-            </h1>
-            <p className="text-muted-foreground font-medium max-w-xl">
-              Verify, edit, or delete uploaded resources.
-            </p>
-          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 p-1.5 bg-card border border-border rounded-2xl sm:rounded-[32px] shadow-sm">
             <Select
@@ -815,7 +789,7 @@ export function ResourceWorkspace({
               }}
             >
               <SelectTrigger className="h-14 rounded-[26px] border-none bg-transparent font-bold">
-                <SelectValue placeholder="Semester Node" />
+                <SelectValue placeholder="Semester" />
               </SelectTrigger>
               <SelectContent className="bg-card border-border rounded-2xl shadow-xl">
                 {visibleSemesters.map((sem) => (
@@ -831,7 +805,7 @@ export function ResourceWorkspace({
               disabled={!selectedSemester}
             >
               <SelectTrigger className="h-14 rounded-[26px] border-none bg-transparent font-bold">
-                <SelectValue placeholder="Subject entry" />
+                <SelectValue placeholder="Subject" />
               </SelectTrigger>
               <SelectContent className="bg-card border-border rounded-2xl shadow-xl">
                 {visibleSubjects.map((sub) => (

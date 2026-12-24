@@ -98,9 +98,15 @@ export function SubjectBooksTab({ books, onOpenBook }: SubjectBooksTabProps) {
                   </p>
                 </div>
                 {external ? (
-                  <ExternalLink className="h-4 w-4 text-muted-foreground shrink-0" />
+                  <span className="inline-flex items-center gap-1 rounded-md border border-primary/25 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary shrink-0">
+                    <span>Source</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </span>
                 ) : (
-                  <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                  <span className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary/70 px-2.5 py-1 text-[11px] font-semibold text-foreground shrink-0">
+                    <span>Open</span>
+                    <ChevronRight className="h-3 w-3" />
+                  </span>
                 )}
               </button>
             );
@@ -125,9 +131,9 @@ export function SubjectBooksTab({ books, onOpenBook }: SubjectBooksTabProps) {
             key={tab.key}
             type="button"
             onClick={() => setFilter(tab.key)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 border min-h-[34px] ${
+            className={`px-3.5 py-2 rounded-full text-xs font-semibold shrink-0 border min-h-[38px] transition-colors ${
               filter === tab.key
-                ? "bg-secondary text-secondary-foreground border-primary/40"
+                ? "bg-primary/14 text-primary border-primary/35"
                 : "bg-card text-muted-foreground border-border"
             }`}
           >

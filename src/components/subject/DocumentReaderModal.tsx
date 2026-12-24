@@ -68,7 +68,7 @@ export function DocumentReaderModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex items-center gap-2 min-w-0 min-h-[44px] text-sm font-semibold text-foreground"
+                className="inline-flex items-center gap-2 min-w-0 min-h-[40px] rounded-md px-2 -ml-1 text-sm font-semibold text-foreground hover:bg-muted transition-colors"
               >
                 <ArrowLeft className="h-4 w-4 shrink-0" />
                 <DialogTitle className="truncate text-sm font-semibold">
@@ -79,9 +79,10 @@ export function DocumentReaderModal({
                 type="button"
                 onClick={() => void openExternalUrl(file.url)}
                 aria-label="Open original source"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted"
+                className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 shrink-0 text-xs font-semibold text-foreground hover:border-primary/40 transition-colors"
               >
-                <ExternalLink className="h-4 w-4" />
+                <ExternalLink className="h-3.5 w-3.5" />
+                <span>Source</span>
               </button>
             </div>
 
@@ -102,9 +103,9 @@ export function DocumentReaderModal({
             </div>
 
             {/* Reading Position Bar (honest manual/local note) */}
-            <div className="border-t border-border bg-background px-4 py-2 shrink-0">
+            <div className="border-t border-border bg-background px-4 py-2 shrink-0 flex justify-center">
               {editingPos ? (
-                <div className="flex items-center gap-2">
+                <div className="flex w-full items-center gap-2">
                   <Input
                     value={positionInput}
                     onChange={(e) => setPositionInput(e.target.value)}
@@ -117,7 +118,7 @@ export function DocumentReaderModal({
                   <button
                     type="button"
                     onClick={handleSavePosition}
-                    className="px-3 h-9 rounded-md bg-primary text-primary-foreground text-xs font-semibold shrink-0"
+                    className="px-3.5 h-9 rounded-md bg-primary text-primary-foreground text-xs font-semibold shrink-0"
                   >
                     Save
                   </button>
@@ -126,23 +127,28 @@ export function DocumentReaderModal({
                 <button
                   type="button"
                   onClick={() => setEditingPos(true)}
-                  className="w-full text-center text-[11px] text-muted-foreground hover:text-foreground py-1"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-[11px] font-medium text-foreground hover:border-primary/40 transition-colors"
                 >
-                  {positionInput
-                    ? `Bookmark position: ${positionInput} (tap to edit)`
-                    : "Tap to save your page / slide position on this device"}
+                  <BookMarked className="h-3.5 w-3.5 text-primary" />
+                  <span>
+                    {positionInput
+                      ? `Bookmark position: ${positionInput} · Edit`
+                      : "Save page / slide position on this device"}
+                  </span>
                 </button>
               )}
             </div>
 
             {/* Bottom 4-Action Toolbar */}
             <div className="border-t border-border bg-card safe-area-inset-bottom shrink-0">
-              <div className="grid grid-cols-4 px-2 py-1.5">
+              <div className="grid grid-cols-4 gap-1.5 px-2.5 py-2">
                 <button
                   type="button"
                   onClick={onToggleSave}
-                  className={`flex flex-col items-center justify-center gap-1 min-h-[48px] text-[11px] font-medium ${
-                    saved ? "text-primary font-semibold" : "text-foreground"
+                  className={`flex flex-col items-center justify-center gap-1 rounded-md min-h-[48px] text-[11px] transition-colors ${
+                    saved
+                      ? "bg-primary/12 text-primary border border-primary/25 font-semibold"
+                      : "text-foreground font-medium hover:bg-muted/60"
                   }`}
                 >
                   <BookMarked className="h-[18px] w-[18px]" />
@@ -151,7 +157,7 @@ export function DocumentReaderModal({
                 <button
                   type="button"
                   onClick={onDownload}
-                  className="flex flex-col items-center justify-center gap-1 min-h-[48px] text-[11px] font-medium text-foreground"
+                  className="flex flex-col items-center justify-center gap-1 rounded-md min-h-[48px] text-[11px] font-medium text-foreground hover:bg-muted/60 transition-colors"
                 >
                   <Download className="h-[18px] w-[18px]" />
                   <span>Download</span>
@@ -159,7 +165,7 @@ export function DocumentReaderModal({
                 <button
                   type="button"
                   onClick={onShare}
-                  className="flex flex-col items-center justify-center gap-1 min-h-[48px] text-[11px] font-medium text-foreground"
+                  className="flex flex-col items-center justify-center gap-1 rounded-md min-h-[48px] text-[11px] font-medium text-foreground hover:bg-muted/60 transition-colors"
                 >
                   <Share2 className="h-[18px] w-[18px]" />
                   <span>Share</span>
@@ -167,7 +173,7 @@ export function DocumentReaderModal({
                 <button
                   type="button"
                   onClick={() => void openExternalUrl(file.url)}
-                  className="flex flex-col items-center justify-center gap-1 min-h-[48px] text-[11px] font-medium text-foreground"
+                  className="flex flex-col items-center justify-center gap-1 rounded-md min-h-[48px] text-[11px] font-medium text-foreground hover:bg-muted/60 transition-colors"
                 >
                   <ExternalLink className="h-[18px] w-[18px]" />
                   <span>Source</span>

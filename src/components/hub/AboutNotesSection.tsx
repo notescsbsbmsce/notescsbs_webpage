@@ -102,7 +102,7 @@ function AboutLinkGroup({
       <h2 className="px-1 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
         {title}
       </h2>
-      <div className="rounded-2xl bg-card border border-border/80 divide-y divide-border/60 overflow-hidden">
+      <div className="rounded-lg bg-card border border-border divide-y divide-border overflow-hidden">
         {items.map((item) => {
           const Icon = item.icon;
           const inner = (
@@ -145,9 +145,9 @@ export function AboutNotesSection() {
   return (
     <div className="space-y-5">
       {/* Brand Identity Card */}
-      <section className="p-5 rounded-2xl bg-card border border-border/80 space-y-3.5">
+      <section className="p-5 rounded-lg bg-card border border-border space-y-3.5">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-muted/60 border border-border/70 flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-lg bg-muted/60 border border-border flex items-center justify-center shrink-0">
             <BrandLogo className="h-8 w-8" />
           </div>
           <div>

@@ -156,10 +156,10 @@ export function MobileOnboarding({ semesters = [], onComplete }: MobileOnboardin
         <button
           type="button"
           onClick={() => setStep("welcome")}
-          className="inline-flex items-center gap-2 min-h-[44px] text-sm font-medium text-foreground"
+          className="inline-flex items-center gap-2 min-h-[40px] rounded-md border border-border bg-card px-3 text-xs font-semibold text-foreground hover:border-primary/40 transition-colors"
         >
-          <ArrowLeft className="h-4 w-4" />
-          <span>Setup</span>
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Back</span>
         </button>
 
         <div className="space-y-1.5">

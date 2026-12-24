@@ -117,18 +117,18 @@ export function NotificationBell() {
       </Button>
 
       {open && (
-        <div className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-[calc(4rem+env(safe-area-inset-top,0px))] sm:top-12 sm:w-96 z-50 rounded-2xl border border-border bg-card text-card-foreground shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-[calc(4rem+env(safe-area-inset-top,0px))] sm:top-12 sm:w-96 z-50 rounded-lg border border-border bg-card text-card-foreground shadow-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
           <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-muted/30">
             <div className="flex items-center gap-2">
               <Bell className="h-4 w-4 text-primary" />
-              <span className="text-xs font-black uppercase tracking-widest">Notifications</span>
+              <span className="text-xs font-bold uppercase tracking-wider">Notifications</span>
             </div>
             <div className="flex items-center gap-2">
               {unreadCount > 0 && (
                 <button
                   type="button"
                   onClick={handleMarkAllRead}
-                  className="text-[10px] font-bold text-primary hover:underline"
+                  className="rounded border border-border bg-card px-2 py-1 text-[11px] font-semibold text-primary hover:border-primary/40"
                 >
                   Mark read
                 </button>

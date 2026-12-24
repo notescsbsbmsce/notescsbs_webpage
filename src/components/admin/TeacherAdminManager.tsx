@@ -51,7 +51,6 @@ import {
   Shield,
   Trash2,
   UserPlus,
-  Users,
 } from "@/components/icons";
 
 interface AdminAccount {
@@ -678,18 +677,6 @@ export function TeacherAdminManager({
 
   return (
     <div className="max-w-6xl mx-auto space-y-10">
-      <div className="space-y-3">
-        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.2em] text-[10px]">
-          <Users className="h-3.5 w-3.5" />
-          <span>Super Admin Teacher Directory</span>
-        </div>
-        <h1 className="text-3xl sm:text-5xl font-black tracking-tighter italic font-serif">
-          Teachers &amp; Admins
-        </h1>
-        <p className="text-muted-foreground font-medium max-w-2xl">
-          Create teacher accounts with name, email, and password, view all teachers, edit their details, change their allotted subjects across semesters, and reset passwords.
-        </p>
-      </div>
 
       {/* Summary Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

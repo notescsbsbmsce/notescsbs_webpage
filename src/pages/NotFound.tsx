@@ -27,12 +27,12 @@ export default function NotFound({ status }: { status?: keyof typeof messages })
         <p className="border-b pb-4 text-sm font-semibold">Notes CSBS / {code === "offline" ? "Connection" : "Error " + code}</p>
         <h1 className="mt-8 text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1>
         <p className="my-6 max-w-lg text-lg leading-8 text-muted-foreground">{description}</p>
-        <div className="flex flex-wrap items-center gap-6">
+        <div className="flex flex-wrap items-center gap-3">
           {retry ? <button className={action} onClick={() => window.location.reload()}>Try again</button> :
             code === "401" ? <Link className={action} to="/auth">Sign in</Link> :
             <Link className={action} to="/courses">Browse courses</Link>}
-          <Link className="underline underline-offset-4" to="/">Home</Link>
-          <a className="underline underline-offset-4" href={"mailto:notescsbsbmsce@gmail.com?subject=Library%20issue%20" + code}>Report a problem</a>
+          <Link className="inline-flex min-h-12 items-center rounded-lg border border-border bg-card px-4 text-sm font-semibold hover:border-primary/40" to="/">Home</Link>
+          <a className="inline-flex min-h-12 items-center rounded-lg border border-border bg-card px-4 text-sm font-semibold hover:border-primary/40" href={"mailto:notescsbsbmsce@gmail.com?subject=Library%20issue%20" + code}>Report a problem</a>
         </div>
       </main>
       <Footer />

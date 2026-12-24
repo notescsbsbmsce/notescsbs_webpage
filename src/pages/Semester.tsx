@@ -10,6 +10,7 @@ import { fetchPublicSemesterById, fetchPublicSubjectsBySemester, normalizeSubjec
 import { APP_LIBRARY_EVENT, getSavedSubjects, toggleSavedSubject } from "@/lib/app-bookmarks";
 import { isAppCompanionMode } from "@/lib/app-mode";
 import { Header } from "@/components/Header";
+import { SubjectEmblem } from "@/components/subject/SubjectEmblem";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -106,7 +107,7 @@ const Semester = () => {
             </div>
             <RouterLink
               to="/courses"
-              className="text-xs font-semibold text-primary hover:underline mt-3 min-h-[36px] inline-flex items-center"
+              className="inline-flex items-center rounded-full border border-border bg-card px-3 min-h-[36px] text-xs font-semibold text-foreground hover:border-primary/40 shrink-0 mt-2 transition-colors"
             >
               All semesters
             </RouterLink>
@@ -147,15 +148,18 @@ const Semester = () => {
                   <RouterLink
                     key={sub.id}
                     to={`/subject/${sub.id}`}
-                    className="flex items-center justify-between gap-3 px-4 py-3.5 min-h-[60px] hover:bg-muted/50"
+                    className="flex items-center gap-3.5 px-3.5 py-3 min-h-[64px] hover:bg-muted/50 transition-colors"
                   >
-                    <div className="min-w-0">
+                    <SubjectEmblem name={sub.name} code={sub.code} mode={mode} size="sm" />
+                    <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-foreground truncate">{sub.name}</p>
                       <p className="text-[11px] text-muted-foreground">
                         {sub.code} · {mode === "integrated" ? "Theory + lab" : mode === "lab" ? "Lab" : "Theory"}
                       </p>
                     </div>
-                    <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-secondary/75 text-foreground/75">
+                      <ChevronRight className="h-4 w-4" />
+                    </span>
                   </RouterLink>
                 );
               })}
@@ -199,7 +203,7 @@ const Semester = () => {
             </div>
             <RouterLink
               to="/courses"
-              className="text-xs font-semibold text-primary hover:underline mt-3 min-h-[36px] inline-flex items-center"
+              className="inline-flex items-center rounded-full border border-border bg-card px-3 min-h-[36px] text-xs font-semibold text-foreground hover:border-primary/40 shrink-0 mt-2 transition-colors"
             >
               All semesters
             </RouterLink>
@@ -240,15 +244,18 @@ const Semester = () => {
                   <RouterLink
                     key={sub.id}
                     to={`/subject/${sub.id}`}
-                    className="flex items-center justify-between gap-3 px-4 py-3.5 min-h-[60px] hover:bg-muted/50"
+                    className="flex items-center gap-3.5 px-3.5 py-3 min-h-[64px] hover:bg-muted/50 transition-colors"
                   >
-                    <div className="min-w-0">
+                    <SubjectEmblem name={sub.name} code={sub.code} mode={mode} size="sm" />
+                    <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-foreground truncate">{sub.name}</p>
                       <p className="text-[11px] text-muted-foreground">
                         {sub.code} · {mode === "integrated" ? "Theory + lab" : mode === "lab" ? "Lab" : "Theory"}
                       </p>
                     </div>
-                    <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-secondary/75 text-foreground/75">
+                      <ChevronRight className="h-4 w-4" />
+                    </span>
                   </RouterLink>
                 );
               })}
@@ -312,7 +319,7 @@ const Semester = () => {
             </div>
             <RouterLink
               to="/courses"
-              className="text-xs font-semibold text-primary hover:underline mt-3 min-h-[36px] inline-flex items-center"
+              className="inline-flex items-center rounded-full border border-border bg-card px-3 min-h-[36px] text-xs font-semibold text-foreground hover:border-primary/40 shrink-0 mt-2 transition-colors"
             >
               All semesters
             </RouterLink>
@@ -353,15 +360,18 @@ const Semester = () => {
                   <RouterLink
                     key={sub.id}
                     to={`/subject/${sub.id}`}
-                    className="flex items-center justify-between gap-3 px-4 py-3.5 min-h-[60px] hover:bg-muted/50"
+                    className="flex items-center gap-3.5 px-3.5 py-3 min-h-[64px] hover:bg-muted/50 transition-colors"
                   >
-                    <div className="min-w-0">
+                    <SubjectEmblem name={sub.name} code={sub.code} mode={mode} size="sm" />
+                    <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-foreground truncate">{sub.name}</p>
                       <p className="text-[11px] text-muted-foreground">
                         {sub.code} · {mode === "integrated" ? "Theory + lab" : mode === "lab" ? "Lab" : "Theory"}
                       </p>
                     </div>
-                    <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-secondary/75 text-foreground/75">
+                      <ChevronRight className="h-4 w-4" />
+                    </span>
                   </RouterLink>
                 );
               })}
@@ -425,11 +435,11 @@ const Semester = () => {
         </div>
 
         {/* Hero Section */}
-        <header className="mb-8 sm:mb-12">
-          <h1 className="text-4xl sm:text-5xl md:text-8xl font-black mb-4 sm:mb-6 tracking-tighter text-foreground leading-[0.88]">
-            Semester <span className="italic font-serif text-primary">{semNumber}</span>
+        <header className="mb-8 sm:mb-10">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold mb-3 sm:mb-4 tracking-tight text-foreground leading-[1.05]">
+            Semester <span className="text-primary">{semNumber}</span>
           </h1>
-          <p className="text-sm sm:text-lg md:text-xl text-muted-foreground max-w-2xl font-serif italic opacity-80 leading-relaxed font-medium">
+          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl leading-relaxed">
             {isNativeApp ? "Academic Excellence. Curated BMSCE resources, verified by the council." : "Choose a subject for notes, labs and exam papers."}
           </p>
         </header>
@@ -503,13 +513,13 @@ const Semester = () => {
                 <p className="text-base font-bold text-foreground">No subjects match your current filter.</p>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="tonal"
                   size="sm"
                   onClick={() => {
                     setSubjectSearch("");
                     setSubjectFilter("all");
                   }}
-                  className="rounded-xl"
+                  className="rounded-md h-9 px-4"
                 >
                   Reset Filters
                 </Button>

@@ -44,7 +44,10 @@ export function SubjectLabsTab({ labs, onOpenLab }: SubjectLabsTabProps) {
                     {item.unit || `Task ${idx + 1}`} · Lab materials
                   </p>
                 </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                <span className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary/70 px-2.5 py-1 text-[11px] font-semibold text-foreground shrink-0">
+                  <span>Open</span>
+                  <ChevronRight className="h-3 w-3" />
+                </span>
               </button>
             ))}
           </div>
@@ -83,7 +86,10 @@ export function SubjectLabsTab({ labs, onOpenLab }: SubjectLabsTabProps) {
                     Manual, workflow and reference document
                   </p>
                 </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                <span className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary/70 px-2.5 py-1 text-[11px] font-semibold text-foreground shrink-0">
+                  <span>Open</span>
+                  <ChevronRight className="h-3 w-3" />
+                </span>
               </button>
             ))}
           </div>

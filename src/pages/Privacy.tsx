@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
+import { ArrowLeft } from "@/components/icons";
+import { isAppCompanionMode } from "@/lib/app-mode";
 import { analyticsAllowed, setAnalyticsAllowed } from "@/hooks/useAnalytics";
 
 const email = "notescsbsbmsce@gmail.com";
@@ -18,6 +20,8 @@ const sections = [
 
 export default function Privacy() {
   const { hash } = useLocation();
+  const navigate = useNavigate();
+  const appMode = isAppCompanionMode();
   const [allowed, setAllowed] = useState(analyticsAllowed);
   const [message, setMessage] = useState("");
   useEffect(() => {
@@ -34,16 +38,47 @@ export default function Privacy() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SEOHead title="Privacy policy | Notes CSBS" description="How Notes CSBS handles study preferences, subscriptions and usage data, and how to request deletion." canonicalPath="/privacy" />
-      <Header />
-      <main className="mx-auto max-w-5xl px-5 py-16">
-        <p className="text-sm text-muted-foreground">Notes CSBS · Updated 24 December 2026</p>
-        <h1 className="mt-3 text-4xl font-bold tracking-tight md:text-5xl">Privacy policy</h1>
-        <p className="mt-5 max-w-2xl leading-7">This notice covers the Notes CSBS website and Android app maintained by Tushar Jain and Team NOTESCSBS. You can browse public notes without an account, email subscription or optional page analytics.</p>
-        <div className="mt-10 grid items-start gap-10 border-t pt-8 md:grid-cols-[13rem_1fr]">
-          <nav aria-label="Privacy topics" className="grid text-sm md:sticky md:top-28">
-            {sections.map(([id, label]) => <a key={id} className="py-2 hover:underline" href={"#" + id}>{label}</a>)}
+      {appMode ? (
+        <header className="sticky top-0 z-40 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)]">
+          <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="inline-flex items-center gap-2 min-h-[40px] rounded-md border border-border bg-card px-3 text-xs font-semibold text-foreground hover:border-primary/40 transition-colors"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Back</span>
+            </button>
+            <span className="text-xs font-semibold text-muted-foreground">Privacy Policy</span>
+          </div>
+        </header>
+      ) : (
+        <Header />
+      )}
+      <main className={appMode ? "mx-auto max-w-2xl px-5 pt-5 pb-16" : "mx-auto max-w-5xl px-5 py-16"}>
+        <p className="text-xs sm:text-sm text-muted-foreground">Notes CSBS · Updated 24 December 2026</p>
+        <h1 className={appMode ? "mt-2 text-[28px] font-bold tracking-tight leading-tight" : "mt-3 text-4xl font-bold tracking-tight md:text-5xl"}>Privacy policy</h1>
+        <p className="mt-4 max-w-2xl text-sm sm:text-base leading-7 text-muted-foreground">This notice covers the Notes CSBS website and Android app maintained by Tushar Jain and Team NOTESCSBS. You can browse public notes without an account, email subscription or optional page analytics.</p>
+        <div className={appMode ? "mt-6 space-y-6 border-t border-border pt-5" : "mt-10 grid items-start gap-10 border-t pt-8 md:grid-cols-[13rem_1fr]"}>
+          <nav
+            aria-label="Privacy topics"
+            className={appMode ? "flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide" : "grid gap-1 text-sm md:sticky md:top-28"}
+          >
+            {sections.map(([id, label]) => (
+              <a
+                key={id}
+                className={
+                  appMode
+                    ? "px-3 py-1.5 rounded-full border border-border bg-card text-xs font-semibold text-foreground shrink-0 hover:border-primary/40"
+                    : "rounded-md px-2.5 py-2 text-muted-foreground hover:bg-muted/60 hover:text-foreground transition-colors"
+                }
+                href={"#" + id}
+              >
+                {label}
+              </a>
+            ))}
           </nav>
-          <div className="space-y-10 leading-7 [&_section]:scroll-mt-28 [&_section]:space-y-4 [&_h2]:text-2xl [&_h2]:font-semibold [&_a]:underline [&_a]:underline-offset-4">
+          <div className="space-y-8 text-sm sm:text-base leading-7 [&_section]:scroll-mt-24 [&_section]:space-y-3 [&_h2]:text-lg sm:[&_h2]:text-xl [&_h2]:font-bold">
             <section id="collection">
               <h2>Using the library</h2>
               <p><strong>Study tools.</strong> Your device can store your profile name, semester, study preferences, bookmarks, progress, last opened file, theme and cached material. Anyone sharing the same browser or device profile may see these items.</p>
@@ -78,10 +113,10 @@ export default function Privacy() {
             <section id="requests">
               <h2>Requests and grievances</h2>
               <p>Contact Tushar Jain and Team NOTESCSBS at <a className="break-all" href={"mailto:" + email}>{email}</a> for access, correction, deletion, withdrawal of consent, account closure or a complaint. Include the feature, approximate date and what you want changed. For email cancellation, write from the subscribed address.</p>
-              <div className="flex flex-wrap gap-5">
-                <a href={"mailto:" + email + "?subject=Unsubscribe"}>Unsubscribe</a>
-                <a href={"mailto:" + email + "?subject=Data%20or%20account%20deletion"}>Request deletion</a>
-                <a href={"mailto:" + email + "?subject=Privacy%20grievance"}>Raise a grievance</a>
+              <div className="flex flex-wrap gap-2.5 pt-1">
+                <a className="inline-flex items-center rounded-md border border-border bg-card px-3.5 min-h-[38px] text-xs font-semibold text-primary hover:border-primary/40" href={"mailto:" + email + "?subject=Unsubscribe"}>Unsubscribe</a>
+                <a className="inline-flex items-center rounded-md border border-border bg-card px-3.5 min-h-[38px] text-xs font-semibold text-primary hover:border-primary/40" href={"mailto:" + email + "?subject=Data%20or%20account%20deletion"}>Request deletion</a>
+                <a className="inline-flex items-center rounded-md border border-border bg-card px-3.5 min-h-[38px] text-xs font-semibold text-primary hover:border-primary/40" href={"mailto:" + email + "?subject=Privacy%20grievance"}>Raise a grievance</a>
               </div>
               <p>We may need to verify your connection to a record. Never send passwords, one-time codes or private push keys. Some records may be impossible to link to you or subject to required retention. If a concern remains unresolved, request further review or use remedies available under applicable law.</p>
             </section>

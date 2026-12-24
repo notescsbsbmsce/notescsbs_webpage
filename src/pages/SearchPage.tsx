@@ -11,11 +11,12 @@ import {
   fetchPublicSemesters,
   fetchPublicSubjectById,
   fetchPublicSubjectsBySemester,
+  normalizeSubjectMode,
   type Resource,
   type Semester,
   type Subject,
 } from "@/lib/public-rest";
-import { getSubjectMonogram } from "@/lib/app-mode";
+import { SubjectEmblem } from "@/components/subject/SubjectEmblem";
 import { getStudentProfile } from "@/lib/app-profile";
 import {
   ArrowLeft,
@@ -201,12 +202,12 @@ export default function SearchPage() {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-2 min-h-[44px] px-1 text-sm font-medium text-foreground"
+            className="inline-flex items-center gap-2 min-h-[40px] rounded-md border border-border bg-card px-3 text-xs font-semibold text-foreground hover:border-primary/40 transition-colors"
           >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Search</span>
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back</span>
           </button>
-          <span className="text-[11px] font-medium text-muted-foreground">
+          <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold text-secondary-foreground">
             {activeSem && semScope === "active" ? `Sem ${activeSem.order}` : "All semesters"}
           </span>
         </div>
@@ -245,10 +246,10 @@ export default function SearchPage() {
             <button
               type="button"
               onClick={() => setSemScope((prev) => (prev === "active" ? "all" : "active"))}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold border shrink-0 min-h-[34px] ${
+              className={`px-3.5 py-2 rounded-full text-xs font-semibold border shrink-0 min-h-[38px] transition-colors ${
                 semScope === "active"
-                  ? "bg-secondary text-secondary-foreground border-primary/40"
-                  : "bg-card text-muted-foreground border-border"
+                  ? "bg-primary/14 text-primary border-primary/35"
+                  : "bg-card text-muted-foreground border-border hover:text-foreground"
               }`}
             >
               {semScope === "active" ? `Sem ${activeSem.order}` : "All sems"}
@@ -267,10 +268,10 @@ export default function SearchPage() {
               key={t.key}
               type="button"
               onClick={() => setTypeFilter(t.key)}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold border shrink-0 min-h-[34px] ${
+              className={`px-3.5 py-2 rounded-full text-xs font-semibold border shrink-0 min-h-[38px] transition-colors ${
                 typeFilter === t.key
-                  ? "bg-secondary text-secondary-foreground border-primary/40"
-                  : "bg-card text-muted-foreground border-border"
+                  ? "bg-primary/14 text-primary border-primary/35"
+                  : "bg-card text-muted-foreground border-border hover:text-foreground"
               }`}
             >
               {t.label}
@@ -280,7 +281,7 @@ export default function SearchPage() {
             aria-label="Filter by unit"
             value={unitFilter}
             onChange={(e) => setUnitFilter(e.target.value)}
-            className="h-[34px] rounded-full border border-border bg-card px-3 text-xs font-semibold text-foreground shrink-0"
+            className="h-[38px] rounded-full border border-border bg-card px-3 text-xs font-semibold text-foreground shrink-0"
           >
             <option value="all">Unit</option>
             {["1", "2", "3", "4", "5"].map((u) => (
@@ -300,21 +301,14 @@ export default function SearchPage() {
             <div className="rounded-md border border-border bg-card divide-y divide-border overflow-hidden">
               {matchingSubjects.map((sub) => {
                 const semOrder = semesters.find((s) => s.id === sub.semester_id)?.order;
+                const mode = normalizeSubjectMode(sub);
                 return (
                   <Link
                     key={sub.id}
                     to={`/subject/${sub.id}`}
-                    className="flex items-center gap-3 px-3.5 py-3 min-h-[58px] hover:bg-muted/50 transition-colors"
+                    className="flex items-center gap-3 px-3.5 py-3 min-h-[62px] hover:bg-muted/50 transition-colors"
                   >
-                    <span
-                      style={{
-                        backgroundColor: "var(--tone-sage, #EAF2FE)",
-                        color: "var(--tone-sage-ink, #1D4ED8)",
-                      }}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded text-[11px] font-bold"
-                    >
-                      {getSubjectMonogram(sub.name, sub.code)}
-                    </span>
+                    <SubjectEmblem name={sub.name} code={sub.code} mode={mode} size="sm" />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-foreground truncate">
                         {sub.name}
@@ -324,7 +318,9 @@ export default function SearchPage() {
                         {semOrder ? ` · Semester ${semOrder}` : ""}
                       </p>
                     </div>
-                    <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-secondary/75 text-foreground/75">
+                      <ChevronRight className="h-4 w-4" />
+                    </span>
                   </Link>
                 );
               })}
@@ -381,7 +377,10 @@ export default function SearchPage() {
                       {r.year ? ` · ${r.year}` : ""}
                     </p>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                  <span className="inline-flex items-center gap-1 rounded-md border border-primary/25 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary shrink-0">
+                    <span>Open</span>
+                    <ChevronRight className="h-3 w-3" />
+                  </span>
                 </Link>
               ))}
             </div>
