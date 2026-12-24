@@ -20,7 +20,7 @@ try{
   assert.ok(invalid.isError);
   const call=async(name,args)=>{
     const result=await client.callTool({name,arguments:args});
-    assert.ok(!result.isError,result.content[0].text.slice(0,80));
+    assert.ok(!result.isError,result.content[0].text.slice(0,500));
     return JSON.parse(result.content[0].text);
   };
   const {results}=await call('search',{query:'ERP',types:['cie1','cie2','cie3'],year:2026});
@@ -44,6 +44,13 @@ try{
       if(!match)throw Error('Missing '+query+' '+type);
       const doc=await call('fetch',{id:match.id});
       const size=doc.pages?.reduce((n,p)=>n+p.text.length,0);
+      if(query==='DBMS'||query==='21CS31'&&type==='slides'){
+        assert.equal(doc.format,'PPTX');
+        assert.ok(size>100);
+        const more=await call('fetch',{id:match.id,page:6});
+        assert.equal(more.pages[0].page,6);
+        assert.ok(more.pages.some(p=>p.text.trim()));
+      }
       if(!size)throw Error('Empty '+query+' '+type);
       console.log(query,type,doc.format,size,'characters in first batch');
     }

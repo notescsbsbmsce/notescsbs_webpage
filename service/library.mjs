@@ -118,7 +118,7 @@ export function publicFile(raw,catalogue){
   try{u=new URL(raw)}catch{return null}
   if(u.protocol!=='https:'||u.username||u.password||u.port)return null;
   const doc=u.pathname.match(/^\/(document|presentation)\/d\/([\w-]{10,150})(?:\/|$)/);
-  if(u.hostname==='docs.google.com'&&doc)return 'https://docs.google.com/'+doc[1]+'/d/'+doc[2]+'/export?format=pdf';
+  if(u.hostname==='docs.google.com'&&doc)return 'https://docs.google.com/'+doc[1]+'/d/'+doc[2]+'/export?format='+(doc[1]==='presentation'?'pptx':'pdf');
   if(u.hostname==='drive.google.com'){
     const key=u.pathname.match(/^\/file\/d\/([\w-]+)/)?.[1]||u.searchParams.get('id');
     if(key&&/^[\w-]{10,150}$/.test(key))return 'https://drive.usercontent.google.com/download?export=download&id='+key;
@@ -147,15 +147,29 @@ export async function read({id,page=1},catalogue){
   const key=url+'#'+page;
   const hit=cache.get(key);
   if(hit&&hit.until>Date.now())return {...meta,...hit.value};
-  try{
-    const res=await download(url);
-    if(!res.ok||!res.body)throw Error();
-    const bytes=await limited(res.body,16*1024*1024);
-    const value=bytes.subarray(0,5).toString()==='%PDF-'?{format:'PDF',location:'page',...await extract(bytes,page)}:await otherDocument(bytes,page,res.headers.get('content-type')||'',url);
-    if(cache.size>=60)cache.delete(cache.keys().next().value);
-    cache.set(key,{value,until:Date.now()+300000});
-    return {...meta,...value};
-  }catch{return {...meta,error:'Cannot read this source. Check file format, public access and the 16 MiB limit. Do not infer the content.'}}
+  const sources=url.startsWith('https://docs.google.com/presentation/')?[url,url.replace('format=pptx','format=pdf')]:[url];
+  let error;
+  for(const source of sources){
+    let stage='download';
+    try{
+      const res=await download(source);
+      if(!res.ok||!res.body)throw Error('Source HTTP '+res.status);
+      const bytes=await limited(res.body,16*1024*1024);
+      stage='document';
+      const value=bytes.subarray(0,5).toString()==='%PDF-'?{format:'PDF',location:'page',...await extract(bytes,page)}:await otherDocument(bytes,page,res.headers.get('content-type')||'',url);
+      if(value.error && source!==sources.at(-1))continue;
+      if(cache.size>=60)cache.delete(cache.keys().next().value);
+      cache.set(key,{value,until:Date.now()+300000});
+      return {...meta,...value};
+    }catch(e){
+      // Avoid logging document contents, signed URLs or credentials.
+      console.warn('Study file failed',id,stage,e.name);
+      error=e.message==='Too large'?'File exceeds 16 MiB. Open the source directly.':
+        stage==='download'?'Source download failed. Check public access or retry.':
+        'Could not extract text. Check for an encrypted or damaged file and open the source.';
+    }
+  }
+  return {...meta,error};
 }
 export async function limited(stream,max){
   let size=0;const chunks=[];
@@ -167,7 +181,8 @@ export async function limited(stream,max){
   return Buffer.concat(chunks);
 }
 async function extract(bytes,start){
-  const {getDocument}=await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const {getResolvedPDFJS}=await import('unpdf');
+  const {getDocument}=await getResolvedPDFJS();
   const task=getDocument({data:new Uint8Array(bytes),isEvalSupported:false,useSystemFonts:false,verbosity:0});
   try{
     const doc=await task.promise;

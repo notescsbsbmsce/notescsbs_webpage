@@ -20,27 +20,48 @@ function officeParts(bytes){
     yauzl.fromBuffer(bytes,{lazyEntries:true},(err,zip)=>{
       if(err)return reject(err);
       const parts=new Map();
+      const order=[];
+      const targets=new Map();
       let total=0;
       const stop=e=>{zip.close();reject(e)};
       if(zip.entryCount>5000)return stop(Error("Archive too large"));
       zip.on("error",stop);
-      zip.on("end",()=>resolve(parts));
+      zip.on("end",()=>{
+        const ids=order.map(id=>targets.get(id));
+        // Follow internal slide IDs only. Never load external relationships.
+        if(ids.length && ids.length<=500 && new Set(ids).size===ids.length && ids.every(id=>parts.has(id))){
+          return resolve(new Map(ids.map((id,i)=>[i+1,parts.get(id)])));
+        }
+        resolve(parts);
+      });
       zip.on("entry",entry=>{
         const slide=entry.fileName.match(/^ppt\/slides\/slide(\d+)\.xml$/);
-        if(!slide&&entry.fileName!=="word/document.xml")return zip.readEntry();
+        const manifest=entry.fileName==="ppt/presentation.xml";
+        const rels=entry.fileName==="ppt/_rels/presentation.xml.rels";
+        if(!manifest&&!rels&&!slide&&entry.fileName!=="word/document.xml")return zip.readEntry();
         total+=entry.uncompressedSize;
         if(total>16*1024*1024||parts.size>=500)return stop(Error("Document too large"));
         zip.openReadStream(entry,(error,stream)=>{
           if(error)return stop(error);
           const output=[];
-          const parser=new SaxesParser();
+          const parser=new SaxesParser({xmlns:true});
           let active=false;
           parser.on("doctype",()=>{throw Error("Unsupported XML")});
-          parser.on("opentag",tag=>{active=tag.name==="a:t"||tag.name==="w:t"});
+          parser.on("opentag",tag=>{
+            if(manifest && tag.local==="sldId"){
+              const ref=Object.values(tag.attributes).find(a=>a.local==="id"&&a.prefix);
+              if(ref)order.push(ref.value);
+            }
+            if(rels && tag.local==="Relationship"){
+              const target=tag.attributes.Target?.value.match(/^(?:\/ppt\/)?slides\/slide(\d+)\.xml$/);
+              if(target && tag.attributes.TargetMode?.value!=="External")targets.set(tag.attributes.Id?.value,Number(target[1]));
+            }
+            active=tag.local==="t";
+          });
           parser.on("text",text=>{if(active)output.push(text)});
           parser.on("closetag",tag=>{
             active=false;
-            if(["w:p","a:p","w:br","a:br"].includes(tag.name))output.push("\n");
+            if(["p","br","tab","tc"].includes(tag.local))output.push("\n");
           });
           stream.setEncoding("utf8");
           stream.on("error",stop);
@@ -50,7 +71,7 @@ function officeParts(bytes){
           stream.on("end",()=>{
             try{
               parser.close();
-              parts.set(slide?Number(slide[1]):0,output.join(""));
+              if(!manifest&&!rels)parts.set(slide?Number(slide[1]):0,output.join(""));
               zip.readEntry();
             }catch(e){stop(e)}
           });
@@ -87,7 +108,7 @@ export async function otherDocument(bytes,start,contentType,url){
   if(bytes.readUInt16BE(0)===0x504b){
     const parts=await officeParts(bytes);
     if(parts.has(0))return batch(chunks(parts.get(0)),start,"DOCX","text block");
-    return batch([...parts].sort(([a],[b])=>a-b).map(([,text])=>text),start,"PPTX","slide file");
+    return batch([...parts].sort(([a],[b])=>a-b).map(([,text])=>text),start,"PPTX","slide");
   }
   if(bytes.subarray(0,8).toString("hex")==="d0cf11e0a1b11ae1"){
     return batch(oldSlides(bytes),start,"PPT","text block");
