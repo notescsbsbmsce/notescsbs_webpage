@@ -37,15 +37,14 @@ export function SubjectLabsTab({ labs, onOpenLab }: SubjectLabsTabProps) {
                   {String(idx + 1).padStart(2, "0")}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[14px] font-semibold text-foreground leading-snug truncate">
+                  <p className="text-[14px] font-semibold text-foreground leading-snug line-clamp-2">
                     {item.title}
                   </p>
                   <p className="text-[11px] text-muted-foreground truncate">
                     {item.unit || `Task ${idx + 1}`} · Lab materials
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary/70 px-2.5 py-1 text-[11px] font-semibold text-foreground shrink-0">
-                  <span>Open</span>
+                <span className="study-open"><span>Open</span>
                   <ChevronRight className="h-3 w-3" />
                 </span>
               </button>
@@ -79,15 +78,14 @@ export function SubjectLabsTab({ labs, onOpenLab }: SubjectLabsTabProps) {
                   <FlaskConical className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-foreground truncate">
+                  <p className="text-sm font-semibold text-foreground line-clamp-2">
                     {item.title}
                   </p>
                   <p className="text-[11px] text-muted-foreground">
                     Manual, workflow and reference document
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary/70 px-2.5 py-1 text-[11px] font-semibold text-foreground shrink-0">
-                  <span>Open</span>
+                <span className="study-open"><span>Open</span>
                   <ChevronRight className="h-3 w-3" />
                 </span>
               </button>

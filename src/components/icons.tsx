@@ -801,3 +801,43 @@ export const X = makeDuotoneSvg("X", () => (
 export const Zap = makeDuotoneSvg("Zap", () => (
   <path d="M13.3 2.8 4.8 13.2h6.4L9.7 21.2l9.5-10.4h-6.4l.5-8Z" fill="currentColor" fillOpacity="0.1" />
 ));
+
+/**
+ * Bespoke stacked exam booklet & stamped rubric SVG for Home Quick Access (PYQs).
+ */
+export const QuickPyqIcon = makeDuotoneSvg("QuickPyqIcon", () => (
+  <>
+    <path d="M8.5 3.2h8.2A2.3 2.3 0 0 1 19 5.5v11.3" strokeOpacity="0.45" />
+    <rect x="4.5" y="5.8" width="11.8" height="15" rx="2.4" fill="currentColor" fillOpacity="0.14" />
+    <path d="M7.6 10.2h5.6" />
+    <path d="M7.6 13.6h4.2" />
+    <circle cx="16.4" cy="17.2" r="4.2" fill="currentColor" fillOpacity="0.22" />
+    <polyline points="14.7 17.2 15.9 18.4 18.2 16" />
+  </>
+));
+
+/**
+ * Bespoke offline device-storage & archive arrow SVG for Home Quick Access (Downloads).
+ */
+export const QuickDownloadsIcon = makeDuotoneSvg("QuickDownloadsIcon", () => (
+  <>
+    <rect x="3.5" y="13.5" width="17" height="7" rx="2.4" fill="currentColor" fillOpacity="0.16" />
+    <path d="M12 3.4v8.8" />
+    <polyline points="8.2 8.8 12 12.6 15.8 8.8" />
+    <circle cx="16.8" cy="17" r="1.1" fill="currentColor" stroke="none" />
+    <line x1="7" y1="17" x2="11.5" y2="17" />
+  </>
+));
+
+/**
+ * Bespoke pinned circular bulletin SVG for Home Quick Access (Notices).
+ */
+export const QuickNoticeBoardIcon = makeDuotoneSvg("QuickNoticeBoardIcon", () => (
+  <>
+    <rect x="3.5" y="5.2" width="17" height="15" rx="2.8" fill="currentColor" fillOpacity="0.14" />
+    <circle cx="12" cy="4.2" r="1.6" fill="currentColor" />
+    <path d="M7.6 11h8.8" />
+    <path d="M7.6 14.8h6" />
+    <circle cx="16.6" cy="14.8" r="1.3" fill="currentColor" stroke="none" />
+  </>
+));

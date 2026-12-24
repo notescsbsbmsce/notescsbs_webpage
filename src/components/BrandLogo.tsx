@@ -8,11 +8,11 @@ interface BrandLogoProps {
 
 /**
  * NOTESCSBS geometric vector monogram ("NC").
- * Engineered on a 64x64 grid with uniform circular geometry, a clean true-alpha
- * mask gap between N and C, and theme-reactive ink/brand tokens (fill-foreground / fill-primary).
+ * Tight 48x48 optical crop centered around the NC glyphs so the mark holds
+ * balanced visual weight next to typography across app and web surfaces.
  */
 export const BrandLogo = memo<BrandLogoProps>(({
-  className = "h-9 w-9",
+  className = "h-8 w-8",
   size,
   title = "NOTESCSBS Logo",
 }) => {
@@ -21,7 +21,7 @@ export const BrandLogo = memo<BrandLogoProps>(({
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 64 64"
+      viewBox="8.5 7.5 48 48"
       width={size}
       height={size}
       fill="none"
@@ -57,5 +57,81 @@ export const BrandLogo = memo<BrandLogoProps>(({
     </svg>
   );
 });
+BrandLogo.displayName = "BrandLogo";
+
+interface BrandLockupProps {
+  variant?: "app" | "web" | "compact" | "portal";
+  className?: string;
+}
+
+/**
+ * Framed NC emblem + crisp balanced wordmark lockup for consistent brand presence
+ * in mobile app headers, desktop navbar, footer, and portal views.
+ */
+export const BrandLockup = memo<BrandLockupProps>(({
+  variant = "app",
+  className = "",
+}) => {
+  if (variant === "web") {
+    return (
+      <span className={`inline-flex items-center gap-2.5 shrink-0 ${className}`}>
+        <span className="cs-logo-badge flex h-10 w-10 items-center justify-center rounded-lg border shrink-0">
+          <BrandLogo className="h-6 w-6" />
+        </span>
+        <span className="text-[20px] sm:text-[22px] font-bold tracking-[-0.02em] leading-none">
+          Notes<span className="text-[var(--blue,#175bd5)]">CSBS</span>
+        </span>
+      </span>
+    );
+  }
+
+  if (variant === "compact") {
+    return (
+      <span className={`inline-flex items-center gap-2.5 shrink-0 ${className}`}>
+        <span className="flex h-8 w-8 items-center justify-center rounded-md border border-border bg-card shrink-0">
+          <BrandLogo className="h-5 w-5" />
+        </span>
+        <span className="text-[18px] font-bold tracking-tight leading-none text-foreground">
+          Notes<span className="text-primary">CSBS</span>
+        </span>
+      </span>
+    );
+  }
+
+  if (variant === "portal") {
+    return (
+      <span className={`inline-flex items-center gap-2.5 shrink-0 ${className}`}>
+        <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card shrink-0">
+          <BrandLogo className="h-6 w-6" />
+        </span>
+        <span className="flex flex-col">
+          <span className="font-bold text-foreground text-lg sm:text-xl leading-none tracking-tight">
+            NOTES<span className="text-primary">CSBS</span>
+          </span>
+          <span className="text-[10px] font-semibold text-muted-foreground leading-tight uppercase tracking-[0.16em] mt-1">
+            BMSCE Resources
+          </span>
+        </span>
+      </span>
+    );
+  }
+
+  return (
+    <span className={`inline-flex items-center gap-2.5 shrink-0 ${className}`}>
+      <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card shrink-0">
+        <BrandLogo className="h-[22px] w-[22px]" />
+      </span>
+      <span className="flex flex-col">
+        <span className="text-[16px] font-bold tracking-tight leading-none text-foreground">
+          Notes<span className="text-primary">CSBS</span>
+        </span>
+        <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground leading-none mt-1">
+          BMSCE Library
+        </span>
+      </span>
+    </span>
+  );
+});
+BrandLockup.displayName = "BrandLockup";
 
 BrandLogo.displayName = "BrandLogo";

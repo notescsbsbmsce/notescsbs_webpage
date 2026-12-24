@@ -660,7 +660,7 @@ export function ResourceWorkspace({
                   }`}
                   onClick={() => setUploadMode("link")}
                 >
-                  <Link className="h-4 w-4" /> Link Path
+                  <Link className="h-4 w-4" /> Resource link
                 </Button>
                 <Button
                   type="button"
@@ -672,7 +672,7 @@ export function ResourceWorkspace({
                   }`}
                   onClick={() => setUploadMode("file")}
                 >
-                  <Upload className="h-4 w-4" /> Core File
+                  <Upload className="h-4 w-4" /> Upload file
                 </Button>
               </div>
 

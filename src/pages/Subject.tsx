@@ -675,10 +675,7 @@ export default function Subject() {
                                 onClick={() => setPreviewFile({ id: res.id, type: res.type, url: res.file_url, title: res.title, unit: res.unit })}
                               >
                                 <span className="truncate pr-4 tracking-tight opacity-70 group-hover/item:opacity-100">{formatTitle(res.title)}</span>
-                                <div className="flex items-center gap-2 opacity-30 group-hover/item:opacity-100 transition-all font-serif italic text-xs">
-                                  <span>Review Asset</span>
-                                  <Eye className="h-4 w-4" />
-                                </div>
+                                <span className="study-open">Open <Eye size={16}/></span>
                               </button>
                             )) : (
                               <div className="p-8 rounded-[24px] bg-muted/10 border border-dashed border-border/60 flex flex-col items-center justify-center text-center gap-3 opacity-40">
@@ -729,9 +726,9 @@ export default function Subject() {
                             <h3 className="font-bold text-base sm:text-lg text-foreground group-hover:text-pink-500 transition-colors leading-snug">
                               {formatTitle(res.title)}
                             </h3>
-                            <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1.5">
+                            <p className="study-open mt-3">
                               <Eye className="h-3.5 w-3.5" />
-                              Click to open in viewer
+                              Open file
                             </p>
                           </div>
                         </button>
@@ -821,7 +818,7 @@ export default function Subject() {
                                       onClick={() => setPreviewFile({ id: res.id, type: res.type, url: res.file_url, title: res.title, unit: res.unit })}
                                     >
                                       <span className="truncate pr-4 tracking-tight">{formatTitle(res.title)}</span>
-                                      <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest opacity-40 group-hover/item:opacity-100 transition-opacity">
+                                      <div className="study-open">
                                         <span>{res.type.startsWith('cie') ? `CIE ${res.type.slice(3)}` : res.type.toUpperCase()}</span>
                                         <Eye className="h-4 w-4" />
                                       </div>
@@ -865,7 +862,7 @@ export default function Subject() {
                                 onClick={() => setPreviewFile({ id: res.id, type: res.type, url: res.file_url, title: res.title, unit: res.unit })}
                               >
                                 <span className="truncate text-xs">{formatTitle(res.title)}</span>
-                                <Eye className="h-4 w-4 shrink-0 opacity-50" />
+                                <span className="study-open">Open <Eye size={16}/></span>
                               </button>
                             ))}
                           </div>
@@ -899,7 +896,7 @@ export default function Subject() {
                           <h3 className="text-2xl font-black text-foreground mb-8 leading-tight tracking-tight">{title}</h3>
                           
                           <div className="mt-auto space-y-3">
-                            <div className="text-[10px] font-black text-muted-foreground uppercase tracking-widest border-b border-border/50 pb-3 mb-6">Digital Access ({group.length})</div>
+                            <div className="text-[10px] font-black text-muted-foreground uppercase tracking-widest border-b border-border/50 pb-3 mb-6">Files ({group.length})</div>
                             {group.map((res) => (
                               <button 
                                 key={res.id}
@@ -907,10 +904,7 @@ export default function Subject() {
                                 onClick={() => setPreviewFile({ id: res.id, type: res.type, url: res.file_url, title: res.title })}
                               >
                                 <span className="truncate pr-4 tracking-tight">{formatTitle(res.title)}</span>
-                                <div className="flex items-center gap-2 opacity-40 group-hover/item:opacity-100 transition-all">
-                                  <span className="text-[10px] uppercase font-black">Open</span>
-                                  <ExternalLink className="h-4 w-4" />
-                                </div>
+                                <span className="study-open">Open <Eye size={16}/></span>
                               </button>
                             ))}
                           </div>
@@ -957,10 +951,10 @@ export default function Subject() {
                 </DialogDescription>
                 <div className="hidden sm:flex items-center gap-3">
                   <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60 italic font-serif">
-                    {previewFile?.unit ? `Unit ${previewFile.unit.replace('Unit ', '')} Archival Asset` : 'Official Scholarly Asset'}
+                    {previewFile?.unit ? `Unit ${previewFile.unit.replace('Unit ', '')}` : 'Study resource'}
                   </span>
                   <span className="w-1 h-1 rounded-full bg-primary/20"></span>
-                  <span className="text-muted-foreground text-[9px] font-bold uppercase tracking-widest opacity-60">Verified Curated Master</span>
+                  <span className="text-muted-foreground text-[9px] font-bold uppercase tracking-widest opacity-60">File preview</span>
                 </div>
               </div>
             </div>

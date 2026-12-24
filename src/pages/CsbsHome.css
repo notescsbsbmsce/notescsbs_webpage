@@ -4,9 +4,9 @@
 .cs-nav,.cs-nav nav,.cs-logo,.cs-actions,.cs-actions a,.cs-title,.cs-title a,.cs-grid a,.cs-note{display:flex;align-items:center}
 .cs-nav,.cs-title,.cs-note{justify-content:space-between}
 .cs-nav{min-height:84px;border-bottom:1px solid var(--line)}
-.cs-logo{font-size:23px;font-weight:750;letter-spacing:-1px}
-.cs-logo span,.cs-title a,.cs-nav nav a:hover,.cs-note a:hover,.cs-note:hover time{color:var(--blue)}
-.cs-logo svg{margin-right:10px}
+.cs-logo{display:inline-flex;align-items:center}
+.cs-logo-badge{background:var(--tile);border-color:var(--line)}
+.cs-title a,.cs-nav nav a:hover,.cs-note a:hover,.cs-note:hover time{color:var(--blue)}
 .cs-nav nav{gap:clamp(20px,3vw,48px);font-size:15px;font-weight:500;color:var(--sub)}
 .cs-hero{display:grid;grid-template-columns:56% 44%;align-items:center;padding:clamp(44px,5vw,80px) 0}
 .cs-chip{width:105%;margin-left:-3%;pointer-events:none}
@@ -87,8 +87,7 @@ html:not(.app-companion) #root:has(.cs-nav) main a.bg-card:hover{border-color:va
 @media(max-width:920px){
   .cs-nav{width:92%;padding:0;min-height:68px;flex-wrap:nowrap}
   .cs-nav nav{display:none}
-  .cs-logo{font-size:20px}
-  .cs-logo svg{width:34px;margin-right:6px}
+  .cs-logo-badge{width:36px;height:36px}
   .cs-dock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;z-index:50;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;width:min(96%,510px);padding:6px;border-radius:21px;background:color-mix(in srgb,hsl(var(--background)) 94%,transparent);backdrop-filter:blur(20px);box-shadow:0 6px 30px #0003;border:1px solid hsl(var(--border));transform:translateX(-50%);transition:transform .28s cubic-bezier(.2,.7,.25,1),opacity .2s}
   .cs-dock[data-hidden=true]:not(:has(:focus-visible)){transform:translate(-50%,calc(125% + env(safe-area-inset-bottom,0px)));opacity:0;pointer-events:none}
   .cs-dock a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:54px;border-radius:15px;font:600 clamp(9px,2.65vw,12px) system-ui;color:hsl(var(--muted-foreground));transition:color .2s,background .2s}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { SEOHead } from "@/components/SEOHead";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -25,7 +26,12 @@ import {
   downloadResourceOffline,
   isExternalEmbedHost,
 } from "@/lib/app-downloads";
-import { getDriveDownloadUrl, normalizeSubjectMode } from "@/lib/public-rest";
+import {
+  fetchPublicSemesters,
+  getDriveDownloadUrl,
+  normalizeSubjectMode,
+  type Semester,
+} from "@/lib/public-rest";
 import { triggerNotificationPromptOnAction } from "@/lib/push-notifications";
 import { SubjectHeader } from "./SubjectHeader";
 import { SubjectNotesUnits } from "./SubjectNotesUnits";
@@ -71,6 +77,20 @@ export function SubjectCompanionView({
   const [completedUnits, setCompletedUnits] = useState<string[]>([]);
   const [completedResIds, setCompletedResIds] = useState<string[]>([]);
   const [, setLibraryVersion] = useState(0);
+
+  const { data: semesters = [] } = useQuery<Semester[]>({
+    queryKey: ["semesters"],
+    queryFn: fetchPublicSemesters,
+    staleTime: 1000 * 60 * 10,
+  });
+
+  const semesterLabel = useMemo(() => {
+    if (!subject) return "";
+    const matched = semesters.find((s) => s.id === subject.semester_id);
+    if (matched?.name) return matched.name;
+    if (matched?.order) return `Semester ${matched.order}`;
+    return `Semester ${subject.semester_id}`;
+  }, [semesters, subject]);
 
   const subjectMode = subject
     ? normalizeSubjectMode({
@@ -339,7 +359,7 @@ export function SubjectCompanionView({
       <SubjectHeader
         name={subject.name}
         code={subject.code}
-        semesterLabel={`Semester ${subject.semester_id}`}
+        semesterLabel={semesterLabel}
         mode={subjectMode}
         unitCount={5}
         activeTab={activeTab}
@@ -409,6 +429,7 @@ export function SubjectCompanionView({
           subjectId={subject.id}
           subjectName={subject.name}
           subjectCode={subject.code}
+          semesterLabel={semesterLabel}
           selectedUnitNum={activeUnitObj.unitNum}
           onSelectUnitNum={setSelectedUnitNum}
           items={activeUnitObj.items}

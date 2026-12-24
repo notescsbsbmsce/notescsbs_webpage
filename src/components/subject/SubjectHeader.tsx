@@ -44,7 +44,7 @@ export function SubjectHeader({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 min-h-[40px] rounded-md border border-border bg-card px-3 text-xs font-semibold text-foreground hover:border-primary/40 transition-colors"
+          className="inline-flex items-center gap-2 min-h-[44px] rounded-md border border-border bg-card px-3 text-xs font-semibold text-foreground hover:border-primary/40 transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back</span>
@@ -53,8 +53,9 @@ export function SubjectHeader({
         <button
           type="button"
           onClick={onToggleSave}
+          aria-pressed={saved}
           aria-label={saved ? "Remove subject bookmark" : "Save subject"}
-          className={`inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-md border text-xs font-semibold transition-colors ${
+          className={`inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-md border text-xs font-semibold transition-colors ${
             saved
               ? "border-primary/40 bg-primary/12 text-primary"
               : "border-border bg-card text-foreground hover:border-primary/40"
@@ -108,7 +109,7 @@ export function SubjectHeader({
                 type="button"
                 aria-selected={active}
                 onClick={() => onTabChange(tab.key)}
-                className={`relative pb-3 text-sm shrink-0 transition-colors min-h-[40px] ${
+                className={`relative pb-3 text-sm shrink-0 transition-colors min-h-[44px] ${
                   active
                     ? "font-bold text-foreground"
                     : "font-medium text-muted-foreground hover:text-foreground"

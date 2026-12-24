@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Dialog,
-  DialogContent,
+  DialogContent, DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -89,6 +89,7 @@ export function ExamPrepSheet({
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="w-screen max-w-none sm:max-w-lg h-[100dvh] sm:h-[88vh] p-0 gap-0 rounded-none sm:rounded-lg border-0 sm:border border-border bg-background flex flex-col overflow-hidden [&>button]:hidden">
+        <DialogDescription className="sr-only">Choose an exam date and units to add revision tasks to your planner.</DialogDescription>
         <div className="flex h-14 items-center px-4 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)] shrink-0">
           <button
             type="button"

@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Dialog,
-  DialogContent,
+  DialogContent, DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -437,32 +437,38 @@ export default function StudentHub() {
                 Community &amp; support
               </h2>
               <div className="rounded-md border border-border bg-card divide-y divide-border overflow-hidden">
-                <Link
-                  to="/contribute"
-                  className="flex items-center gap-3 px-3.5 py-3 min-h-[58px] hover:bg-muted/50"
-                >
-                  <span
-                    style={{
-                      backgroundColor: "var(--tone-sage, #EAF2FE)",
-                      color: "var(--tone-sage-ink, #1D4ED8)",
-                    }}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded"
+                {!appMode && (
+                  <Link
+                    to="/contribute"
+                    className="flex items-center gap-3 px-3.5 py-3 min-h-[58px] hover:bg-muted/50"
                   >
-                    <Upload className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-foreground">
-                      Contribute resources
-                    </p>
-                    <p className="text-[11px] text-muted-foreground">
-                      Submit useful notes or papers
-                    </p>
-                  </div>
-                  <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
-                </Link>
+                    <span
+                      style={{
+                        backgroundColor: "var(--tone-sage, #EAF2FE)",
+                        color: "var(--tone-sage-ink, #1D4ED8)",
+                      }}
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded"
+                    >
+                      <Upload className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-foreground">
+                        Contribute resources
+                      </p>
+                      <p className="text-[11px] text-muted-foreground">
+                        Submit useful notes or papers
+                      </p>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                  </Link>
+                )}
 
                 <a
-                  href="mailto:notescsbsbmsce@gmail.com?subject=App%20feedback%20or%20issue"
+                  href={`mailto:notescsbsbmsce@gmail.com?subject=${encodeURIComponent(
+                    `App feedback or issue (${semSubtitle})`
+                  )}&body=${encodeURIComponent(
+                    `Semester: ${semSubtitle}\n\nDescribe the issue or missing resource:\n`
+                  )}`}
                   className="flex items-center gap-3 px-3.5 py-3 min-h-[58px] hover:bg-muted/50"
                 >
                   <span
@@ -532,6 +538,7 @@ export default function StudentHub() {
       {/* Edit Name Dialog */}
       <Dialog open={nameDialogOpen} onOpenChange={setNameDialogOpen}>
         <DialogContent className="sm:max-w-sm rounded-lg border border-border bg-background p-5">
+          <DialogDescription className="sr-only">Choose the name shown on your device.</DialogDescription>
           <DialogHeader className="text-left">
             <DialogTitle className="text-lg font-bold">Display name</DialogTitle>
           </DialogHeader>
@@ -561,6 +568,7 @@ export default function StudentHub() {
       {/* Semester Picker Dialog */}
       <Dialog open={semDialogOpen} onOpenChange={setSemDialogOpen}>
         <DialogContent className="sm:max-w-sm rounded-lg border border-border bg-background p-5">
+          <DialogDescription className="sr-only">Choose the semester you are studying.</DialogDescription>
           <DialogHeader className="text-left">
             <DialogTitle className="text-lg font-bold">Select semester</DialogTitle>
           </DialogHeader>
@@ -599,6 +607,7 @@ export default function StudentHub() {
       {/* Email Registry Dialog */}
       <Dialog open={emailDialogOpen} onOpenChange={setEmailDialogOpen}>
         <DialogContent className="sm:max-w-sm rounded-lg border border-border bg-background p-5">
+          <DialogDescription className="sr-only">Enter your email address for resource updates.</DialogDescription>
           <DialogHeader className="text-left">
             <DialogTitle className="text-lg font-bold">Email updates</DialogTitle>
           </DialogHeader>
@@ -628,6 +637,7 @@ export default function StudentHub() {
       {/* Storage Management Dialog */}
       <Dialog open={storageDialogOpen} onOpenChange={setStorageDialogOpen}>
         <DialogContent className="sm:max-w-sm rounded-lg border border-border bg-background p-5 space-y-4">
+          <DialogDescription className="sr-only">Refresh the catalog or remove downloaded files from this device.</DialogDescription>
           <DialogHeader className="text-left">
             <DialogTitle className="text-lg font-bold">Offline storage &amp; cache</DialogTitle>
           </DialogHeader>

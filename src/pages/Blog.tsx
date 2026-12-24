@@ -85,8 +85,7 @@ export default function Blog() {
                       <p className="text-[11px] text-muted-foreground">Semester {i + 1}</p>
                     </div>
                   </div>
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-secondary/75 text-foreground/75">
-                    <ChevronRight className="h-4 w-4" />
+                  <span className="study-go"><ChevronRight className="h-4 w-4" />
                   </span>
                 </Link>
               ))}

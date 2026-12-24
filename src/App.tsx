@@ -267,7 +267,7 @@ const App = () => (
             <Route path="/saved" element={<Suspense fallback={<PageLoader />}><SavedLibrary /></Suspense>} />
             <Route path="/search" element={<Suspense fallback={<PageLoader />}><SearchPage /></Suspense>} />
             <Route path="/planner" element={<Suspense fallback={<PageLoader />}><Planner /></Suspense>} />
-            <Route path="/contribute" element={<Suspense fallback={<PageLoader />}><Contribute /></Suspense>} />
+            <Route path="/contribute" element={isAppCompanionMode() ? <Navigate replace to="/" /> : <Suspense fallback={<PageLoader />}><Contribute /></Suspense>} />
             <Route path="/hub" element={<Suspense fallback={<PageLoader />}><StudentHub /></Suspense>} />
             <Route path="/account" element={<Navigate to="/hub" replace />} />
             <Route path="/settings" element={<Navigate to="/hub" replace />} />

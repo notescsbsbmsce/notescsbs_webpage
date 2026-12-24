@@ -299,7 +299,7 @@ const NoticeBoard = () => {
                           <div className="pt-1">
                             <Link
                               to={dest}
-                              className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-primary/12 px-3.5 min-h-[38px] text-xs font-semibold text-primary hover:bg-primary/20 active:scale-[0.985] transition-all"
+                              className="study-open"
                             >
                               <span>Open resource</span>
                               <ArrowRight className="h-3.5 w-3.5" />

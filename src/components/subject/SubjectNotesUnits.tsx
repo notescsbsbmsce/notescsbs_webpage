@@ -1,9 +1,8 @@
-import { Link } from "react-router-dom";
 import { Check, ChevronRight, Download } from "@/components/icons";
 import type { SubjectResource } from "./types";
 
 interface SubjectNotesUnitsProps {
-  subjectId: number;
+  subjectId?: number;
   unitGroups: { unitNum: number; label: string; items: SubjectResource[] }[];
   completedUnits: string[];
   hasLastOpenedInUnit: (unitLabel: string) => boolean;
@@ -16,7 +15,6 @@ interface SubjectNotesUnitsProps {
  * Progress is 100% manually controlled by the student - never auto-inferred from opening files.
  */
 export function SubjectNotesUnits({
-  subjectId,
   unitGroups,
   completedUnits,
   hasLastOpenedInUnit,
@@ -86,7 +84,7 @@ export function SubjectNotesUnits({
                   <p className="text-[14px] font-semibold text-foreground leading-tight">
                     {group.label}
                   </p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
+                  <p className="text-xs text-muted-foreground mt-0.5 leading-snug break-words">
                     {subtitle}
                   </p>
                 </div>
@@ -98,7 +96,7 @@ export function SubjectNotesUnits({
                     <Check className="h-3.5 w-3.5" />
                   </span>
                 ) : (
-                  <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                  <span className="study-open">Open <ChevronRight className="h-4 w-4" /></span>
                 )}
               </button>
             );
@@ -107,8 +105,8 @@ export function SubjectNotesUnits({
       </section>
 
       {/* Quiet Utility Actions */}
-      <div className="space-y-2.5 pt-1">
-        {totalResources > 0 && (
+      {totalResources > 0 && (
+        <div className="pt-1">
           <button
             type="button"
             onClick={onDownloadAvailable}
@@ -117,15 +115,8 @@ export function SubjectNotesUnits({
             <Download className="h-4 w-4" />
             <span>Download available unit notes</span>
           </button>
-        )}
-
-        <Link
-          to={`/contribute?subject=${subjectId}`}
-          className="w-full flex items-center justify-center gap-2 rounded-md border border-border bg-card px-4 py-2.5 min-h-[42px] text-xs font-semibold text-foreground hover:border-primary/40 active:scale-[0.99] transition-all"
-        >
-          <span>Missing a unit? Contribute or request material</span>
-        </Link>
-      </div>
+        </div>
+      )}
     </div>
   );
 }

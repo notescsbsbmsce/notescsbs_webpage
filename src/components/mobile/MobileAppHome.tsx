@@ -27,7 +27,7 @@ import { MobileOnboarding } from "@/components/mobile/MobileOnboarding";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
-  DialogContent,
+  DialogContent, DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -38,9 +38,10 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
-  Download,
-  FileText,
   Plus,
+  QuickDownloadsIcon,
+  QuickNoticeBoardIcon,
+  QuickPyqIcon,
 } from "@/components/icons";
 
 interface MobileAppHomeProps {
@@ -170,7 +171,7 @@ export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppH
         <button
           type="button"
           onClick={() => setSemPickerOpen(true)}
-          className="inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold text-secondary-foreground border border-border/70 shrink-0 min-h-[36px] mt-3"
+          className="inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold text-secondary-foreground border border-border/70 shrink-0 min-h-[44px] mt-3"
         >
           <span>{semShortLabel}</span>
           <ChevronDown className="h-3.5 w-3.5" />
@@ -207,13 +208,10 @@ export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppH
               <BookOpen className="h-5 w-5 opacity-80 shrink-0 mt-0.5" />
             </div>
 
-            <div className="h-[3px] w-full rounded-full bg-primary-foreground/20 overflow-hidden">
-              <div className="h-full w-1/3 rounded-full bg-primary-foreground/75" />
-            </div>
 
             <div className="flex items-center justify-between text-xs">
               <span className="opacity-85">{formatRelativeOpened(lastFile.openedAt)}</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-foreground/15 border border-primary-foreground/25 px-3 py-1.5 text-xs font-semibold">
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-white text-blue-800 px-4 min-h-11 text-sm font-semibold">
                 Resume
                 <ArrowRight className="h-3.5 w-3.5" />
               </span>
@@ -240,7 +238,7 @@ export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppH
               <BookOpen className="h-5 w-5 opacity-80 shrink-0 mt-0.5" />
             </div>
             <div className="pt-1">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-foreground/15 border border-primary-foreground/25 px-3 py-1.5 text-xs font-semibold">
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-white text-blue-800 px-4 min-h-11 text-sm font-semibold">
                 <span>Open subjects</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </span>
@@ -286,15 +284,14 @@ export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppH
                 >
                   <SubjectEmblem name={sub.name} code={sub.code} mode={mode} size="sm" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[14px] font-semibold text-foreground truncate leading-snug">
+                    <p className="text-[14px] font-semibold text-foreground line-clamp-2 leading-snug">
                       {sub.name}
                     </p>
                     <p className="text-[11px] text-muted-foreground truncate">
                       {sub.code} · {modeLabel}
                     </p>
                   </div>
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-secondary/75 text-foreground/75">
-                    <ChevronRight className="h-4 w-4" />
+                  <span className="study-go"><ChevronRight className="h-4 w-4" />
                   </span>
                 </Link>
               );
@@ -353,7 +350,7 @@ export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppH
                 Personal study reminder{nextTask.reminderTime ? ` · ${nextTask.reminderTime}` : ""}
               </p>
             </div>
-            <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+            <span className="study-go"><ChevronRight className="h-4 w-4" /></span>
           </Link>
         ) : (
           <Link
@@ -372,30 +369,35 @@ export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppH
         <div className="grid grid-cols-3 gap-2.5">
           <Link
             to="/search?type=pyq"
-            className="flex flex-col items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-2 py-3 min-h-[76px] text-xs font-semibold text-foreground hover:border-primary/40 active:scale-[0.98] transition-all"
+            className="flex flex-col items-center justify-center gap-2 rounded-lg border border-border bg-card px-2 py-3.5 min-h-[84px] text-xs font-semibold text-foreground hover:border-primary/40 active:scale-[0.98] transition-all"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/12 text-primary border border-primary/20">
-              <FileText className="h-4 w-4" />
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg border bg-amber-500/12 text-amber-600 border-amber-500/25 dark:bg-amber-400/14 dark:text-amber-300 dark:border-amber-400/25">
+              <QuickPyqIcon className="h-5 w-5" />
             </span>
             <span>PYQs</span>
           </Link>
           <Link
             to="/saved?tab=downloads"
-            className="flex flex-col items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-2 py-3 min-h-[76px] text-xs font-semibold text-foreground hover:border-primary/40 active:scale-[0.98] transition-all"
+            className="flex flex-col items-center justify-center gap-2 rounded-lg border border-border bg-card px-2 py-3.5 min-h-[84px] text-xs font-semibold text-foreground hover:border-primary/40 active:scale-[0.98] transition-all"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/12 text-primary border border-primary/20">
-              <Download className="h-4 w-4" />
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg border bg-emerald-500/12 text-emerald-700 border-emerald-500/25 dark:bg-emerald-400/14 dark:text-emerald-300 dark:border-emerald-400/25">
+              <QuickDownloadsIcon className="h-5 w-5" />
             </span>
             <span>Downloads</span>
           </Link>
           <Link
             to="/notices"
-            className="flex flex-col items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-2 py-3 min-h-[76px] text-xs font-semibold text-foreground hover:border-primary/40 active:scale-[0.98] transition-all"
+            className="flex flex-col items-center justify-center gap-2 rounded-lg border border-border bg-card px-2 py-3.5 min-h-[84px] text-xs font-semibold text-foreground hover:border-primary/40 active:scale-[0.98] transition-all"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/12 text-primary border border-primary/20">
-              <Bell className="h-4 w-4" />
+            <span className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-primary/25 bg-primary/12 text-primary">
+              <QuickNoticeBoardIcon className="h-5 w-5" />
+              {notices.length > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">
+                  {notices.length > 9 ? "9+" : notices.length}
+                </span>
+              )}
             </span>
-            <span>Notices{notices.length > 0 ? ` (${notices.length})` : ""}</span>
+            <span>Notices</span>
           </Link>
         </div>
       </section>
@@ -403,6 +405,7 @@ export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppH
       {/* Semester Switcher Dialog */}
       <Dialog open={semPickerOpen} onOpenChange={setSemPickerOpen}>
         <DialogContent className="sm:max-w-sm rounded-lg border border-border bg-background p-5">
+          <DialogDescription className="sr-only">Choose the semester to show on your home screen.</DialogDescription>
           <DialogHeader className="text-left">
             <DialogTitle className="text-lg font-bold">Select your semester</DialogTitle>
           </DialogHeader>

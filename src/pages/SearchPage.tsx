@@ -310,7 +310,7 @@ export default function SearchPage() {
                   >
                     <SubjectEmblem name={sub.name} code={sub.code} mode={mode} size="sm" />
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-foreground truncate">
+                      <p className="text-sm font-semibold text-foreground line-clamp-2">
                         {sub.name}
                       </p>
                       <p className="text-[11px] text-muted-foreground">
@@ -318,8 +318,7 @@ export default function SearchPage() {
                         {semOrder ? ` · Semester ${semOrder}` : ""}
                       </p>
                     </div>
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-secondary/75 text-foreground/75">
-                      <ChevronRight className="h-4 w-4" />
+                    <span className="study-go"><ChevronRight className="h-4 w-4" />
                     </span>
                   </Link>
                 );
@@ -368,7 +367,7 @@ export default function SearchPage() {
                     <FileText className="h-4 w-4" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-foreground truncate">
+                    <p className="text-sm font-semibold text-foreground line-clamp-2">
                       {r.title}
                     </p>
                     <p className="text-[11px] text-muted-foreground truncate">
@@ -377,8 +376,7 @@ export default function SearchPage() {
                       {r.year ? ` · ${r.year}` : ""}
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1 rounded-md border border-primary/25 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary shrink-0">
-                    <span>Open</span>
+                  <span className="study-open"><span>Open</span>
                     <ChevronRight className="h-3 w-3" />
                   </span>
                 </Link>

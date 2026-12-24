@@ -1,3 +1,4 @@
+import { SubjectEmblem } from "@/components/subject/SubjectEmblem";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Header } from "@/components/Header";
@@ -7,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
-  DialogContent,
+  DialogContent, DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -305,19 +306,20 @@ export default function SavedLibrary() {
                       key={sub.id}
                       className="flex items-center gap-3 px-3.5 py-3 min-h-[56px]"
                     >
-                      <Link to={`/subject/${sub.id}`} className="min-w-0 flex-1">
+                      <Link to={`/subject/${sub.id}`} className="min-w-0 flex-1 flex gap-3 items-center min-h-11">
+                        <SubjectEmblem name={sub.name} code={sub.code}/><div className="min-w-0">
                         <p className="text-sm font-semibold text-foreground truncate">
                           {sub.name}
                         </p>
                         <p className="text-[11px] text-muted-foreground">
                           {sub.code} · Subject shortcut
-                        </p>
+                        </p></div>
                       </Link>
                       <button
                         type="button"
                         onClick={() => toggleSavedSubject(sub)}
                         aria-label="Remove bookmark"
-                        className="p-2 text-primary"
+                        className="p-3 text-primary"
                       >
                         <BookMarked className="h-4 w-4" />
                       </button>
@@ -669,6 +671,7 @@ export default function SavedLibrary() {
 
       <Dialog open={newColOpen} onOpenChange={setNewColOpen}>
         <DialogContent className="sm:max-w-sm rounded-lg border border-border bg-background p-5">
+          <DialogDescription className="sr-only">Name the collection for your saved resources.</DialogDescription>
           <DialogHeader className="text-left">
             <DialogTitle className="text-lg font-bold">New collection</DialogTitle>
           </DialogHeader>
@@ -690,6 +693,7 @@ export default function SavedLibrary() {
 
       <Dialog open={Boolean(assignResource)} onOpenChange={(o) => !o && setAssignResource(null)}>
         <DialogContent className="sm:max-w-sm rounded-lg border border-border bg-background p-5">
+          <DialogDescription className="sr-only">Choose a collection for this resource.</DialogDescription>
           <DialogHeader className="text-left">
             <DialogTitle className="text-lg font-bold">Add to collection</DialogTitle>
           </DialogHeader>

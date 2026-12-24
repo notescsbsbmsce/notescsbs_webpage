@@ -2,6 +2,9 @@ import { memo } from "react";
 import type { SubjectMode } from "@/lib/public-rest";
 
 export type SubjectDomain =
+  | "finance"
+  | "security"
+  | "analytics"
   | "algorithms"
   | "networks"
   | "database"
@@ -19,54 +22,57 @@ interface DomainVisual {
 }
 
 const DOMAIN_VISUALS: Record<SubjectDomain, DomainVisual> = {
+  finance: { label: "Finance", toneClass: "bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border-emerald-500/30" },
+  security: { label: "Security", toneClass: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/30" },
+  analytics: { label: "Data analysis", toneClass: "bg-cyan-500/10 text-cyan-800 dark:text-cyan-300 border-cyan-500/30" },
   algorithms: {
     toneClass:
-      "bg-blue-500/12 text-blue-600 border-blue-500/25 dark:bg-blue-400/14 dark:text-blue-400 dark:border-blue-400/25",
+      "bg-blue-500/10 text-blue-600 border-blue-500/25 dark:bg-blue-400/10 dark:text-blue-400 dark:border-blue-400/25",
     label: "Algorithms",
   },
   networks: {
     toneClass:
-      "bg-indigo-500/12 text-indigo-600 border-indigo-500/25 dark:bg-indigo-400/14 dark:text-indigo-400 dark:border-indigo-400/25",
+      "bg-indigo-500/10 text-indigo-600 border-indigo-500/25 dark:bg-indigo-400/10 dark:text-indigo-400 dark:border-indigo-400/25",
     label: "Networks",
   },
   database: {
     toneClass:
-      "bg-teal-500/12 text-teal-700 border-teal-500/25 dark:bg-teal-400/14 dark:text-teal-300 dark:border-teal-400/25",
+      "bg-teal-500/10 text-teal-700 border-teal-500/25 dark:bg-teal-400/10 dark:text-teal-300 dark:border-teal-400/25",
     label: "Data & DB",
   },
   ai: {
     toneClass:
-      "bg-violet-500/12 text-violet-600 border-violet-500/25 dark:bg-violet-400/14 dark:text-violet-300 dark:border-violet-400/25",
+      "bg-violet-500/10 text-violet-600 border-violet-500/25 dark:bg-violet-400/10 dark:text-violet-300 dark:border-violet-400/25",
     label: "AI & ML",
   },
   systems: {
     toneClass:
-      "bg-slate-500/12 text-slate-700 border-slate-500/25 dark:bg-slate-400/14 dark:text-slate-300 dark:border-slate-400/25",
+      "bg-slate-500/10 text-slate-700 border-slate-500/25 dark:bg-slate-400/10 dark:text-slate-300 dark:border-slate-400/25",
     label: "Systems",
   },
   software: {
     toneClass:
-      "bg-sky-500/12 text-sky-700 border-sky-500/25 dark:bg-sky-400/14 dark:text-sky-300 dark:border-sky-400/25",
+      "bg-sky-500/10 text-sky-700 border-sky-500/25 dark:bg-sky-400/10 dark:text-sky-300 dark:border-sky-400/25",
     label: "Software",
   },
   business: {
     toneClass:
-      "bg-amber-500/12 text-amber-700 border-amber-500/25 dark:bg-amber-400/14 dark:text-amber-300 dark:border-amber-400/25",
+      "bg-amber-500/10 text-amber-700 border-amber-500/25 dark:bg-amber-400/10 dark:text-amber-300 dark:border-amber-400/25",
     label: "Business",
   },
   math: {
     toneClass:
-      "bg-emerald-500/12 text-emerald-700 border-emerald-500/25 dark:bg-emerald-400/14 dark:text-emerald-300 dark:border-emerald-400/25",
+      "bg-emerald-500/10 text-emerald-700 border-emerald-500/25 dark:bg-emerald-400/10 dark:text-emerald-300 dark:border-emerald-400/25",
     label: "Mathematics",
   },
   lab: {
     toneClass:
-      "bg-orange-500/12 text-orange-700 border-orange-500/25 dark:bg-orange-400/14 dark:text-orange-300 dark:border-orange-400/25",
+      "bg-orange-500/10 text-orange-700 border-orange-500/25 dark:bg-orange-400/10 dark:text-orange-300 dark:border-orange-400/25",
     label: "Laboratory",
   },
   humanities: {
     toneClass:
-      "bg-primary/10 text-primary border-primary/25 dark:bg-primary/14 dark:text-primary dark:border-primary/25",
+      "bg-primary/10 text-primary border-primary/25 dark:bg-primary/10 dark:text-primary dark:border-primary/25",
     label: "Core",
   },
 };
@@ -81,6 +87,9 @@ export function classifySubjectDomain(
   if (mode === "lab" || /\blab(?:oratory)?\b/.test(hay)) {
     return "lab";
   }
+  if (/security|cyber|cryptograph/.test(hay)) return "security";
+  if (/accounting|financ|banking|economics|costing/.test(hay)) return "finance";
+  if (/analytics|visuali[sz]ation|data science|business intelligence/.test(hay)) return "analytics";
   if (/machine learning|artificial intelligence|\bai\b|\bml\b|neural|deep learning|nlp|cognitive/.test(hay)) {
     return "ai";
   }
@@ -102,7 +111,7 @@ export function classifySubjectDomain(
   if (/math|discrete|probability|statistics|linear|calculus|computational|numerical|graph theory/.test(hay)) {
     return "math";
   }
-  if (/software|java|python|web|object oriented|oops|programming|\bc\+\+\b|full stack|devops|se\b|testing/.test(hay)) {
+  if (/software|java|python|web|object oriented|oops|programming|\bc\+\+|full stack|devops|\bse\b|testing/.test(hay)) {
     return "software";
   }
   return "humanities";
@@ -121,6 +130,21 @@ function DomainVector({ domain, className }: { domain: SubjectDomain; className:
   };
 
   switch (domain) {
+    case "finance":
+      return <svg {...common}>
+        <path d="M2 9l10-6 10 6H2Z" fill="currentColor" fillOpacity=".18"/>
+        <path d="M5 12v5m5-5v5m4-5v5m5-5v5M3 20h18"/>
+      </svg>;
+    case "security":
+      return <svg {...common}>
+        <path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z" fill="currentColor" fillOpacity=".16"/>
+        <circle cx="12" cy="10" r="2"/><path d="M12 12v4"/>
+      </svg>;
+    case "analytics":
+      return <svg {...common}>
+        <path d="M3 4v16h18M6 14l5-6 4 4 6-8"/>
+        <path d="M7 18v-2m5 2v-5m5 5v-4" opacity=".55"/>
+      </svg>;
     case "algorithms":
       return (
         <svg {...common}>
@@ -235,13 +259,13 @@ export const SubjectEmblem = memo<SubjectEmblemProps>(
 
     const sizeClasses =
       size === "lg"
-        ? "h-11 w-11 rounded-lg"
+        ? "h-12 w-12 rounded-2xl"
         : size === "md"
           ? "h-10 w-10 rounded-lg"
-          : "h-9 w-9 rounded-md";
+          : "h-10 w-10 rounded-xl";
 
     const iconSize =
-      size === "lg" ? "h-5 w-5" : size === "md" ? "h-[19px] w-[19px]" : "h-[18px] w-[18px]";
+      size === "lg" ? "h-7 w-7" : "h-[22px] w-[22px]";
 
     return (
       <span
@@ -276,16 +300,16 @@ export const FileFormatTile = memo<FileFormatTileProps>(({ tag }) => {
     "bg-secondary/80 text-foreground border-border";
   if (upper === "PDF") {
     badgeClass =
-      "bg-rose-500/12 text-rose-600 border-rose-500/25 dark:bg-rose-400/14 dark:text-rose-300 dark:border-rose-400/25";
+      "bg-rose-500/10 text-rose-600 border-rose-500/25 dark:bg-rose-400/10 dark:text-rose-300 dark:border-rose-400/25";
   } else if (upper === "SLIDES" || upper === "PPTX" || upper === "PPT") {
     badgeClass =
-      "bg-amber-500/12 text-amber-700 border-amber-500/25 dark:bg-amber-400/14 dark:text-amber-300 dark:border-amber-400/25";
+      "bg-amber-500/10 text-amber-700 border-amber-500/25 dark:bg-amber-400/10 dark:text-amber-300 dark:border-amber-400/25";
   } else if (upper === "SHEET" || upper === "XLSX") {
     badgeClass =
-      "bg-emerald-500/12 text-emerald-700 border-emerald-500/25 dark:bg-emerald-400/14 dark:text-emerald-300 dark:border-emerald-400/25";
+      "bg-emerald-500/10 text-emerald-700 border-emerald-500/25 dark:bg-emerald-400/10 dark:text-emerald-300 dark:border-emerald-400/25";
   } else if (upper === "DRIVE" || upper === "LINK") {
     badgeClass =
-      "bg-blue-500/12 text-blue-600 border-blue-500/25 dark:bg-blue-400/14 dark:text-blue-300 dark:border-blue-400/25";
+      "bg-blue-500/10 text-blue-600 border-blue-500/25 dark:bg-blue-400/10 dark:text-blue-300 dark:border-blue-400/25";
   }
 
   return (

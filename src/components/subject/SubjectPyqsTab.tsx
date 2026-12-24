@@ -98,7 +98,7 @@ export function SubjectPyqsTab({
                   <FileText className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-foreground truncate">
+                  <p className="text-sm font-semibold text-foreground line-clamp-2">
                     {paper.title}
                   </p>
                   <p className="text-[11px] text-muted-foreground">
@@ -108,13 +108,10 @@ export function SubjectPyqsTab({
                   </p>
                 </div>
                 {practised ? (
-                  <span className="inline-flex items-center gap-1 rounded-md border border-primary/25 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary shrink-0">
-                    <Check className="h-3 w-3" />
-                    <span>Done</span>
+                  <span className="study-open"><Check className="h-4 w-4" /><span>Review</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary/70 px-2.5 py-1 text-[11px] font-semibold text-foreground shrink-0">
-                    <span>Open</span>
+                  <span className="study-open"><span>Open</span>
                     <ChevronRight className="h-3 w-3" />
                   </span>
                 )}

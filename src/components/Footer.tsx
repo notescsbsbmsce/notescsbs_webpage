@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { BrandLockup } from "@/components/BrandLogo";
 import { isAppCompanionMode } from "@/lib/app-mode";
 
 const favorites = "https://www.google.com/preferences/favorites?q=notescsbs.vercel.app";
@@ -36,8 +37,8 @@ export function Footer() {
       <div className="hidden md:block container mx-auto px-5 pt-10 pb-10">
         <div className="grid grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr] gap-x-6 gap-y-8">
           <div className="col-span-full lg:col-span-1">
-            <Link to="/" className="text-xl font-bold tracking-tight">
-              Notes CSBS
+            <Link to="/" className="inline-flex items-center">
+              <BrandLockup variant="compact" />
             </Link>
             <p className="mt-2 max-w-xs leading-6 text-muted-foreground">
               A student resource library for Computer Science and Business Systems at BMSCE.

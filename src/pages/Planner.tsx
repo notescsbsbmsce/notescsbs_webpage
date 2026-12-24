@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Dialog,
-  DialogContent,
+  DialogContent, DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -427,6 +427,7 @@ export default function Planner() {
       {/* Add / Edit Task Dialog */}
       <Dialog open={sheetOpen} onOpenChange={setSheetOpen}>
         <DialogContent className="sm:max-w-md rounded-lg border border-border bg-background p-5">
+          <DialogDescription className="sr-only">Set a task title, date and optional reminder.</DialogDescription>
           <DialogHeader className="text-left">
             <DialogTitle className="text-lg font-bold">
               {editingTask ? "Edit task" : "Add study task"}

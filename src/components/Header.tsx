@@ -4,7 +4,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ThemeToggle } from "./ThemeToggle";
 import { NotificationBell } from "./NotificationBell";
-import { BrandLogo } from "./BrandLogo";
+import { BrandLockup } from "./BrandLogo";
 import { getUserInitials, isAppCompanionMode } from "@/lib/app-mode";
 import { APP_PROFILE_EVENT, getStudentProfile } from "@/lib/app-profile";
 import { fetchPublicNotifications, type AppNotification } from "@/lib/public-rest";
@@ -84,12 +84,9 @@ export function Header({ hideNav = false }: { hideNav?: boolean }) {
   if (appMode && !isPortalRoute) {
     return (
       <header className="sticky top-0 z-50 w-full border-b border-border bg-background pt-[env(safe-area-inset-top,0px)]">
-        <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-5">
-          <Link to="/" className="flex items-center gap-2.5 shrink-0 min-h-[44px]">
-            <BrandLogo className="h-7 w-7" />
-            <span className="text-[17px] font-bold tracking-tight lowercase text-foreground">
-              notes<span className="font-normal text-muted-foreground">csbs</span>
-            </span>
+        <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
+          <Link to="/" className="flex items-center shrink-0 min-h-[44px]">
+            <BrandLockup variant="app" />
           </Link>
 
           <div className="flex items-center gap-1">
@@ -126,15 +123,8 @@ export function Header({ hideNav = false }: { hideNav?: boolean }) {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur-xl shadow-lg shadow-black/5 pt-[env(safe-area-inset-top,0px)]">
       <div className="container mx-auto flex h-16 sm:h-20 items-center justify-between px-4 sm:px-8">
-        <Link to="/" className="flex items-center gap-3 transition-all hover:scale-105 active:scale-95 group shrink-0">
-          <div className="relative">
-            <div className="absolute inset-0 bg-primary/15 blur-xl rounded-full group-hover:bg-primary/25 transition-all"></div>
-            <BrandLogo className="relative h-9 w-9 sm:h-10 sm:w-10" />
-          </div>
-          <div className="flex flex-col">
-            <span className="font-extrabold text-foreground text-lg sm:text-xl leading-tight tracking-tight uppercase">NOTES<span className="text-primary italic">CSBS</span></span>
-            <span className="text-[10px] sm:text-[9px] font-bold text-muted-foreground leading-tight uppercase tracking-[0.2em]">BMSCE Resources</span>
-          </div>
+        <Link to="/" className="flex items-center transition-opacity hover:opacity-90 shrink-0">
+          <BrandLockup variant="portal" />
         </Link>
 
         <div className="flex items-center gap-3 sm:gap-5 min-w-0">
@@ -199,7 +189,9 @@ export function WebHeader() {
   const { pathname, hash } = useLocation();
   return <header className="cs-home">
     <div className="cs-shell cs-nav">
-      <Link to="/" className="cs-logo"><BrandLogo className="w-10 h-10"/>Notes<span>CSBS</span></Link>
+      <Link to="/" className="cs-logo" aria-label="Notes CSBS Home">
+        <BrandLockup variant="web" />
+      </Link>
 
         <nav aria-label="Main">
           <Link to="/" aria-current={pathname === "/" && hash !== "#semesters" ? "page" : undefined}>Home</Link>

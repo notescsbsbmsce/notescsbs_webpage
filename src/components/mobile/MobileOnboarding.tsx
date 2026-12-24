@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Semester } from "@/lib/public-rest";
 import { getStudentProfile, updateStudentProfile } from "@/lib/app-profile";
-import { BrandLogo } from "@/components/BrandLogo";
+import { BrandLockup } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import {
   ArrowLeft,
@@ -70,13 +70,8 @@ export function MobileOnboarding({ semesters = [], onComplete }: MobileOnboardin
       <div className="min-h-[100dvh] bg-background text-foreground flex flex-col justify-between px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] max-w-md mx-auto">
         {/* Top Wordmark */}
         <div className="flex items-center justify-between pt-2">
-          <div className="flex items-center gap-2.5">
-            <BrandLogo className="h-7 w-7" />
-            <span className="text-[17px] font-bold tracking-tight lowercase">
-              notes<span className="font-normal text-muted-foreground">csbs</span>
-            </span>
-          </div>
-          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+          <BrandLockup variant="app" />
+          <span className="rounded-full border border-border bg-card px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
             BMSCE · CSBS
           </span>
         </div>

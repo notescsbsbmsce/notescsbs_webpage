@@ -67,15 +67,6 @@ export function NoticeCard({ notice, onSelect }: NoticeCardProps) {
 
   return (
     <article
-      onClick={() => onSelect(notice)}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onSelect(notice);
-        }
-      }}
       className="group relative flex flex-col justify-between rounded-2xl bg-card border border-border/80 hover:border-primary/40 hover:shadow-md transition-all cursor-pointer overflow-hidden text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
     >
       {/* Subtle top category stripe */}
@@ -95,9 +86,7 @@ export function NoticeCard({ notice, onSelect }: NoticeCardProps) {
         </div>
 
         <div className="space-y-1.5">
-          <h3 className="text-base font-bold tracking-tight text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors">
-            {notice.title}
-          </h3>
+          <h3 className="text-base font-bold tracking-tight text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors"><button type="button" className="text-left after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-primary" onClick={()=>onSelect(notice)}>{notice.title}</button></h3>
           {notice.description && (
             <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
               {notice.description}
@@ -112,12 +101,11 @@ export function NoticeCard({ notice, onSelect }: NoticeCardProps) {
           {notice.file_url && isSafeHttpUrl(notice.file_url) && (
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
+              onClick={() => {
                 void openNoticeExternal(notice.file_url!);
               }}
-              title="Open attachment in new tab"
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+              aria-label={"Open attachment for " + notice.title} title="Open attachment in new tab"
+              className="study-open relative z-10"
             >
               <ExternalLink className="h-3 w-3" />
               <span>Open</span>

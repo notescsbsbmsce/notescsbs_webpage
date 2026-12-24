@@ -107,13 +107,13 @@ export function ResourceCard({ id, title, type, unit, year, file_url, onEdit, on
             <Button
               variant="ghost"
               size="icon"
-              className="h-10 w-10 rounded-xl bg-muted/30 text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all border border-border"
+              className="h-11 w-11 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-all border border-border"
               onClick={() => {
                 if (isSafeHttpUrl(file_url)) {
                   window.open(file_url, "_blank", "noopener,noreferrer");
                 }
               }}
-              title="Open Resource"
+              aria-label={"Open " + title} title="Open resource"
             >
               <ExternalLink className="h-4 w-4" />
             </Button>
@@ -122,7 +122,7 @@ export function ResourceCard({ id, title, type, unit, year, file_url, onEdit, on
               size="icon"
               className="h-10 w-10 rounded-xl bg-muted/30 text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all border border-border"
               onClick={copyLink}
-              title="Copy Identifier"
+              title="Copy link"
             >
               <Copy className="h-4 w-4" />
             </Button>
@@ -131,7 +131,7 @@ export function ResourceCard({ id, title, type, unit, year, file_url, onEdit, on
               size="icon"
               className="h-10 w-10 rounded-xl bg-muted/30 text-muted-foreground hover:text-amber-500 hover:bg-amber-500/10 transition-all border border-border"
               onClick={() => onEdit({ id, title, type, unit, year, file_url })}
-              title="Modify Asset"
+              title="Edit resource"
             >
               <Pencil className="h-4 w-4" />
             </Button>
@@ -140,7 +140,7 @@ export function ResourceCard({ id, title, type, unit, year, file_url, onEdit, on
               size="icon"
               className="h-10 w-10 rounded-xl bg-muted/30 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all border border-border"
               onClick={() => onDelete(id, title)}
-              title="Purge Asset"
+              title="Delete resource"
             >
               <Trash2 className="h-4 w-4" />
             </Button>

@@ -1,7 +1,6 @@
-import { Link } from "react-router-dom";
 import {
   Dialog,
-  DialogContent,
+  DialogContent, DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -21,9 +20,10 @@ import { getShortFileTag, type SubjectResource } from "./types";
 interface UnitResourceSheetProps {
   open: boolean;
   onClose: () => void;
-  subjectId: number;
+  subjectId?: number;
   subjectName: string;
   subjectCode: string;
+  semesterLabel?: string;
   selectedUnitNum: number;
   onSelectUnitNum: (num: number) => void;
   items: SubjectResource[];
@@ -43,9 +43,9 @@ interface UnitResourceSheetProps {
 export function UnitResourceSheet({
   open,
   onClose,
-  subjectId,
   subjectName,
   subjectCode,
+  semesterLabel,
   selectedUnitNum,
   onSelectUnitNum,
   items,
@@ -61,6 +61,7 @@ export function UnitResourceSheet({
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="w-screen max-w-none sm:max-w-lg h-[100dvh] sm:h-[88vh] p-0 gap-0 rounded-none sm:rounded-lg border-0 sm:border border-border bg-background flex flex-col overflow-hidden [&>button]:hidden">
+        <DialogDescription className="sr-only">Choose a file to read, save or download for this unit.</DialogDescription>
         {/* Top Bar */}
         <div className="flex h-14 items-center justify-between px-4 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)] shrink-0">
           <button
@@ -148,8 +149,8 @@ export function UnitResourceSheet({
                       <Button
                         type="button"
                         onClick={() => onOpenResource(res)}
-                        className="flex-1 h-10 rounded-md text-xs font-semibold justify-between px-4"
-                        variant={pos ? "default" : "tonal"}
+                        className="flex-1 min-w-0 h-auto min-h-11 whitespace-normal rounded-xl text-sm font-semibold justify-center px-2"
+                        variant="default"
                       >
                         <span>{pos ? "Resume reading" : "Open resource"}</span>
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -158,7 +159,7 @@ export function UnitResourceSheet({
                         type="button"
                         onClick={() => onToggleSaveResource(res)}
                         aria-label={saved ? "Remove bookmark" : "Bookmark resource"}
-                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-md border transition-colors ${
                           saved
                             ? "border-primary/40 bg-primary/12 text-primary"
                             : "border-border bg-secondary/50 text-foreground hover:bg-muted"
@@ -170,7 +171,7 @@ export function UnitResourceSheet({
                         type="button"
                         onClick={() => onDownloadResource(res)}
                         aria-label="Download resource"
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border bg-secondary/50 text-foreground hover:bg-muted transition-colors"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-secondary/50 text-foreground hover:bg-muted transition-colors"
                       >
                         <Download className="h-4 w-4" />
                       </button>
@@ -179,20 +180,13 @@ export function UnitResourceSheet({
                 );
               })
             ) : (
-              <div className="rounded-md border border-dashed border-border bg-card p-6 text-center space-y-2">
+              <div className="rounded-md border border-dashed border-border bg-card p-6 text-center space-y-1.5">
                 <p className="text-sm font-semibold text-foreground">
                   No files uploaded for {unitLabel} yet
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Have clean notes or slides for this unit? Share them for review.
+                  Check back once materials for this unit are added.
                 </p>
-                <Link
-                  to={`/contribute?subject=${subjectId}&unit=${selectedUnitNum}`}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-md border border-primary/30 bg-primary/12 px-4 min-h-[40px] text-xs font-semibold text-primary mt-1"
-                >
-                  <span>Contribute {unitLabel} material</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
               </div>
             )}
           </div>
@@ -200,6 +194,7 @@ export function UnitResourceSheet({
           {/* Manual Progress Checkbox */}
           <button
             type="button"
+            aria-pressed={unitStudied}
             onClick={onToggleUnitStudied}
             className="w-full flex items-center gap-3 rounded-md border border-border bg-card px-4 py-3.5 text-left hover:bg-muted/40 transition-colors min-h-[56px]"
           >
@@ -225,7 +220,13 @@ export function UnitResourceSheet({
           {/* Report Missing / Incorrect Material */}
           <a
             href={`mailto:notescsbsbmsce@gmail.com?subject=${encodeURIComponent(
-              `Material report: ${subjectCode} ${unitLabel}`
+              `Material report: ${subjectName} (${subjectCode})${
+                semesterLabel ? ` - ${semesterLabel}` : ""
+              } - ${unitLabel}`
+            )}&body=${encodeURIComponent(
+              `Subject: ${subjectName} (${subjectCode})\nSemester: ${
+                semesterLabel || "Not specified"
+              }\nUnit: ${unitLabel}\n\nIssue (missing file / wrong notes / broken link):\n`
             )}`}
             className="w-full inline-flex items-center justify-center gap-2 rounded-md border border-border bg-card px-3.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:border-primary/40 min-h-[40px] transition-colors"
           >

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { UniversalFileViewer } from "@/components/UniversalFileViewer";
 import {
@@ -61,6 +61,7 @@ export function DocumentReaderModal({
   return (
     <Dialog open={Boolean(file)} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="w-screen max-w-none h-[100dvh] p-0 gap-0 rounded-none border-0 bg-background flex flex-col overflow-hidden [&>button]:hidden">
+        <DialogDescription className="sr-only">Read, save or share this file. If the preview fails, open the original source.</DialogDescription>
         {file && (
           <>
             {/* Top Bar */}
@@ -68,6 +69,7 @@ export function DocumentReaderModal({
               <button
                 type="button"
                 onClick={onClose}
+                aria-label="Back to resources"
                 className="inline-flex items-center gap-2 min-w-0 min-h-[40px] rounded-md px-2 -ml-1 text-sm font-semibold text-foreground hover:bg-muted transition-colors"
               >
                 <ArrowLeft className="h-4 w-4 shrink-0" />
@@ -79,7 +81,7 @@ export function DocumentReaderModal({
                 type="button"
                 onClick={() => void openExternalUrl(file.url)}
                 aria-label="Open original source"
-                className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 shrink-0 text-xs font-semibold text-foreground hover:border-primary/40 transition-colors"
+                className="study-open"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
                 <span>Source</span>

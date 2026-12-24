@@ -224,14 +224,6 @@ export default function Contributors() {
               ))}
             </div>
           </section>
-
-          <Button
-            type="button"
-            onClick={() => navigate("/contribute")}
-            className="w-full h-11 rounded-md font-semibold"
-          >
-            Contribute Resources
-          </Button>
         </main>
       </div>
     );

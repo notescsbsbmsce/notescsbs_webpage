@@ -19,7 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
-  DialogContent,
+  DialogContent, DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -148,15 +148,14 @@ export default function CoursesExplorer() {
               >
                 <SubjectEmblem name={sub.name} code={sub.code} mode={mode} size="sm" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[14px] font-semibold text-foreground leading-snug truncate">
+                  <p className="text-[14px] font-semibold text-foreground leading-snug line-clamp-2">
                     {sub.name}
                   </p>
                   <p className="text-[11px] text-muted-foreground truncate">
                     {sub.code} · {desc}
                   </p>
                 </div>
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-secondary/75 text-foreground/75">
-                  <ChevronRight className="h-4 w-4" />
+                <span className="study-go"><ChevronRight className="h-4 w-4" />
                 </span>
               </Link>
             );
@@ -197,7 +196,7 @@ export default function CoursesExplorer() {
           <button
             type="button"
             onClick={() => setSemPickerOpen(true)}
-            className="inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold text-secondary-foreground border border-border/70 shrink-0 min-h-[36px] mt-3"
+            className="inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold text-secondary-foreground border border-border/70 shrink-0 min-h-[44px] mt-3"
           >
             <span>{semShortLabel}</span>
             <ChevronDown className="h-3.5 w-3.5" />
@@ -293,6 +292,7 @@ export default function CoursesExplorer() {
       {/* Semester Picker Dialog */}
       <Dialog open={semPickerOpen} onOpenChange={setSemPickerOpen}>
         <DialogContent className="sm:max-w-sm rounded-lg border border-border bg-background p-5">
+          <DialogDescription className="sr-only">Choose a semester or browse the full catalog.</DialogDescription>
           <DialogHeader className="text-left">
             <DialogTitle className="text-lg font-bold">Choose semester</DialogTitle>
           </DialogHeader>

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { BrandLogo } from "@/components/BrandLogo";
+import { BrandLockup } from "@/components/BrandLogo";
 import {
   Bell,
   BookMarked,
@@ -146,18 +146,11 @@ export function AboutNotesSection() {
     <div className="space-y-5">
       {/* Brand Identity Card */}
       <section className="p-5 rounded-lg bg-card border border-border space-y-3.5">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-lg bg-muted/60 border border-border flex items-center justify-center shrink-0">
-            <BrandLogo className="h-8 w-8" />
-          </div>
-          <div>
-            <h2 className="text-lg font-semibold tracking-tight leading-tight">
-              NOTES<span className="text-primary">CSBS</span>
-            </h2>
-            <p className="text-xs font-medium text-muted-foreground">
-              Version 1.1.0 · BMSCE CSBS Student Library
-            </p>
-          </div>
+        <div className="flex items-center justify-between gap-3">
+          <BrandLockup variant="portal" />
+          <span className="rounded-md border border-border bg-secondary px-2.5 py-1 text-[11px] font-semibold text-foreground shrink-0">
+            v1.1.0
+          </span>
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">
           An independent, student-built resource library for Computer Science &amp; Business Systems at BMS College of Engineering, Bengaluru - organizing lecture notes, lab manuals, PYQs, textbooks, and department notices with no login required.
