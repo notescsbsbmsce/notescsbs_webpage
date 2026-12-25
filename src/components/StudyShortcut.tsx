@@ -50,7 +50,7 @@ const guides: Record<ChatName, AppGuide> = {
       "Also open Profile → Settings → Your Claude → Instructions and paste the Step 1 prompt.",
       "Toggle notescsbs ON inside any study chat."
     ],
-    save: "Claude Free includes 1 custom MCP connector — works on Web, Desktop & Mobile once added."
+    save: "Claude Free includes 1 custom MCP connector. Works on Web, Desktop & Mobile once added."
   },
   Gemini: {
     badge: "Prompt + Connected App",
@@ -212,9 +212,50 @@ export function StudyShortcut({
           </h1>
           <p>
             Connect any AI chatbot in 3 easy steps. Get all question papers, repeated-topic
-            frequencies, notes, and personalized study plans — using <strong>only</strong> Notes CSBS.
+            frequencies, notes, and personalized study plans using <strong>only</strong> Notes CSBS.
           </p>
         </div>
+      </div>
+
+      {/* Featured MCP Demo Video */}
+      <div
+        id="demo-video"
+        className="mb-5 scroll-mt-24 rounded-2xl border bg-card p-3 sm:p-4 space-y-3 shadow-sm"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-primary">
+              Watch Demo Video
+            </p>
+            <h2 className="text-base sm:text-lg font-bold tracking-tight text-foreground">
+              See Notes CSBS MCP in action
+            </h2>
+          </div>
+          <CopyButton
+            value={`${SITE_URL}/connect#demo-video`}
+            label="Share Video"
+            copiedLabel="Link Copied!"
+            variant="outline"
+          />
+        </div>
+        <div className="overflow-hidden rounded-xl border bg-black aspect-video">
+          <video
+            src="/notes-csbs-mcp.mp4"
+            autoPlay
+            muted
+            loop
+            controls
+            playsInline
+            preload="auto"
+            className="h-full w-full object-contain"
+          >
+            Your browser does not support video playback.{" "}
+            <a href="/notes-csbs-mcp.mp4">Download the Notes CSBS MCP demo video.</a>
+          </video>
+        </div>
+        <p className="px-1 text-xs text-muted-foreground">
+          Quick walkthrough showing how to connect ChatGPT, Claude, Gemini, Perplexity, Grok, or Copilot directly to Notes CSBS. Plays muted automatically; tap the speaker icon for sound.
+        </p>
       </div>
 
       {/* Live Server Health Status */}
@@ -329,7 +370,7 @@ export function StudyShortcut({
           {(guide.supportsMcp || guide.supportsOpenApi) && (
             <div className="mt-4 rounded-xl border bg-muted/40 p-3.5 space-y-2.5">
               <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                Quick Connector URLs (Optional — for direct MCP / Custom GPT)
+                Quick Connector URLs (Optional, for direct MCP / Custom GPT)
               </p>
               {guide.supportsMcp && (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-background px-3 py-2">

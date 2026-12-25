@@ -84,6 +84,46 @@ export default function CsbsHome({semesters=[], loading, failed, children}: {chi
         </div>
         <Processor business={new URLSearchParams(window.location.search).get("business") !== "off"}/>
       </section>
+      <section className="cs-block" aria-label="Watch Notes CSBS AI demo">
+        <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-6 items-center shadow-sm">
+          <div className="space-y-3">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+              New · Study with AI (MCP)
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-foreground">
+              Connect Notes CSBS to ChatGPT, Claude &amp; Gemini
+            </h2>
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+              Watch how students pull all question papers, find repeated topics with frequency counts, and get personalized study plans strictly from Notes CSBS.
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link to="/connect#demo-video" className="study-open">
+                Connect your AI <ArrowRight size={17} />
+              </Link>
+              <a
+                href="/notes-csbs-mcp.mp4"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 min-h-11 text-sm font-semibold hover:border-primary"
+              >
+                Open video
+              </a>
+            </div>
+          </div>
+          <div className="overflow-hidden rounded-xl border border-border bg-black aspect-video shadow-md">
+            <video
+              src="/notes-csbs-mcp.mp4"
+              controls
+              playsInline
+              preload="metadata"
+              className="h-full w-full object-contain"
+            >
+              Your browser does not support video playback.{" "}
+              <a href="/notes-csbs-mcp.mp4">Download the demo video.</a>
+            </video>
+          </div>
+        </div>
+      </section>
       <section id="semesters" className="cs-block">
         <div className="cs-title"><h2>Choose your semester</h2><Link to="/courses">All subjects <ArrowRight size={17}/></Link></div>
         {loading ? <p role="status">Loading semesters...</p> : failed ? <button onClick={()=>window.location.reload()}>Could not load semesters. Try again</button> : !semesters.length ? <p>No semesters available yet.</p> :
