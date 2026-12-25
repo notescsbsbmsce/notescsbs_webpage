@@ -12,14 +12,14 @@ const VSCODE_DEEPLINK = `vscode:mcp/install?${encodeURIComponent(
   JSON.stringify({ name: "notescsbs", type: "http", url: MCP_URL })
 )}`;
 
-export const chats = {
+const connectors = {
   Claude: {
     url: "https://claude.ai/new",
     help: "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities",
     steps: [
       "Copy the server address below. Open Claude on the web → Customize → Connectors.",
       "Choose Add → Custom → Web. Name it notescsbs, paste the address and save.",
-      "Enable it in any chat — then just ask “from notescsbs…” forever."
+      "Enable it in chat and ask for a paper from NotesCSBS."
     ],
     note: "Claude Free allows one custom connector. Works on Claude Web, Desktop, and Mobile once added."
   },
@@ -27,9 +27,9 @@ export const chats = {
     url: "https://chatgpt.com/",
     help: "https://help.openai.com/en/articles/11487775-connected-apps-in-chatgpt",
     steps: [
-      "On Plus / Pro / Team / Enterprise: enable Developer Mode in Settings → Apps & Connectors, then add the MCP URL below as notescsbs.",
-      "Or import the OpenAPI spec URL below into a Custom GPT Action for instant zero-MCP access.",
-      "On ChatGPT Free: use the Quick Study or one-time instruction section below."
+      "If your account offers developer mode for custom apps, add the MCP URL as notescsbs.",
+      "If you build custom GPTs, you can also use the OpenAPI schema for a GPT action.",
+      "You can also use the shared prompt above."
     ],
     note: "Both the MCP Server URL (Streamable HTTP) and the OpenAPI 3.1 schema are public and require no login or API key."
   },
@@ -55,6 +55,11 @@ export const chats = {
   }
 };
 
+export type ConnectorName = keyof typeof connectors;
+export const chats = {
+  ChatGPT:connectors.ChatGPT, Claude:connectors.Claude, Gemini:connectors.Gemini,
+  Grok:{url:"https://grok.com/"}, Perplexity:{url:"https://www.perplexity.ai/"}, Copilot:{url:"https://copilot.microsoft.com/"}
+};
 export type ChatName = keyof typeof chats;
 
 const CLI_COMMANDS = [
@@ -75,11 +80,11 @@ export function OpenChat({ name }: { name: ChatName }) {
 const TEST_PROMPT =
   "Compare ERP CIE 1, 2 and 3 from notescsbs. Cite each paper, page and URL, and flag anything unreadable.";
 
-export function ChatSetup({ name, choose }: { name: ChatName; choose: (value: ChatName) => void }) {
+export function ChatSetup({ name, choose }: { name: ConnectorName; choose: (value: ConnectorName) => void }) {
   const [status, setStatus] = useState("");
   const [copiedKey, setCopiedKey] = useState("");
   const [manual, setManual] = useState("");
-  const chat = chats[name];
+  const chat = connectors[name];
 
   async function copy(value: string, label: string, key = label) {
     setManual("");
@@ -98,7 +103,7 @@ export function ChatSetup({ name, choose }: { name: ChatName; choose: (value: Ch
     <section aria-label="Connect Notes CSBS MCP" className="rounded-2xl border bg-card p-4 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-semibold text-xl">Connect once, ask forever</h2>
+          <h2 className="font-semibold text-xl">Advanced connector setup</h2>
           <p className="text-xs text-muted-foreground mt-0.5">
             Server ID: <code className="text-foreground font-semibold">notescsbs</code> · Read-only · No API key · No login
           </p>
@@ -118,7 +123,7 @@ export function ChatSetup({ name, choose }: { name: ChatName; choose: (value: Ch
       </div>
 
       <div role="group" aria-label="Choose your AI app" className="grid grid-cols-2 sm:grid-cols-4 p-1 rounded-xl bg-muted gap-1">
-        {(Object.keys(chats) as ChatName[]).map((key) => (
+        {(Object.keys(connectors) as ConnectorName[]).map((key) => (
           <button
             key={key}
             type="button"

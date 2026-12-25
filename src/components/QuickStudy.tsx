@@ -112,7 +112,7 @@ export function QuickStudy({chat,choose,manual}:{chat:ChatName;choose:(value:Cha
         onChange={e=>{setQuestion(e.target.value);reset()}}
         onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();void prepare(question)}}}/>
       <div className="study-controls">
-        <div role="group" aria-label="Choose your chat" className="study-switch">
+        <div role="group" aria-label="Choose your chat" className="study-switch study-apps">
           {names.map(name=><button key={name} type="button" aria-pressed={chat===name} onClick={()=>choose(name)}>{name}</button>)}
         </div>
         {packet?<button type="button" className="study-open" disabled={!packet.trim()} onClick={copyOpen}>Copy &amp; open {chat} <ExternalLink/></button>:

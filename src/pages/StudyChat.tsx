@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ChatSetup, OpenChat, type ChatName } from "@/components/ChatSetup";
+import { ChatSetup, OpenChat, type ConnectorName, type ChatName } from "@/components/ChatSetup";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
@@ -30,7 +30,12 @@ export default function StudyChat() {
   const [searchParams] = useSearchParams();
   const initialSubject = searchParams.get("subject")?.trim() || "ERP";
   const advanced = useRef<HTMLDetailsElement>(null);
-  const [chat, setChat] = useState<ChatName>("Claude");
+  const [chat, setChat] = useState<ChatName>("ChatGPT");
+  const [connector, setConnector] = useState<ConnectorName>("Claude");
+  function chooseChat(name: ChatName) {
+    setChat(name);
+    if(name==="Claude" || name==="ChatGPT" || name==="Gemini")setConnector(name);
+  }
   const [query, setQuery] = useState(initialSubject);
   const [group, setGroup] = useState<keyof typeof groups>("All materials");
   const [unit, setUnit] = useState("");
@@ -119,41 +124,23 @@ export default function StudyChat() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SEOHead
-        title="Study with AI (MCP) | Notes CSBS"
-        description="Connect Notes CSBS MCP once in Claude, ChatGPT, Gemini, Cursor, VS Code or any CLI agent to access all CSBS notes, labs, syllabi and PYQs."
+        title="AI chat setup guide | Notes CSBS"
+        description="Set up Notes CSBS with a reusable study prompt for ChatGPT, Claude, Gemini, Grok, Perplexity or Copilot."
         canonicalPath="/connect"
       />
       <Header />
       <main className="study-hub">
-        <div className="study-intro">
-          <div>
-            <p className="study-overline">Notes CSBS / Universal MCP</p>
-            <h1>
-              Connect once. Ask <span>“from notescsbs”</span> forever.
-            </h1>
-            <p>
-              Link Notes CSBS to your AI app once — no more downloading PDFs, picking papers, or
-              copying prompts every time you study.
-            </p>
-          </div>
-        </div>
-
-        <div className="mb-8">
-          <ChatSetup name={chat} choose={setChat} />
-        </div>
-
+        <StudyShortcut chat={chat} choose={chooseChat}/>
         <details>
-          <summary>No custom MCP on your app? Save the one-time shortcut instruction</summary>
-          <div className="pt-4">
-            <StudyShortcut />
-          </div>
+          <summary>Advanced setup for MCP connectors and coding tools</summary>
+          <ChatSetup name={connector} choose={setConnector} />
         </details>
 
         <details>
           <summary>Chat can’t open links? Prepare a message with the source text</summary>
           <QuickStudy
-            chat={chat === "CLI & IDEs" ? "ChatGPT" : chat}
-            choose={setChat}
+            chat={chat}
+            choose={chooseChat}
             manual={() => {
               if (advanced.current) {
                 advanced.current.open = true;
@@ -378,7 +365,7 @@ export default function StudyChat() {
                   <button className={action} onClick={() => copy(packet)}>
                     <Copy /> Copy question and text
                   </button>
-                  <OpenChat name={chat === "CLI & IDEs" ? "ChatGPT" : chat} />
+                  <OpenChat name={chat} />
                 </div>
               </>
             )}

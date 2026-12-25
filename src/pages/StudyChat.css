@@ -65,3 +65,8 @@
 .setup-steps>section>p,.setup-steps details p{margin:10px 0 14px;color:var(--sub)}
 .setup-steps textarea{font-size:15px;background:hsl(var(--muted));border-radius:10px;padding:12px}
 @media(max-width:620px){.setup-steps>section{padding:20px 0}.setup-steps h2{padding-left:40px;min-height:30px;font-size:18px}}
+
+.study-hub .study-apps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;width:100%}
+.study-hub .study-apps button{padding:0 3px;min-width:0}
+@media(max-width:680px){.study-hub .study-apps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:390px){.study-hub .study-apps{grid-template-columns:repeat(2,minmax(0,1fr))}}
