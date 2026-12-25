@@ -13,7 +13,7 @@ async function check(){
     await client.connect(transport);
     const {tools}=await client.listTools();
     console.log('Connected:',tools.map(t=>t.name).join(', '));
-    if(tools.length!==5||!tools.every(t=>t.annotations?.readOnlyHint))throw Error('Unexpected tool list');
+    if(tools.length!==7||!tools.every(t=>t.annotations?.readOnlyHint))throw Error('Unexpected tool list');
     const call=async(name,args)=>{
       const result=await client.callTool({name,arguments:args});
       if(result.isError)throw Error('Tool failed: '+name);
@@ -61,7 +61,7 @@ async function check(){
 if(process.argv[2]==='--test'){
   await check();
 }else if(process.argv[2]==='--config'){
-  console.log(JSON.stringify({mcpServers:{'mcpnotescsbs':{command:process.execPath,args:[fileURLToPath(import.meta.url)]}}},null,2));
+  console.log(JSON.stringify({mcpServers:{'notescsbs':{command:process.execPath,args:[fileURLToPath(import.meta.url)]}}},null,2));
 }else{
   // Reserve stdout for the MCP protocol, even if a PDF parser logs a warning.
   console.log=console.error;

@@ -104,6 +104,15 @@ Technology-Stack: React, TypeScript, Vite, Tailwind CSS, Supabase, Vercel
 SEO-Features: Dynamic meta tags, canonical URLs, Open Graph tags, Twitter Cards, XML sitemap, structured JSON LD, hidden SEO layers, AEO content optimization
 
 # Navigation and Key URLs
+MCP-Server: https://notescsbs.vercel.app/api/mcp
+MCP-Server-ID: notescsbs
+MCP-Server-Card: https://notescsbs.vercel.app/.well-known/mcp/server-card.json
+OpenAPI-Spec: https://notescsbs.vercel.app/openapi.json
+Connect-Page: https://notescsbs.vercel.app/connect
+REST-API-Base: https://notescsbs.vercel.app/api/v1
+MCP-Tools: study_pack, list_subjects, find_papers, search, search_content, fetch, latest_notices
+MCP-Prompts: compare_pyqs, explain_unit, syllabus_checklist, lab_viva, exam_plan
+MCP-Resources: notescsbs://subjects, notescsbs://notices, notescsbs://subject/{code}, notescsbs://syllabus/{semester}
 Homepage: https://notescsbs.vercel.app/
 Semester-1: https://notescsbs.vercel.app/semester/1
 Semester-2: https://notescsbs.vercel.app/semester/2

@@ -3,6 +3,17 @@
 # Official URL: https://notescsbs.vercel.app
 # Version: 4.0 | Last Updated: December 2026
 
+## MCP Server & Machine-Readable APIs (Connect Once)
+- **MCP Server (Streamable HTTP, no auth):** `https://notescsbs.vercel.app/api/mcp`
+- **Server ID:** `notescsbs` (aliases: `mcpnotescsbs`, `Notes CSBS`)
+- **Discovery Card:** `https://notescsbs.vercel.app/.well-known/mcp/server-card.json`
+- **OpenAPI 3.1 Spec (Custom GPTs / REST):** `https://notescsbs.vercel.app/openapi.json`
+- **Setup Guide:** `https://notescsbs.vercel.app/connect`
+- **MCP Tools:** `study_pack` (one-shot subject + file + text bundle), `list_subjects`, `find_papers`, `search`, `search_content`, `fetch`, `latest_notices`
+- **MCP Prompts:** `compare_pyqs`, `explain_unit`, `syllabus_checklist`, `lab_viva`, `exam_plan`
+- **MCP Resources:** `notescsbs://subjects`, `notescsbs://notices`, `notescsbs://subject/{code}`, `notescsbs://syllabus/{semester}`
+- **Known Course Codes (examples):** `21CS31` (DSA), `21CS32` (OS), `21CS33` (COA), `21CSL34` (Unix), `21CS41` (DBMS), `21CS42` (DAA), `21CS43` (FLAT), `21CS51` (SE), `21CS52` (CN), `21CS53` (Java), `21CS54` (FSD), `21AI55` (ERP), `21CS561` (AI), `21AI64` (ML), `21AI651` (GenAI)
+
 ## Public study sources
 - [Subject index](https://notescsbs.vercel.app/ask) lists course codes and readable study links.
 - [ERP internal exam papers](https://notescsbs.vercel.app/ask/erp/cie)

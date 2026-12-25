@@ -56,3 +56,12 @@
 .study-hub fieldset{min-width:0}
 .study-hub fieldset select{max-width:100%}
 }
+
+.setup-steps{counter-reset:step;padding:0 clamp(14px,3vw,32px)}
+.setup-steps>section{position:relative;padding:24px 0 24px 46px;font-size:15px;line-height:1.6;counter-increment:step}
+.setup-steps>section+section{border-top:1px solid var(--line)}
+.setup-steps h2{font-weight:700;font-size:20px;letter-spacing:-.03em;line-height:1.4}
+.setup-steps h2:before{content:counter(step);position:absolute;left:0;border-radius:50%;background:#205bd4;color:white;font-size:15px;text-align:center;width:30px;line-height:30px}
+.setup-steps>section>p,.setup-steps details p{margin:10px 0 14px;color:var(--sub)}
+.setup-steps textarea{font-size:15px;background:hsl(var(--muted));border-radius:10px;padding:12px}
+@media(max-width:620px){.setup-steps>section{padding:20px 0}.setup-steps h2{padding-left:40px;min-height:30px;font-size:18px}}

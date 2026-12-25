@@ -91,7 +91,7 @@ export function QuickStudy({chat,choose,manual}:{chat:ChatName;choose:(value:Cha
     <div className="study-intro">
       <div>
         <p className="study-overline">CSBS / Study with AI</p>
-        <h1>What are you <span>studying?</span></h1>
+        <h2 className="text-2xl font-semibold">What are you studying?</h2>
         <p>We’ll find the files and prepare one message for your chat.</p>
       </div>
       <svg aria-hidden="true" viewBox="0 0 174 128" width="158" className="study-illustration">

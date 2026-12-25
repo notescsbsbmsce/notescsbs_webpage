@@ -1,0 +1,23 @@
+{
+  "serverInfo": {
+    "name": "notescsbs",
+    "title": "Notes CSBS",
+    "version": "2.0.0",
+    "description": "Search, bundle, and read public BMSCE CSBS lecture notes, lab manuals, syllabi, slides, books, question banks, PYQs (CIE 1/2/3 & SEE), and notices.",
+    "websiteUrl": "https://notescsbs.vercel.app/connect"
+  },
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://notescsbs.vercel.app/api/mcp"
+  },
+  "authentication": {
+    "type": "none"
+  },
+  "capabilities": {
+    "tools": true,
+    "prompts": true,
+    "resources": true
+  },
+  "openapi": "https://notescsbs.vercel.app/openapi.json",
+  "llms": "https://notescsbs.vercel.app/llms.txt"
+}

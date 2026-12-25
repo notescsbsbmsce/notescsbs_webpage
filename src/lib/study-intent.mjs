@@ -1,13 +1,6 @@
 // Keep free-form questions in the browser. Only catalogue filters go to the server.
-const aliases = {
-  "21AI55":["erp","enterprise resource planning"],
-  "21CS53":["java"], "21CS41":["dbms","database management"],
-  "21CS31":["dsa","data structures"], "21CS32":["os"],
-  "21CS33":["coa"], "21CS51":["se","software engineering"],
-  "21CS52":["cn"],"21CS54":["fsd","full stack"], "21CSL34":["unix","usp"],
-  "21CS42":["daa","ada"], "21CS43":["flat"], "21CS561":["ai"],
-  "21AI64":["ml","machine learning"], "21AI651":["genai","generative ai"]
-};
+import { aliases } from "../../service/aliases.mjs";
+
 const normalize = value => value.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 const exams=["cie1","cie2","cie3","see"];
 
