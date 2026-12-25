@@ -274,6 +274,7 @@ async function fetchRest<T>(
     throw new Error("Supabase REST configuration missing");
   }
   const res = await fetch(`${target.url}/rest/v1/${pathAndQuery}`, {
+    cache: "no-store",
     ...init,
     headers: {
       apikey: target.key,
@@ -645,7 +646,8 @@ export async function fetchPublicNotifications(limit = 20): Promise<AppNotificat
   try {
     const rows = await fetchRest<AppNotification[]>(
       primary,
-      `notifications?select=*&order=created_at.desc&limit=${limit}`
+      `notifications?select=*&order=created_at.desc&limit=${limit}`,
+      { cache: "no-store" }
     );
     return normalizeNotifications(rows);
   } catch {

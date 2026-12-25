@@ -19,6 +19,7 @@ import {
   getLastReadNotificationTime,
   markAllNotificationsRead,
 } from "@/lib/push-notifications";
+import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, ArrowRight, Bell, RefreshCw } from "@/components/icons";
 
 type NoticeScope = "semester" | "all" | "unread";
@@ -39,6 +40,7 @@ function formatShortRelative(iso: string): string {
  */
 const NoticeBoard = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const appMode = isAppCompanionMode();
   const profile = getStudentProfile();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -78,26 +80,44 @@ const NoticeBoard = () => {
   } = useQuery<AppNotification[]>({
     queryKey: ["public-notifications"],
     queryFn: () => fetchPublicNotifications(25),
-    staleTime: 60 * 1000,
+    staleTime: 0,
+    refetchOnMount: "always",
     refetchOnWindowFocus: true,
-    refetchInterval: 2 * 60 * 1000,
+    refetchOnReconnect: true,
+    refetchInterval: 45 * 1000,
   });
 
   const { pullDistance, isPullRefreshing } = usePullToRefresh({
     onRefresh: () => Promise.all([refetchNotices(), refetchAlerts()]),
   });
 
+  const noticeIdSet = useMemo(
+    () => new Set(notices.map((n) => String(n.id))),
+    [notices]
+  );
+  const noticesResolved = !loadingNotices && !fetchingNotices && !noticeError;
+
   useEffect(() => {
     const noticeId = searchParams.get("notice");
-    if (!noticeId || notices.length === 0) return;
+    if (!noticeId) return;
     const match = notices.find((n) => String(n.id) === noticeId);
     if (match) {
       setSelectedNotice(match);
       const next = new URLSearchParams(searchParams);
       next.delete("notice");
       setSearchParams(next, { replace: true });
+      return;
     }
-  }, [notices, searchParams, setSearchParams]);
+    if (noticesResolved) {
+      const next = new URLSearchParams(searchParams);
+      next.delete("notice");
+      setSearchParams(next, { replace: true });
+      toast({
+        title: "Notice unavailable",
+        description: "This notice or timetable has been removed.",
+      });
+    }
+  }, [notices, noticesResolved, searchParams, setSearchParams, toast]);
 
   const semToken = profile.activeSemesterOrder
     ? new RegExp(`sem(ester)?\\s*${profile.activeSemesterOrder}\\b`, "i")
@@ -105,6 +125,10 @@ const NoticeBoard = () => {
 
   const filteredAlerts = useMemo(() => {
     return notifications.filter((item) => {
+      const linkedNotice = item.target_url?.match(/^\/notices\?notice=(\d+)$/);
+      if (linkedNotice && !loadingNotices && !noticeError && !noticeIdSet.has(linkedNotice[1])) {
+        return false;
+      }
       const ts = new Date(item.created_at).getTime();
       if (scope === "unread" && ts <= lastReadMs) return false;
       if (scope === "semester" && semToken) {
@@ -113,7 +137,7 @@ const NoticeBoard = () => {
       }
       return true;
     });
-  }, [notifications, scope, lastReadMs, semToken]);
+  }, [notifications, scope, lastReadMs, semToken, loadingNotices, noticeError, noticeIdSet]);
 
   const filteredNotices = useMemo(() => {
     return notices.filter((n) => {

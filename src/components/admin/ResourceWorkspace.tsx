@@ -383,6 +383,7 @@ export function ResourceWorkspace({
       const client = getSupabaseClient(semesterNumber);
       const { error } = await client.from("resources").delete().eq("id", id);
       if (error) throw error;
+      await supabase.from("notifications").delete().eq("resource_id", id);
       if (target?.file_url) {
         await deleteStorageFileByUrl(target.file_url, semesterNumber);
       }
@@ -391,6 +392,8 @@ export function ResourceWorkspace({
       toast({ title: "Resource deleted", description: "The resource has been removed." });
       setDeleteDialog({ open: false, id: 0, title: "" });
       queryClient.invalidateQueries({ queryKey: ["resources", selectedSubject] });
+      void queryClient.invalidateQueries({ queryKey: ["public-notifications"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin-notifications"] });
       clearPublicQueryCache(queryClient);
     },
     onError: (error: Error) => {

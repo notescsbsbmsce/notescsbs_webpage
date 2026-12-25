@@ -127,7 +127,9 @@ export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppH
   const { data: notices = [] } = useQuery<NoticeRecord[]>({
     queryKey: ["notices"],
     queryFn: fetchPublicNotices,
-    staleTime: 60 * 1000,
+    staleTime: 15 * 1000,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
     enabled: profile.onboardingDone,
   });
 

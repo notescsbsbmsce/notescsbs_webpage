@@ -45,7 +45,9 @@ export function Header({ hideNav = false }: { hideNav?: boolean }) {
   const { data: notifications = [] } = useQuery<AppNotification[]>({
     queryKey: ["public-notifications"],
     queryFn: () => fetchPublicNotifications(20),
-    staleTime: 60 * 1000,
+    staleTime: 15 * 1000,
+    refetchInterval: 45 * 1000,
+    refetchOnWindowFocus: true,
     enabled: appMode && !isPortalRoute,
   });
 
@@ -198,7 +200,6 @@ export function WebHeader() {
           <Link to="/" aria-current={pathname === "/" && hash !== "#semesters" ? "page" : undefined}>Home</Link>
           <Link to="/#semesters" aria-current={pathname.startsWith("/semester/") || (pathname === "/" && hash === "#semesters") ? "location" : undefined}>Semesters</Link>
           <Link to="/courses" aria-current={pathname === "/courses" || pathname.startsWith("/subject/") || pathname === "/search" ? "page" : undefined}>Subjects</Link>
-          <NavLink to="/syllabus">Syllabus</NavLink>
           <NavLink to="/notices" onPointerEnter={() => void import("../pages/WebNotices").catch(() => {})} onFocus={() => void import("../pages/WebNotices").catch(() => {})}>Notice board</NavLink>
           <NavLink to="/contributors">Contributors</NavLink>
         </nav>

@@ -20,7 +20,6 @@ const HIDDEN_ROUTE_PREFIXES = [
 const COMPANION_HIDDEN_PREFIXES = [
   ...HIDDEN_ROUTE_PREFIXES,
   "/search",
-  "/contribute",
   "/notices",
   "/hub",
   "/account",
@@ -63,7 +62,9 @@ export function MobileNav() {
   const { data: notifications = [] } = useQuery<AppNotification[]>({
     queryKey: ["public-notifications"],
     queryFn: () => fetchPublicNotifications(20),
-    staleTime: 60 * 1000,
+    staleTime: 15 * 1000,
+    refetchInterval: 45 * 1000,
+    refetchOnWindowFocus: true,
     enabled: !appMode && !isHiddenRoute,
   });
 

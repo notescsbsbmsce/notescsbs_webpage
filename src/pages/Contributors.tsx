@@ -1,7 +1,7 @@
 import { isAppCompanionMode } from "@/lib/app-mode";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { Linkedin, Users, ChevronLeft, ArrowLeft, Github, Globe } from "@/components/icons";
+import { Linkedin, Users, ChevronLeft, ArrowLeft, Github, Globe, Mail } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { SEOHead, buildBreadcrumbJsonLd } from "@/components/SEOHead";
@@ -334,18 +334,29 @@ export default function Contributors() {
           </div>
         </section>
 
-        {/* Closing Statement */}
+        {/* Contribute & Maintain via Email */}
         <div className="p-8 sm:p-10 rounded-lg border border-dashed border-border flex flex-col items-center justify-center text-center space-y-4 bg-card/50">
              <Globe className="h-8 w-8 text-primary/70" />
-             <h2 className="text-xl font-bold tracking-tight text-foreground">The Open Registry Initiative</h2>
+             <h2 className="text-xl font-bold tracking-tight text-foreground">Contribute or Help Manage NOTESCSBS</h2>
              <p className="text-muted-foreground text-sm max-w-xl leading-relaxed">
-                Notes CSBS is a student-founded academic registry built to curate and organize verified educational assets across the BMSCE CSBS community.
+                Have verified lecture notes, PYQs, lab manuals, or syllabus updates, or want to help manage a subject repository? Email us what material or role you would like to handle and how you plan to maintain it. All submissions are reviewed by maintainers and are not directly deployed automatically.
              </p>
-             <div className="pt-2">
-                <Button onClick={() => navigate("/contribute")} variant="tonal" className="rounded-md h-11 px-6 text-xs">
-                    Contribute Resources
-                </Button>
+             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+                <a
+                  href={`mailto:notescsbsbmsce@gmail.com?subject=${encodeURIComponent(
+                    "Contribute / Manage Subject Resources - NOTESCSBS"
+                  )}&body=${encodeURIComponent(
+                    "Hi NOTESCSBS Team,\n\n1. Your Name & Semester:\n2. What you want to share or manage (Subject / Unit / PYQ / Lab / Syllabus):\n3. How you plan to maintain or organize it:\n4. Shareable Google Drive / PDF link (if sharing files):\n\nThanks!"
+                  )}`}
+                  className="inline-flex items-center gap-2 rounded-md bg-primary px-5 h-11 text-xs font-semibold text-primary-foreground hover:opacity-95 transition-opacity"
+                >
+                  <Mail className="h-4 w-4" />
+                  <span>Mail notescsbsbmsce@gmail.com</span>
+                </a>
              </div>
+             <p className="text-[11px] text-muted-foreground">
+               Email directly: <a href="mailto:notescsbsbmsce@gmail.com" className="underline hover:text-foreground">notescsbsbmsce@gmail.com</a>
+             </p>
         </div>
       </main>
 

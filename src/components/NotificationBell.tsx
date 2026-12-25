@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { Bell, BookOpen, CheckCircle2, Info, Sparkles, X } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { fetchPublicNotifications, type AppNotification } from "@/lib/public-rest";
+import { fetchPublicNotices, fetchPublicNotifications, type AppNotification, type NoticeRecord } from "@/lib/public-rest";
 import {
   getLastReadNotificationTime,
   getNotificationPermissionState,
@@ -23,12 +23,28 @@ export function NotificationBell() {
   const [lastReadMs, setLastReadMs] = useState<number>(() => getLastReadNotificationTime());
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const { data: notifications = [] } = useQuery<AppNotification[]>({
+  const { data: rawNotifications = [] } = useQuery<AppNotification[]>({
     queryKey: ["public-notifications"],
     queryFn: () => fetchPublicNotifications(20),
-    staleTime: 60 * 1000,
+    staleTime: 15 * 1000,
     refetchOnWindowFocus: true,
   });
+
+  const { data: activeNotices = [], isFetched: noticesFetched } = useQuery<NoticeRecord[]>({
+    queryKey: ["notices"],
+    queryFn: fetchPublicNotices,
+    staleTime: 15 * 1000,
+    enabled: open,
+  });
+
+  const notifications = useMemo(() => {
+    if (!noticesFetched) return rawNotifications;
+    const validIds = new Set(activeNotices.map((n) => String(n.id)));
+    return rawNotifications.filter((n) => {
+      const m = n.target_url?.match(/^\/notices\?notice=(\d+)$/);
+      return !m || validIds.has(m[1]);
+    });
+  }, [rawNotifications, activeNotices, noticesFetched]);
 
   useEffect(() => {
     const syncPerm = () => {

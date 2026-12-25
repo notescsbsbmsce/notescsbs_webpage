@@ -204,6 +204,10 @@ const SuperAdmin = () => {
     mutationFn: async (id: number) => {
       const { error } = await supabase.from("notices").delete().eq("id", id);
       if (error) throw error;
+      await supabase
+        .from("notifications")
+        .delete()
+        .eq("target_url", `/notices?notice=${id}`);
     },
     onSuccess: (_data, deletedId) => {
       toast({ title: "Notice Removed", description: "The announcement has been deleted." });
@@ -216,6 +220,8 @@ const SuperAdmin = () => {
       }
       clearPublicQueryCache(queryClient);
       void queryClient.invalidateQueries({ queryKey: ["notices"] });
+      void queryClient.invalidateQueries({ queryKey: ["public-notifications"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin-notifications"] });
     },
   });
 

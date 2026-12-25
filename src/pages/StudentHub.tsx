@@ -61,7 +61,6 @@ import {
   Moon,
   Pencil,
   RefreshCw,
-  Upload,
   User,
   Users,
 } from "@/components/icons";
@@ -437,37 +436,11 @@ export default function StudentHub() {
                 Community &amp; support
               </h2>
               <div className="rounded-md border border-border bg-card divide-y divide-border overflow-hidden">
-                {!appMode && (
-                  <Link
-                    to="/contribute"
-                    className="flex items-center gap-3 px-3.5 py-3 min-h-[58px] hover:bg-muted/50"
-                  >
-                    <span
-                      style={{
-                        backgroundColor: "var(--tone-sage, #EAF2FE)",
-                        color: "var(--tone-sage-ink, #1D4ED8)",
-                      }}
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded"
-                    >
-                      <Upload className="h-4 w-4" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-foreground">
-                        Contribute resources
-                      </p>
-                      <p className="text-[11px] text-muted-foreground">
-                        Submit useful notes or papers
-                      </p>
-                    </div>
-                    <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
-                  </Link>
-                )}
-
                 <a
                   href={`mailto:notescsbsbmsce@gmail.com?subject=${encodeURIComponent(
-                    `App feedback or issue (${semSubtitle})`
+                    `Contribute / App feedback (${semSubtitle})`
                   )}&body=${encodeURIComponent(
-                    `Semester: ${semSubtitle}\n\nDescribe the issue or missing resource:\n`
+                    `Semester: ${semSubtitle}\n\nWhat would you like to share, fix, or help manage?\n`
                   )}`}
                   className="flex items-center gap-3 px-3.5 py-3 min-h-[58px] hover:bg-muted/50"
                 >

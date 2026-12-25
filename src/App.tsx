@@ -96,7 +96,6 @@ const StudentHub = lazyWithRetry(() => import("./pages/StudentHub"), "hub");
 const SearchPage = lazyWithRetry(() => import("./pages/SearchPage"), "search");
 const Planner = lazyWithRetry(() => import("./pages/Planner"), "planner");
 const Syllabus = lazyWithRetry(() => import("./pages/Syllabus"), "syllabus");
-const Contribute = lazyWithRetry(() => import("./pages/Contribute"), "contribute");
 const NotFound = lazyWithRetry(() => import("./pages/NotFound"), "not-found");
 
 // Helper to determine if a pathname matches an SEO keyword route
@@ -182,11 +181,11 @@ const PageLoader = () => !isAppCompanionMode() ? (
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 10 * 60 * 1000,
+      staleTime: 60 * 1000,
       gcTime: 60 * 60 * 1000,
       retry: 1,
-      refetchOnWindowFocus: false,
-      refetchOnReconnect: false,
+      refetchOnWindowFocus: true,
+      refetchOnReconnect: true,
     },
   },
 });
@@ -271,7 +270,6 @@ const App = () => (
             <Route path="/search" element={<Suspense fallback={<PageLoader />}><SearchPage /></Suspense>} />
             <Route path="/planner" element={<Suspense fallback={<PageLoader />}><Planner /></Suspense>} />
             <Route path="/syllabus" element={<Suspense fallback={<PageLoader />}><Syllabus /></Suspense>} />
-            <Route path="/contribute" element={isAppCompanionMode() ? <Navigate replace to="/" /> : <Suspense fallback={<PageLoader />}><Contribute /></Suspense>} />
             <Route path="/hub" element={<Suspense fallback={<PageLoader />}><StudentHub /></Suspense>} />
             <Route path="/account" element={<Navigate to="/hub" replace />} />
             <Route path="/settings" element={<Navigate to="/hub" replace />} />

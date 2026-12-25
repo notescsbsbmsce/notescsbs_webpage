@@ -82,6 +82,9 @@ export function CapacitorAppBridge() {
           fetchPublicNotifications(10),
           queryClient.invalidateQueries({ queryKey: ["notices"] }),
           queryClient.invalidateQueries({ queryKey: ["public-notifications"] }),
+          queryClient.invalidateQueries({ queryKey: ["semester-syllabi"] }),
+          queryClient.invalidateQueries({ queryKey: ["subjects"] }),
+          queryClient.invalidateQueries({ queryKey: ["subject"] }),
         ]);
 
         if (lastSync > 0 && Array.isArray(notifs) && notifs.length > 0) {

@@ -15,7 +15,7 @@ interface LiveToastItem {
 }
 
 // Keep one socket subscription across React remounts and hot updates.
-type Listener = { receive: (item: LiveToastItem) => void; refresh: () => void };
+type Listener = { receive: (item: LiveToastItem) => void; refresh: (target?: "all" | "catalog") => void };
 function createFeed() {
   const listeners = new Set<Listener>();
   let channel: ReturnType<typeof supabase.channel> | undefined;
@@ -23,7 +23,7 @@ function createFeed() {
   let healthy = false;
   let missed = false;
   const dispatch = (item: LiveToastItem) => listeners.forEach(l => l.receive(item));
-  const refresh = () => listeners.forEach(l => l.refresh());
+  const refresh = (target: "all" | "catalog" = "all") => listeners.forEach(l => l.refresh(target));
 
   function subscribe() {
     return supabase
@@ -31,11 +31,13 @@ function createFeed() {
       .on(
         "postgres_changes",
         {
-          event: "INSERT",
+          event: "*",
           schema: "public",
           table: "notifications",
         },
         (payload) => {
+          refresh("all");
+          if (payload.eventType !== "INSERT") return;
           const row = payload.new as {
             id: number;
             title: string;
@@ -55,11 +57,13 @@ function createFeed() {
       .on(
         "postgres_changes",
         {
-          event: "INSERT",
+          event: "*",
           schema: "public",
           table: "notices",
         },
         (payload) => {
+          refresh("all");
+          if (payload.eventType !== "INSERT") return;
           const row = payload.new as {
             id: number;
             title: string;
@@ -75,12 +79,34 @@ function createFeed() {
           });
         }
       )
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "resources",
+        },
+        () => {
+          refresh("catalog");
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "semester_syllabi",
+        },
+        () => {
+          refresh("catalog");
+        }
+      )
       .subscribe(status => {
         healthy = status === "SUBSCRIBED";
         if (!healthy) missed = true;
         else if (missed) {
           missed = false;
-          refresh();
+          refresh("all");
         }
       });
   }
@@ -161,9 +187,17 @@ export function LiveNotificationListener() {
       }, 10000);
     };
 
-    const refresh = () => {
+    const refresh = (target: "all" | "catalog" = "all") => {
+      if (target === "catalog") {
+        void queryClient.invalidateQueries({ queryKey: ["subject"] });
+        void queryClient.invalidateQueries({ queryKey: ["subjects"] });
+        void queryClient.invalidateQueries({ queryKey: ["semester-syllabi"] });
+        void queryClient.invalidateQueries({ queryKey: ["public-notifications"] });
+        return;
+      }
       void queryClient.invalidateQueries({ queryKey: ["notices"] });
       void queryClient.invalidateQueries({ queryKey: ["public-notifications"] });
+      void queryClient.invalidateQueries({ queryKey: ["semester-syllabi"] });
     };
     return listen((item) => {
       if (item.key.startsWith("notice-")) void queryClient.invalidateQueries({ queryKey: ["notices"] });
