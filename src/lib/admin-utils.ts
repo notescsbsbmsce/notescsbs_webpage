@@ -268,6 +268,7 @@ export function truncateUrl(url: string, maxLength = 40): string {
 export function getResourceTypeLabel(type: ResourceType): string {
   const labels: Record<ResourceType, string> = {
     notes: "Notes",
+    syllabus: "Syllabus",
     cie1: "CIE-1",
     cie2: "CIE-2",
     cie3: "CIE-3",
@@ -311,6 +312,7 @@ export interface ResourceStats {
 export function computeResourceStats(resources: Resource[]): ResourceStats {
   const byType: Record<ResourceType, number> = {
     notes: 0,
+    syllabus: 0,
     cie1: 0,
     cie2: 0,
     cie3: 0,

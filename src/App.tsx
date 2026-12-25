@@ -8,7 +8,7 @@ import { OfflineBanner } from "@/components/OfflineBanner";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Capacitor } from "@capacitor/core";
 import { hydratePublicQueryCache, subscribePublicQueryCache } from "./lib/query-cache";
-import { isAppCompanionMode, syncAppCompanionRootClass } from "./lib/app-mode";
+import { isAppCompanionMode, isStandaloneInstalledApp, syncAppCompanionRootClass } from "./lib/app-mode";
 import { flushPendingEmailSync, recordLastSyncedAt } from "./lib/public-rest";
 
 import { useAnalytics } from "./hooks/useAnalytics";
@@ -63,6 +63,12 @@ const NotificationPermissionPrompt = lazy(() =>
   }))
 );
 
+const IosInstallPrompt = lazy(() =>
+  import("./components/IosInstallPrompt").then((m) => ({
+    default: m.IosInstallPrompt,
+  }))
+);
+
 function DeferredLiveNotifications() {
   const [ready, setReady] = useState(false);
 
@@ -76,6 +82,7 @@ function DeferredLiveNotifications() {
     <Suspense fallback={null}>
       <LiveNotificationListener />
       <NotificationPermissionPrompt />
+      <IosInstallPrompt />
     </Suspense>
   );
 }
@@ -200,6 +207,12 @@ function StartupSync() {
     syncAppCompanionRootClass();
     // Clear any legacy inline accent override left by older app versions.
     document.documentElement.style.removeProperty("--primary");
+
+    // Request persistent storage on installed standalone apps so iOS/Android
+    // are less likely to evict cached offline study materials.
+    if (isStandaloneInstalledApp()) {
+      void navigator.storage?.persist?.().catch(() => undefined);
+    }
 
     const onOnline = () => {
       void flushPendingEmailSync();

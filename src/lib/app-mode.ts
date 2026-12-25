@@ -3,9 +3,30 @@ import { Capacitor } from "@capacitor/core";
 const APP_PREVIEW_KEY = "notescsbs_app_preview";
 
 /**
- * Returns true inside the native Capacitor Android app OR when previewed with ?app=1.
- * Keeps desktop web SEO/Admin/SuperAdmin styling untouched while giving mobile app
- * users the dedicated Study Companion UI & 4-tab navigation flow.
+ * Returns true when running as an installed Home Screen / standalone app
+ * (iOS Safari Add to Home Screen, Android WebAPK/TWA, or desktop installed PWA).
+ */
+export function isStandaloneInstalledApp(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const nav = navigator as Navigator & { standalone?: boolean };
+    if (nav.standalone === true) return true;
+    if (window.matchMedia?.("(display-mode: standalone)").matches) return true;
+    if (window.matchMedia?.("(display-mode: minimal-ui)").matches) return true;
+    if (typeof document !== "undefined" && document.referrer.startsWith("android-app://")) {
+      return true;
+    }
+  } catch {
+    // ignore media/referrer access errors
+  }
+  return false;
+}
+
+/**
+ * Returns true inside the native Capacitor Android app, an installed standalone
+ * Home Screen app (iOS/Android/Desktop), OR when previewed with ?app=1.
+ * Keeps normal browser visitors on the full SEO website while giving installed
+ * iOS & Android app users the dedicated 4-tab Study Companion UI.
  */
 export function isAppCompanionMode(): boolean {
   if (typeof window === "undefined") return false;
@@ -20,9 +41,10 @@ export function isAppCompanionMode(): boolean {
       sessionStorage.removeItem(APP_PREVIEW_KEY);
       return false;
     }
+    if (isStandaloneInstalledApp()) return true;
     return sessionStorage.getItem(APP_PREVIEW_KEY) === "1";
   } catch {
-    return false;
+    return isStandaloneInstalledApp();
   }
 }
 

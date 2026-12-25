@@ -343,7 +343,7 @@ export function SyllabusManager({
 
   return (
     <div className="max-w-5xl mx-auto space-y-10">
-      {isSuperAdmin && hasSplitDatabase() && (
+      {isSuperAdmin && hasSplitDatabase && (
         <Card className="p-4 rounded-xl border border-border bg-card flex items-center gap-3 text-xs text-muted-foreground">
           <Layers className="h-4 w-4 text-primary shrink-0" />
           <span>Split semester storage active: Semester 1-3 vs 4-8 route automatically.</span>
@@ -813,11 +813,10 @@ export function SyllabusManager({
       />
 
       <DeleteConfirmDialog
-        open={deleteDialog.open}
-        title={deleteDialog.title}
-        description="This will permanently delete the syllabus entry and any hosted file."
+        isOpen={deleteDialog.open}
+        resourceTitle={deleteDialog.title}
         isDeleting={confirmDelete.isPending}
-        onOpenChange={(open) => !open && setDeleteDialog((p) => ({ ...p, open: false }))}
+        onClose={() => setDeleteDialog((p) => ({ ...p, open: false }))}
         onConfirm={() => confirmDelete.mutate()}
       />
     </div>
