@@ -176,7 +176,7 @@ export default function Planner() {
       />
       <Header />
 
-      <main className="flex-1 mx-auto w-full max-w-2xl px-5 pt-5 pb-24 space-y-6">
+      <main className="flex-1 mx-auto w-full max-w-2xl md:max-w-4xl lg:max-w-5xl px-4 sm:px-6 lg:px-8 pt-5 pb-24 space-y-6">
         {/* Heading */}
         <div className="flex items-start justify-between gap-3">
           <div>

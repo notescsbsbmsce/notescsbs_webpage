@@ -1,11 +1,36 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+const ALLOWED_ORIGINS = new Set([
+  "https://notescsbs.vercel.app",
+  "https://localhost",
+  "http://localhost:8080",
+  "http://localhost:5173",
+]);
+
+function getCorsHeaders(req: Request) {
+  const origin = req.headers.get("Origin") || "";
+  const allowOrigin = ALLOWED_ORIGINS.has(origin) ? origin : "https://notescsbs.vercel.app";
+  return {
+    "Access-Control-Allow-Origin": allowOrigin,
+    "Vary": "Origin",
+    "Access-Control-Allow-Headers":
+      "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+  };
+}
+
+function sanitizeTargetUrl(raw?: string): string {
+  const trimmed = raw?.trim() || "/";
+  if (
+    !trimmed.startsWith("/") ||
+    trimmed.startsWith("//") ||
+    trimmed.startsWith("/\\") ||
+    /[\r\n]/.test(trimmed)
+  ) {
+    return "/notices";
+  }
+  return trimmed;
+}
 
 interface PushRequestPayload {
   title: string;
@@ -15,6 +40,7 @@ interface PushRequestPayload {
 }
 
 serve(async (req) => {
+  const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -71,17 +97,25 @@ serve(async (req) => {
     const body = (await req.json()) as PushRequestPayload;
     const title = body.title?.trim() || "NOTESCSBS Update";
     const message = body.message?.trim() || "New academic content is available.";
-    const targetUrl = body.targetUrl?.trim() || "/";
+    const targetUrl = sanitizeTargetUrl(body.targetUrl);
     const category = body.category?.trim() || "announcement";
 
-    const { data: subs, error: subsError } = await adminClient
-      .from("push_subscriptions")
-      .select("id, endpoint, p256dh, auth");
+    // Paginate subscription rows so we never silently truncate past Supabase's 1,000-row default
+    const subs: { id: string; endpoint: string; p256dh: string | null; auth: string | null }[] = [];
+    const pageSize = 1000;
+    for (let offset = 0; offset < 50000; offset += pageSize) {
+      const { data: batch, error: subsError } = await adminClient
+        .from("push_subscriptions")
+        .select("id, endpoint, p256dh, auth")
+        .range(offset, offset + pageSize - 1);
+      if (subsError) throw subsError;
+      if (!batch || batch.length === 0) break;
+      subs.push(...batch);
+      if (batch.length < pageSize) break;
+    }
 
-    if (subsError) throw subsError;
-
-    const totalRegistered = subs?.length || 0;
-    const pushReadySubs = (subs || []).filter((s) => Boolean(s.p256dh && s.auth));
+    const totalRegistered = subs.length;
+    const pushReadySubs = subs.filter((s) => Boolean(s.p256dh && s.auth));
 
     const vapidPublic = Deno.env.get("VAPID_PUBLIC_KEY");
     const vapidPrivate = Deno.env.get("VAPID_PRIVATE_KEY");

@@ -6,6 +6,7 @@ import { MobileNav } from "@/components/MobileNav";
 import { CapacitorAppBridge } from "@/components/CapacitorAppBridge";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { Capacitor } from "@capacitor/core";
 import { hydratePublicQueryCache, subscribePublicQueryCache } from "./lib/query-cache";
 import { isAppCompanionMode, syncAppCompanionRootClass } from "./lib/app-mode";
 import { flushPendingEmailSync, recordLastSyncedAt } from "./lib/public-rest";
@@ -217,6 +218,24 @@ function StartupSync() {
   return null;
 }
 
+const NativeStaffWebOnly = () => (
+  <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center px-6 text-center gap-4">
+    <h1 className="text-xl font-bold tracking-tight">Staff Portal Is Web-Only</h1>
+    <p className="max-w-sm text-sm text-muted-foreground leading-relaxed">
+      The NOTESCSBS Android app is a login-free study app for students. Authorized teachers and admins can manage resources at{" "}
+      <span className="font-semibold text-foreground">notescsbs.vercel.app/auth</span>.
+    </p>
+    <a
+      href="/"
+      className="inline-flex min-h-[44px] items-center rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground"
+    >
+      Back to Study Desk
+    </a>
+  </div>
+);
+
+const isNativeApp = Capacitor.isNativePlatform();
+
 const App = () => (
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
@@ -234,25 +253,33 @@ const App = () => (
           <OfflineBanner />
           <Routes>
             <Route path="/" element={<Index />} />
-            <Route path="/auth" element={<Suspense fallback={<PageLoader />}><Auth /></Suspense>} />
+            <Route path="/auth" element={isNativeApp ? <NativeStaffWebOnly /> : <Suspense fallback={<PageLoader />}><Auth /></Suspense>} />
             <Route
               path="/admin"
               element={
-                <Suspense fallback={<PageLoader />}>
-                  <ProtectedAdminRoute requiredRole="admin">
-                    <Admin />
-                  </ProtectedAdminRoute>
-                </Suspense>
+                isNativeApp ? (
+                  <NativeStaffWebOnly />
+                ) : (
+                  <Suspense fallback={<PageLoader />}>
+                    <ProtectedAdminRoute requiredRole="admin">
+                      <Admin />
+                    </ProtectedAdminRoute>
+                  </Suspense>
+                )
               }
             />
             <Route
               path="/super-admin"
               element={
-                <Suspense fallback={<PageLoader />}>
-                  <ProtectedAdminRoute requiredRole="super_admin">
-                    <SuperAdmin />
-                  </ProtectedAdminRoute>
-                </Suspense>
+                isNativeApp ? (
+                  <NativeStaffWebOnly />
+                ) : (
+                  <Suspense fallback={<PageLoader />}>
+                    <ProtectedAdminRoute requiredRole="super_admin">
+                      <SuperAdmin />
+                    </ProtectedAdminRoute>
+                  </Suspense>
+                )
               }
             />
 

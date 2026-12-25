@@ -86,7 +86,7 @@ export function Header({ hideNav = false }: { hideNav?: boolean }) {
   if (appMode && !isPortalRoute) {
     return (
       <header className="sticky top-0 z-50 w-full border-b border-border bg-background pt-[env(safe-area-inset-top,0px)]">
-        <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
+        <div className="mx-auto flex h-14 max-w-2xl md:max-w-4xl lg:max-w-5xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center shrink-0 min-h-[44px]">
             <BrandLockup variant="app" />
           </Link>

@@ -195,7 +195,9 @@ export function validateResourceForm(data: {
   if (!data.file_url?.trim()) {
     errors.push("File URL is required");
   } else if (!isSafeHttpUrl(data.file_url)) {
-    errors.push("Please enter a valid http:// or https:// URL");
+    errors.push("Please enter a valid https:// URL");
+  } else if (data.file_url.trim().toLowerCase().startsWith("http://")) {
+    errors.push("Use https:// instead of http:// so the file loads inside the Android app");
   }
 
   if (!data.type) {

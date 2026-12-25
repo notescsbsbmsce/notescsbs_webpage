@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { BrandLockup } from "@/components/BrandLogo";
+import { getAppVersion } from "@/lib/app-mode";
 import {
   Bell,
   BookMarked,
@@ -156,7 +157,7 @@ export function AboutNotesSection() {
         <div className="flex items-center justify-between gap-3">
           <BrandLockup variant="portal" />
           <span className="rounded-md border border-border bg-secondary px-2.5 py-1 text-[11px] font-semibold text-foreground shrink-0">
-            v1.1.0
+            v{getAppVersion()}
           </span>
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">
@@ -172,8 +173,8 @@ export function AboutNotesSection() {
       <AboutLinkGroup title="Privacy & Rights" items={LEGAL_LINKS} />
 
       <div className="px-2 pt-1 pb-2 text-center space-y-1 text-[11px] leading-relaxed text-muted-foreground">
-        <p>© {year} Notes CSBS · Materials belong to their respective owners.</p>
-        <p>Confirm exam dates and syllabus changes with official college notices.</p>
+        <p>© {year} NOTESCSBS · Materials belong to their respective owners.</p>
+        <p>Independent student initiative. Not officially affiliated with BMS College of Engineering.</p>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { Capacitor } from "@capacitor/core";
-import { cleanUiDashes } from "@/lib/public-rest";
-import { upsertPublicPushSubscription } from "@/lib/public-rest";
+import { cleanUiDashes, upsertPublicPushSubscription } from "@/lib/public-rest";
+import { isSafeInternalPath } from "@/lib/app-mode";
 
 export type NotificationPermissionState = "unsupported" | "default" | "granted" | "denied";
 
@@ -8,7 +8,8 @@ const DEVICE_ID_KEY = "notescsbs_notif_device_id";
 const PROMPT_DISMISSED_KEY = "notescsbs_push_prompt_dismissed";
 const PROMPT_LAST_ASKED_KEY = "notescsbs_push_prompt_last_asked";
 const PROMPT_SESSION_KEY = "notescsbs_push_prompt_session_dismissed";
-const PROMPT_COOLDOWN_MS = 6 * 60 * 60 * 1000; // Re-ask after 6 hours or on next fresh app launch if still ungranted
+const PROMPT_COOLDOWN_MS = 24 * 60 * 60 * 1000; // Re-ask at most once per day if ungranted
+const NATIVE_PROMPT_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // Respect user dismissal on Android (7-day cooldown)
 const LAST_READ_KEY = "notescsbs_notif_last_read";
 const NATIVE_PERM_CACHE_KEY = "notescsbs_native_notif_perm";
 const LAST_SYNC_KEY = "notescsbs_notif_last_sync_ms";
@@ -264,7 +265,7 @@ export async function showLocalOsNotification(opts: {
     });
     n.onclick = () => {
       window.focus();
-      if (opts.url && opts.url.startsWith("/")) {
+      if (isSafeInternalPath(opts.url)) {
         window.location.href = opts.url;
       }
       n.close();
@@ -299,14 +300,11 @@ export function isPushPromptDismissed(): boolean {
     if (sessionStorage.getItem(PROMPT_SESSION_KEY) === "true") {
       return true;
     }
-    if (Capacitor.isNativePlatform()) {
-      // On mobile app, re-ask on each fresh launch until notifications are allowed
-      return false;
-    }
     const rawLastAsked = localStorage.getItem(PROMPT_LAST_ASKED_KEY);
     if (!rawLastAsked) return false;
     const elapsed = Date.now() - parseInt(rawLastAsked, 10);
-    return Number.isFinite(elapsed) && elapsed < PROMPT_COOLDOWN_MS;
+    const cooldown = Capacitor.isNativePlatform() ? NATIVE_PROMPT_COOLDOWN_MS : PROMPT_COOLDOWN_MS;
+    return Number.isFinite(elapsed) && elapsed < cooldown;
   } catch {
     return false;
   }

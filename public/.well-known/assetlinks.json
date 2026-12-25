@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.notescsbs",
+      "sha256_cert_fingerprints": [
+        "D8:52:98:5E:F8:3D:64:9A:1D:9D:B7:C0:1B:D8:98:1A:87:DB:FA:D6:D8:3D:92:D1:40:44:C0:FD:27:6A:D8:C2"
+      ]
+    }
+  }
+]

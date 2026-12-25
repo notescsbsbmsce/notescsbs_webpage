@@ -388,7 +388,7 @@ export function SubjectCompanionView({
         onTabChange={setActiveTab}
       />
 
-      <main className="flex-1 mx-auto w-full max-w-2xl px-5 pt-5 pb-24">
+      <main className="flex-1 mx-auto w-full max-w-2xl md:max-w-4xl lg:max-w-5xl px-4 sm:px-6 lg:px-8 pt-5 pb-24">
         {activeTab === "notes" && (
           <SubjectNotesUnits
             subjectId={subject.id}

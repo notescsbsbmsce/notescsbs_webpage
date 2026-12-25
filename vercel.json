@@ -82,6 +82,21 @@
       ]
     },
     {
+      "source": "/.well-known/assetlinks.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, s-maxage=86400" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
+      "source": "/privacy.html",
+      "headers": [
+        { "key": "Content-Type", "value": "text/html; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, s-maxage=86400" }
+      ]
+    },
+    {
       "source": "/(.*)",
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
@@ -196,6 +211,7 @@
   ],
   "rewrites": [
     { "source": "/api/v1/:route", "destination": "/api/v1?route=:route" },
+    { "source": "/privacy", "destination": "/privacy.html" },
     { "source": "/ask", "destination": "/api/ask" },
     { "source": "/ask/:course", "destination": "/api/ask?course=:course" },
     { "source": "/ask/:course/:focus", "destination": "/api/ask?course=:course&focus=:focus" },

@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-  appId: "in.tusharjain.notescsbs",
+  appId: "app.notescsbs",
   appName: "NOTESCSBS",
   webDir: "dist",
   // Production Android app bundles built assets locally inside the APK/AAB
@@ -9,11 +9,10 @@ const config: CapacitorConfig = {
   server: {
     cleartext: false,
     androidScheme: "https",
+    // Keep main-frame WebView navigation strictly scoped to our own origin.
+    // Third-party embeds load inside sandboxed iframes, and external links open via @capacitor/browser.
     allowNavigation: [
       "notescsbs.vercel.app",
-      "*.supabase.co",
-      "drive.google.com",
-      "docs.google.com",
     ],
   },
   android: {

@@ -6,16 +6,18 @@ import { SEOHead } from "@/components/SEOHead";
 import { ArrowLeft } from "@/components/icons";
 import { isAppCompanionMode } from "@/lib/app-mode";
 import { analyticsAllowed, setAnalyticsAllowed } from "@/hooks/useAnalytics";
+import { openExternalUrl } from "@/components/subject/types";
 
 const email = "notescsbsbmsce@gmail.com";
 const sections = [
-  ["collection", "Using the library"],
+  ["collection", "Data & permissions"],
   ["analytics", "Optional analytics"],
   ["providers", "Service providers"],
-  ["retention", "Storage and deletion"],
+  ["retention", "Storage & retention"],
+  ["deletion", "Data deletion"],
   ["students", "Students under 18"],
-  ["requests", "Requests and grievances"],
-  ["copyright", "Copyright and corrections"],
+  ["requests", "Requests & grievances"],
+  ["copyright", "Copyright & corrections"],
 ] as const;
 
 export default function Privacy() {
@@ -24,8 +26,11 @@ export default function Privacy() {
   const appMode = isAppCompanionMode();
   const [allowed, setAllowed] = useState(analyticsAllowed);
   const [message, setMessage] = useState("");
+
   useEffect(() => {
-    const frame = requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+    const id = hash.slice(1);
+    if (!id) return;
+    const frame = requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
     return () => cancelAnimationFrame(frame);
   }, [hash]);
 
@@ -35,12 +40,23 @@ export default function Privacy() {
     setMessage(saved ? "Preference saved on this device." : "Could not save this choice. Check your browser storage settings.");
   }
 
+  function handleExternal(e: React.MouseEvent<HTMLAnchorElement>, url: string) {
+    if (appMode) {
+      e.preventDefault();
+      void openExternalUrl(url);
+    }
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <SEOHead title="Privacy policy | Notes CSBS" description="How Notes CSBS handles study preferences, subscriptions and usage data, and how to request deletion." canonicalPath="/privacy" />
+      <SEOHead
+        title="Privacy Policy | NOTESCSBS"
+        description="Privacy policy for the NOTESCSBS website (notescsbs.vercel.app) and Android app (app.notescsbs): data collection, permissions, third-party processors, and data deletion."
+        canonicalPath="/privacy"
+      />
       {appMode ? (
         <header className="sticky top-0 z-40 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)]">
-          <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
+          <div className="mx-auto flex h-14 max-w-2xl md:max-w-4xl lg:max-w-5xl items-center justify-between px-4 sm:px-6 lg:px-8">
             <button
               type="button"
               onClick={() => navigate(-1)}
@@ -55,10 +71,20 @@ export default function Privacy() {
       ) : (
         <Header />
       )}
-      <main className={appMode ? "mx-auto max-w-2xl px-5 pt-5 pb-16" : "mx-auto max-w-5xl px-5 py-16"}>
-        <p className="text-xs sm:text-sm text-muted-foreground">Notes CSBS · Updated 24 December 2026</p>
-        <h1 className={appMode ? "mt-2 text-[28px] font-bold tracking-tight leading-tight" : "mt-3 text-4xl font-bold tracking-tight md:text-5xl"}>Privacy policy</h1>
-        <p className="mt-4 max-w-2xl text-sm sm:text-base leading-7 text-muted-foreground">This notice covers the Notes CSBS website and Android app maintained by Tushar Jain and Team NOTESCSBS. You can browse public notes without an account, email subscription or optional page analytics.</p>
+      <main className={appMode ? "mx-auto max-w-2xl md:max-w-4xl lg:max-w-5xl px-4 sm:px-6 lg:px-8 pt-5 pb-16" : "mx-auto max-w-5xl px-5 py-16"}>
+        <p className="text-xs sm:text-sm text-muted-foreground">
+          NOTESCSBS (app.notescsbs) · notescsbs.vercel.app · Effective 25 December 2026
+        </p>
+        <h1 className={appMode ? "mt-2 text-[28px] font-bold tracking-tight leading-tight" : "mt-3 text-4xl font-bold tracking-tight md:text-5xl"}>
+          Privacy policy
+        </h1>
+        <p className="mt-4 max-w-2xl text-sm sm:text-base leading-7 text-muted-foreground">
+          This privacy policy applies to the <strong>NOTESCSBS</strong> Android application (package ID <code>app.notescsbs</code>) and the website at{" "}
+          <a className="underline underline-offset-4" href="https://notescsbs.vercel.app" target="_blank" rel="noopener noreferrer" onClick={(e) => handleExternal(e, "https://notescsbs.vercel.app")}>
+            https://notescsbs.vercel.app
+          </a>
+          , independently maintained by <strong>Tushar Jain and Team NOTESCSBS</strong> for Computer Science &amp; Business Systems students at BMS College of Engineering, Bengaluru. It is not an official college app. You can browse all public notes, papers, and syllabi without creating an account, subscribing by email, or enabling analytics.
+        </p>
         <div className={appMode ? "mt-6 space-y-6 border-t border-border pt-5" : "mt-10 grid items-start gap-10 border-t pt-8 md:grid-cols-[13rem_1fr]"}>
           <nav
             aria-label="Privacy topics"
@@ -80,51 +106,75 @@ export default function Privacy() {
           </nav>
           <div className="space-y-8 text-sm sm:text-base leading-7 [&_section]:scroll-mt-24 [&_section]:space-y-3 [&_h2]:text-lg sm:[&_h2]:text-xl [&_h2]:font-bold">
             <section id="collection">
-              <h2>Using the library</h2>
-              <p><strong>Study tools.</strong> Your device can store your profile name, semester, study preferences, bookmarks, progress, last opened file, theme and cached material. Anyone sharing the same browser or device profile may see these items.</p>
-              <p><strong>Email and alerts.</strong> Subscribing sends your email address for resource updates. Enabling notifications can register your platform, a device identifier or a push subscription endpoint and keys for delivery. Disable notifications in browser or Android settings. This stops display on that device but may leave a registration on the server.</p>
-              <p><strong>Accounts and messages.</strong> Authorized staff sign in through Supabase Auth, which handles login details and session credentials. If you contact us, we receive your address, message and attachments to answer your request. Contributor names and submitted materials displayed on public pages can be indexed or copied by others.</p>
+              <h2>Data &amp; permissions</h2>
+              <p><strong>No ads &amp; no selling of data.</strong> NOTESCSBS contains no advertising SDKs, no tracking pixels, and never sells or rents personal data.</p>
+              <p><strong>Stored locally on your device only.</strong> Your optional display name, active semester, study focus, bookmarks, completed unit progress, quick subject notes, reading positions, planner tasks, theme choice, and downloaded study files stay on your device (<code>localStorage</code>, Android <code>SharedPreferences</code>, and private app storage <code>Directory.Data</code>). They are not uploaded to our servers.</p>
+              <p><strong>Optional email updates.</strong> If you voluntarily submit an email address for academic resource updates, we store that email in our Supabase database solely to send update announcements.</p>
+              <p><strong>Optional notifications.</strong> If you enable alerts, the app registers your platform type, a randomly generated device identifier (or Web Push endpoint and keys), and your user-agent string to deliver notifications about new notes, PYQs, and notices. You can revoke notification permission anytime in Android or browser settings.</p>
+              <p><strong>Authorized staff accounts (web only).</strong> Teachers and maintainers authenticate on the web portal (<code>notescsbs.vercel.app/auth</code>) through Supabase Auth, which processes email, hashed credentials, and session tokens. The student mobile app does not require or offer account sign-up.</p>
+              <p><strong>Android permissions used.</strong> <code>INTERNET</code> and <code>ACCESS_NETWORK_STATE</code> (to load notes and detect offline state) and optional runtime <code>POST_NOTIFICATIONS</code> (only if you opt into alerts). We do <strong>not</strong> request camera, microphone, contacts, SMS, phone, location, or broad external storage permissions.</p>
             </section>
             <section id="analytics">
               <h2>Optional analytics</h2>
-              <p>Off by default. If enabled, the library sends the page category, screen size category and a random session identifier to count visits and improve layouts. This choice applies to this browser or app installation. Turning it off stops future optional events. It does not erase past events or essential service logs.</p>
+              <p>Optional page analytics are <strong>off by default</strong>. If you turn them on below, the app sends only the page category (for example <code>/subject</code>), screen size category (mobile/tablet/desktop), and a random session identifier stored in session memory to understand usage patterns. Turning it off stops future events immediately.</p>
               <label className="flex items-center gap-3 rounded-lg border p-4 font-medium">
                 <input type="checkbox" className="h-5 w-5" checked={allowed} onChange={e => update(e.target.checked)} />
                 Allow optional page analytics
               </label>
               <p role="status" className="text-sm">{message}</p>
-              <p>Earlier versions could send page paths, browser details, referring URLs and a longer-lived browser identifier. Contact us about these records below.</p>
             </section>
             <section id="providers">
-              <h2>Service providers</h2>
-              <p>Hosting, database and authentication services such as <a href="https://vercel.com/legal/privacy-policy">Vercel</a> and <a href="https://supabase.com/privacy">Supabase</a> process requests to serve pages, store records and protect the service. They may receive IP addresses, timestamps, browser information and requested URLs, including when analytics is off.</p>
-              <p>Browser push services, email providers and external file hosts such as Google Drive may process requests or content when you use those features. Embedded previews may connect directly to the file host. Providers may process data outside India. Their own notices govern their independent uses.</p>
-              <p>Information may also be disclosed when legally required or necessary to investigate misuse. No online service can guarantee complete security. Report suspected exposure using the contact below.</p>
+              <h2>Service providers &amp; security</h2>
+              <p>All network traffic uses encrypted HTTPS/TLS (cleartext HTTP is disabled in the Android app). Hosting, database, and authentication are provided by{" "}
+                <a className="underline underline-offset-4" href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" onClick={(e) => handleExternal(e, "https://vercel.com/legal/privacy-policy")}>Vercel</a>{" "}
+                and{" "}
+                <a className="underline underline-offset-4" href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer" onClick={(e) => handleExternal(e, "https://supabase.com/privacy")}>Supabase</a>
+                , which may process standard server logs (IP address, timestamp, requested URL, browser/device metadata) to serve pages and prevent abuse.
+              </p>
+              <p>Study materials hosted on third-party services such as{" "}
+                <a className="underline underline-offset-4" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" onClick={(e) => handleExternal(e, "https://policies.google.com/privacy")}>Google Drive / Google Docs</a>{" "}
+                or Microsoft Office Online connect directly to those services when you preview or open a file. Providers may process data outside India under their respective privacy policies.</p>
             </section>
             <section id="retention">
-              <h2>Storage and deletion</h2>
-              <p>Local data can remain until you remove items, clear site or app storage, or uninstall the app. Clearing storage can erase bookmarks and sign you out. Remove downloaded files separately. A session analytics ID lasts for the browser session.</p>
-              <p>Subscription records support delivery until cancellation or removal. Staff records support account administration. Logs, analytics and correspondence may remain for operations, troubleshooting, disputes or legal obligations. Backup copies may persist until rotation. Exact periods depend on the system and provider. Ask us about a particular record or request deletion below.</p>
+              <h2>Storage &amp; retention</h2>
+              <p>Device-local data remains until you clear it inside the app, clear Android app storage/cache, or uninstall NOTESCSBS. Optional email subscriptions and push registrations remain active until you unsubscribe or request removal. Staff account records remain while access is authorized. Standard infrastructure logs and backups rotate according to our hosting providers’ retention schedules.</p>
+            </section>
+            <section id="deletion">
+              <h2>Data deletion</h2>
+              <p>You can delete your data at any time without emailing us for device-local records, or by sending a short request for server-side records:</p>
+              <ul className="list-disc pl-5 space-y-1.5">
+                <li><strong>Local study data &amp; downloads:</strong> Open <em>Account &amp; Preferences → Offline storage</em> to remove downloads or reset local data, or uninstall the app / clear browser storage.</li>
+                <li><strong>Saved email on device:</strong> Clear it inside <em>Account &amp; Preferences → Email updates</em>.</li>
+                <li><strong>Server-side email subscription, push registration, or staff account:</strong> Email{" "}
+                  <a className="underline underline-offset-4 break-all" href={"mailto:" + email + "?subject=Data%20or%20account%20deletion"}>{email}</a>{" "}
+                  with the subject <em>Data or account deletion</em> from the relevant email address (or include your device/notification details). Verified requests are completed within 7 to 30 days.</li>
+              </ul>
             </section>
             <section id="students">
               <h2>Students under 18</h2>
-              <p>If you are under 18, use public browsing and avoid submitting personal information or enabling optional tracking. Parents or guardians can contact us to flag a minor’s information and request review or removal. Please do not send identity documents in the initial message.</p>
+              <p>NOTESCSBS is intended for college students (18+) and does not knowingly collect personal data from children under 13. Users under 18 should use public browsing without submitting email addresses or enabling optional tracking. Parents or guardians may contact us below to request review or deletion of a minor’s information.</p>
             </section>
             <section id="requests">
-              <h2>Requests and grievances</h2>
-              <p>Contact Tushar Jain and Team NOTESCSBS at <a className="break-all" href={"mailto:" + email}>{email}</a> for access, correction, deletion, withdrawal of consent, account closure or a complaint. Include the feature, approximate date and what you want changed. For email cancellation, write from the subscribed address.</p>
+              <h2>Requests &amp; grievances</h2>
+              <p>For data access, correction, deletion, withdrawal of consent, account closure, or privacy complaints, contact Tushar Jain and Team NOTESCSBS at{" "}
+                <a className="underline underline-offset-4 break-all" href={"mailto:" + email}>{email}</a>.
+              </p>
               <div className="flex flex-wrap gap-2.5 pt-1">
                 <a className="inline-flex items-center rounded-md border border-border bg-card px-3.5 min-h-[38px] text-xs font-semibold text-primary hover:border-primary/40" href={"mailto:" + email + "?subject=Unsubscribe"}>Unsubscribe</a>
                 <a className="inline-flex items-center rounded-md border border-border bg-card px-3.5 min-h-[38px] text-xs font-semibold text-primary hover:border-primary/40" href={"mailto:" + email + "?subject=Data%20or%20account%20deletion"}>Request deletion</a>
                 <a className="inline-flex items-center rounded-md border border-border bg-card px-3.5 min-h-[38px] text-xs font-semibold text-primary hover:border-primary/40" href={"mailto:" + email + "?subject=Privacy%20grievance"}>Raise a grievance</a>
               </div>
-              <p>We may need to verify your connection to a record. Never send passwords, one-time codes or private push keys. Some records may be impossible to link to you or subject to required retention. If a concern remains unresolved, request further review or use remedies available under applicable law.</p>
+              <p>Never send passwords, one-time codes, or private keys in email.</p>
             </section>
             <section id="copyright">
-              <h2>Copyright and corrections</h2>
-              <p>Only contribute materials you have permission to share. Remove student identifiers, marks and private contact details first. Public access does not grant permission to redistribute a work.</p>
-              <p>To <a href={"mailto:" + email + "?subject=Content%20review"}>request correction or removal</a>, include the page and file links, the issue, your connection to the material and a reply address. For copyright claims identify the original work and your authority to act. Avoid reattaching sensitive material.</p>
-              <p className="border-t pt-5 text-sm text-muted-foreground">Updates to this notice appear here with a revised date. Contact the team for clarification about earlier versions.</p>
+              <h2>Copyright &amp; corrections</h2>
+              <p>Only contribute study materials you have permission to share, with student identifiers and private contact details removed. To{" "}
+                <a className="underline underline-offset-4" href={"mailto:" + email + "?subject=Content%20review"}>request correction or removal</a>
+                , include the page URL, file link, and your connection to the material.
+              </p>
+              <p className="border-t pt-5 text-sm text-muted-foreground">
+                Updates to this policy are published at <code>https://notescsbs.vercel.app/privacy</code> with a revised effective date.
+              </p>
             </section>
           </div>
         </div>

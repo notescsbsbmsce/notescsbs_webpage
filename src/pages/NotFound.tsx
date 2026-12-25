@@ -1,7 +1,9 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
+import { ArrowLeft } from "@/components/icons";
+import { isAppCompanionMode } from "@/lib/app-mode";
 
 const messages = {
   "401": ["Sign in required", "Use an authorized account to access this area."],
@@ -14,6 +16,8 @@ const messages = {
 };
 
 export default function NotFound({ status }: { status?: keyof typeof messages }) {
+  const navigate = useNavigate();
+  const appMode = isAppCompanionMode();
   const path = useLocation().pathname.replace(/^\/|\/$/g, "");
   const code = status ?? (Object.prototype.hasOwnProperty.call(messages, path) ? path as keyof typeof messages : "404");
   const [title, description] = messages[code];
@@ -22,7 +26,23 @@ export default function NotFound({ status }: { status?: keyof typeof messages })
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <SEOHead title={title + " | Notes CSBS"} description={description} canonicalPath={"/" + code} noindex />
-      <Header />
+      {appMode ? (
+        <header className="sticky top-0 z-40 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)]">
+          <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
+            <button
+              type="button"
+              onClick={() => navigate("/")}
+              className="inline-flex items-center gap-2 min-h-[40px] rounded-md border border-border bg-card px-3 text-xs font-semibold text-foreground"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Home</span>
+            </button>
+            <span className="text-xs font-semibold text-muted-foreground">NOTESCSBS</span>
+          </div>
+        </header>
+      ) : (
+        <Header />
+      )}
       <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-20 sm:py-28">
         <p className="border-b pb-4 text-sm font-semibold">Notes CSBS / {code === "offline" ? "Connection" : "Error " + code}</p>
         <h1 className="mt-8 text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1>

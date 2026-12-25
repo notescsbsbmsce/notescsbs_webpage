@@ -16,7 +16,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { getUserInitials, isAppCompanionMode } from "@/lib/app-mode";
+import { getAppVersion, getUserInitials, isAppCompanionMode } from "@/lib/app-mode";
 import {
   APP_PROFILE_EVENT,
   getStudentProfile,
@@ -30,7 +30,7 @@ import {
 } from "@/lib/app-downloads";
 import { formatBytes } from "@/lib/app-planner";
 import { clearPublicQueryCache } from "@/lib/query-cache";
-import { openNativeNotificationSettings } from "@/lib/native-prefs";
+import { openNativeNotificationSettings, removePersistentItem } from "@/lib/native-prefs";
 import {
   EMAIL_SUBSCRIBED_EVENT,
   fetchPublicSemesters,
@@ -210,7 +210,7 @@ export default function StudentHub() {
 
       {appMode ? (
         <header className="sticky top-0 z-40 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)]">
-          <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
+          <div className="mx-auto flex h-14 max-w-2xl md:max-w-4xl lg:max-w-5xl items-center justify-between px-4 sm:px-6 lg:px-8">
             <button
               type="button"
               onClick={() => navigate(-1)}
@@ -232,7 +232,7 @@ export default function StudentHub() {
         <Header />
       )}
 
-      <main className="flex-1 mx-auto w-full max-w-2xl px-5 pt-5 pb-24 space-y-6">
+      <main className="flex-1 mx-auto w-full max-w-2xl md:max-w-4xl lg:max-w-5xl px-4 sm:px-6 lg:px-8 pt-5 pb-24 space-y-6">
         {!appMode && (
           <div
             role="tablist"
@@ -403,9 +403,7 @@ export default function StudentHub() {
 
                 <button
                   type="button"
-                  onClick={() => {
-                    if (!subscribed) setEmailDialogOpen(true);
-                  }}
+                  onClick={() => setEmailDialogOpen(true)}
                   className="w-full flex items-center gap-3 px-3.5 py-3 min-h-[58px] text-left hover:bg-muted/50"
                 >
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-muted text-foreground">
@@ -500,7 +498,7 @@ export default function StudentHub() {
             </section>
 
             <p className="text-center text-[11px] text-muted-foreground pt-1">
-              Notes CSBS · Independent student initiative · v1.1.0
+              NOTESCSBS · Independent student initiative · v{getAppVersion()}
             </p>
           </div>
         ) : (
@@ -586,14 +584,16 @@ export default function StudentHub() {
           </DialogHeader>
           <form onSubmit={handleSaveEmail} className="space-y-4 pt-2">
             <p className="text-xs text-muted-foreground">
-              Optional: join the academic updates sheet once. You will not be asked again.
+              {subscribed
+                ? "Your email is saved on this device for updates. You can clear it below or email notescsbsbmsce@gmail.com to unsubscribe from our server."
+                : "Optional: join the academic updates sheet once. You will not be asked again."}
             </p>
             <Input
               required
               type="email"
               value={emailInput}
               onChange={(e) => setEmailInput(e.target.value)}
-              placeholder="yourname@bmsce.ac.in"
+              placeholder={savedEmail || "yourname@bmsce.ac.in"}
               className="h-10 rounded-md bg-card"
             />
             <Button
@@ -601,8 +601,31 @@ export default function StudentHub() {
               disabled={savingEmail}
               className="w-full h-10 rounded-md font-semibold"
             >
-              {savingEmail ? "Saving..." : "Save email"}
+              {savingEmail ? "Saving..." : subscribed ? "Update email" : "Save email"}
             </Button>
+            {subscribed && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  removePersistentItem("notescsbs_subscribed_email");
+                  removePersistentItem("notescsbs_pending_email_sync");
+                  removePersistentItem("hasSeenSubscription");
+                  setSubscribed(false);
+                  setSavedEmail("");
+                  setPendingSync(false);
+                  window.dispatchEvent(new CustomEvent(EMAIL_SUBSCRIBED_EVENT));
+                  setEmailDialogOpen(false);
+                  toast({
+                    title: "Saved email cleared on device",
+                    description: "To remove from server records, email notescsbsbmsce@gmail.com.",
+                  });
+                }}
+                className="w-full h-10 rounded-md font-semibold text-destructive border-destructive/30 hover:bg-destructive/10"
+              >
+                Clear saved email from device
+              </Button>
+            )}
           </form>
         </DialogContent>
       </Dialog>
@@ -643,6 +666,29 @@ export default function StudentHub() {
                 Delete offline downloads
               </Button>
             )}
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                void clearAllOfflineDownloads().then(() => {
+                  const keys: string[] = [];
+                  for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    if (k && (k.startsWith("notescsbs_") || k === "hasSeenSubscription")) {
+                      keys.push(k);
+                    }
+                  }
+                  keys.forEach((k) => removePersistentItem(k));
+                  clearPublicQueryCache(queryClient);
+                  setStorageDialogOpen(false);
+                  toast({ title: "All local app data cleared" });
+                  window.location.href = "/";
+                });
+              }}
+              className="w-full h-10 rounded-md text-xs font-semibold text-destructive hover:bg-destructive/10"
+            >
+              Reset all local app data
+            </Button>
           </div>
         </DialogContent>
       </Dialog>

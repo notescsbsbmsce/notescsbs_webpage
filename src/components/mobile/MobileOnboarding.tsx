@@ -67,7 +67,7 @@ export function MobileOnboarding({ semesters = [], onComplete }: MobileOnboardin
 
   if (step === "welcome") {
     return (
-      <div className="min-h-[100dvh] bg-background text-foreground flex flex-col justify-between px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] max-w-md mx-auto">
+      <div className="min-h-[100dvh] bg-background text-foreground flex flex-col justify-between px-5 sm:px-8 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] max-w-md md:max-w-2xl lg:max-w-4xl mx-auto">
         {/* Top Wordmark */}
         <div className="flex items-center justify-between pt-2">
           <BrandLockup variant="app" />
@@ -77,7 +77,7 @@ export function MobileOnboarding({ semesters = [], onComplete }: MobileOnboardin
         </div>
 
         {/* Calm Editorial Study Card Illustration (zero fake course record) */}
-        <div className="my-8 space-y-8">
+        <div className="my-8 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
           <div className="relative mx-auto w-full rounded-lg bg-secondary/45 border border-border p-7 flex items-center justify-center overflow-hidden">
             <div className="relative w-48 h-52">
               <div
@@ -146,7 +146,7 @@ export function MobileOnboarding({ semesters = [], onComplete }: MobileOnboardin
   }
 
   return (
-    <div className="min-h-[100dvh] bg-background text-foreground flex flex-col justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] max-w-md mx-auto">
+    <div className="min-h-[100dvh] bg-background text-foreground flex flex-col justify-between px-5 sm:px-8 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] max-w-md md:max-w-2xl lg:max-w-3xl mx-auto">
       <div className="space-y-6">
         <button
           type="button"

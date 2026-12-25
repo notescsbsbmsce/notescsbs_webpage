@@ -245,10 +245,10 @@ const SuperAdmin = () => {
   const handleAddNotice = (e: React.FormEvent) => {
     e.preventDefault();
     if (!noticeTitle.trim()) return;
-    if (noticeFileUrl.trim() && !isSafeHttpUrl(noticeFileUrl.trim())) {
+    if (noticeFileUrl.trim() && (!isSafeHttpUrl(noticeFileUrl.trim()) || noticeFileUrl.trim().toLowerCase().startsWith("http://"))) {
       toast({
         title: "Invalid URL",
-        description: "Attachment URL must start with http:// or https://",
+        description: "Attachment URL must start with https:// so it loads securely in web and mobile apps.",
         variant: "destructive",
       });
       return;

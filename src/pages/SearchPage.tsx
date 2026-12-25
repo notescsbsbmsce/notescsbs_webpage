@@ -202,7 +202,7 @@ export default function SearchPage() {
 
       {/* Minimal Sub-page Top Bar */}
       {inCompanion() ? (<header className="sticky top-0 z-40 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)]">
-        <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
+        <div className="mx-auto flex h-14 max-w-2xl md:max-w-4xl lg:max-w-5xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <button
             type="button"
             onClick={() => navigate(-1)}
@@ -217,7 +217,7 @@ export default function SearchPage() {
         </div>
       </header>) : <WebsiteHeader />}
 
-      <main className="mx-auto max-w-2xl px-5 pt-5 pb-16 space-y-5">
+      <main className="mx-auto max-w-2xl md:max-w-4xl lg:max-w-5xl px-4 sm:px-6 lg:px-8 pt-5 pb-16 space-y-5">
         <h1 className="text-[28px] font-bold tracking-tight leading-tight">
           Search resources
         </h1>

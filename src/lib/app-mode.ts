@@ -68,3 +68,22 @@ export function getUserInitials(name?: string): string {
   }
   return clean.slice(0, 2).toUpperCase();
 }
+
+/**
+ * Validates that a navigation target is a safe relative internal path.
+ * Blocks protocol-relative URLs (//evil.com), backslash tricks (/\evil.com), and external schemes.
+ */
+export function isSafeInternalPath(url?: string | null): url is string {
+  if (!url || typeof url !== "string") return false;
+  const trimmed = url.trim();
+  if (!trimmed.startsWith("/")) return false;
+  if (trimmed.startsWith("//") || trimmed.startsWith("/\\")) return false;
+  return !/[\r\n]/.test(trimmed);
+}
+
+/**
+ * Single source of truth for displayed app version (injected from package.json).
+ */
+export function getAppVersion(): string {
+  return typeof __APP_VERSION__ === "string" && __APP_VERSION__ ? __APP_VERSION__ : "1.0.0";
+}

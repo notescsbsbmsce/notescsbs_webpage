@@ -1,64 +1,95 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
-};
+const ALLOWED_ORIGINS = new Set([
+  "https://notescsbs.vercel.app",
+  "http://localhost:8080",
+  "http://localhost:5173",
+]);
 
-interface AnalyticsData {
-  visitors: number;
-  pageviews: number;
-  avg_duration_seconds: number;
-  bounce_rate: number;
-  current_visitors: number;
-  top_pages: { path: string; views: number }[];
-  timeseries: { date: string; visitors: number; pageviews: number }[];
-  sources: { source: string; visitors: number }[];
-  devices: { device: string; visitors: number; percentage: number }[];
-  geo: { country: string; visitors: number; cities?: { city: string; visitors: number }[] }[];
+function getCorsHeaders(req: Request) {
+  const origin = req.headers.get("Origin") || "";
+  const allowOrigin = ALLOWED_ORIGINS.has(origin) ? origin : "https://notescsbs.vercel.app";
+  return {
+    "Access-Control-Allow-Origin": allowOrigin,
+    "Vary": "Origin",
+    "Access-Control-Allow-Headers":
+      "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+  };
 }
 
 serve(async (req) => {
-  // Handle CORS preflight
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+  const corsHeaders = getCorsHeaders(req);
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
   }
 
   try {
-    // NOTE: This is a placeholder function. 
-    // The original function called Lovable's analytics API which has been removed.
-    // You can implement your own analytics tracking here using a service like:
-    // - Google Analytics
-    // - Plausible
-    // - Umami
-    // - Custom analytics solution
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const authHeader = req.headers.get("Authorization");
 
-    const mockData: AnalyticsData = {
-      visitors: 0,
-      pageviews: 0,
-      avg_duration_seconds: 0,
-      bounce_rate: 0,
-      current_visitors: 0,
-      top_pages: [],
-      timeseries: [],
-      sources: [],
-      devices: [],
-      geo: [],
-    };
+    if (!supabaseUrl || !supabaseAnonKey || !serviceRoleKey || !authHeader) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
-    return new Response(JSON.stringify(mockData), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      status: 200,
+    const callerClient = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authHeader } },
     });
-  } catch (error: unknown) {
-    console.error('Error in get-analytics:', error);
-    const errorMessage = error instanceof Error ? error.message : 'Failed to fetch analytics';
+    const {
+      data: { user: caller },
+      error: callerError,
+    } = await callerClient.auth.getUser();
+
+    if (callerError || !caller) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const adminClient = createClient(supabaseUrl, serviceRoleKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const { data: isSuperAdmin } = await adminClient.rpc("has_role", {
+      _user_id: caller.id,
+      _role: "super_admin",
+    });
+
+    if (!isSuperAdmin) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     return new Response(
-      JSON.stringify({ error: errorMessage }),
+      JSON.stringify({
+        visitors: 0,
+        pageviews: 0,
+        avg_duration_seconds: 0,
+        bounce_rate: 0,
+        current_visitors: 0,
+        top_pages: [],
+        timeseries: [],
+        sources: [],
+        devices: [],
+        geo: [],
+      }),
       {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 200,
       }
     );
+  } catch (error: unknown) {
+    console.error("Error in get-analytics:", error);
+    return new Response(JSON.stringify({ error: "Failed to fetch analytics" }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 500,
+    });
   }
 });

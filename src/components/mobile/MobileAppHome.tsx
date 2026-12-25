@@ -151,7 +151,7 @@ export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppH
   const visibleSubjects = mySubjects.slice(0, 4);
 
   return (
-    <div className="mx-auto max-w-2xl px-5 pt-5 pb-24 space-y-6">
+    <div className="mx-auto max-w-2xl md:max-w-4xl lg:max-w-5xl px-4 sm:px-6 lg:px-8 pt-5 pb-24 space-y-6">
       {/* Date + Study Desk Title + Semester Switcher Pill */}
       <section className="flex items-start justify-between gap-3">
         <div className="space-y-1 min-w-0">
@@ -269,7 +269,7 @@ export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppH
             ))}
           </div>
         ) : visibleSubjects.length > 0 ? (
-          <div className="rounded-md border border-border bg-card divide-y divide-border overflow-hidden">
+          <div className="grid grid-cols-1 md:grid-cols-2 md:gap-3 rounded-md border border-border bg-card divide-y divide-border md:border-0 md:bg-transparent md:divide-y-0 overflow-hidden md:overflow-visible">
             {visibleSubjects.map((sub) => {
               const mode = normalizeSubjectMode(sub);
               const modeLabel =
@@ -282,7 +282,7 @@ export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppH
                 <Link
                   key={sub.id}
                   to={`/subject/${sub.id}`}
-                  className="flex items-center gap-3.5 px-3.5 py-3 min-h-[64px] hover:bg-muted/50 active:bg-muted transition-colors"
+                  className="flex items-center gap-3.5 px-3.5 py-3 min-h-[64px] md:rounded-md md:border md:border-border md:bg-card hover:bg-muted/50 active:bg-muted transition-colors"
                 >
                   <SubjectEmblem name={sub.name} code={sub.code} mode={mode} size="sm" />
                   <div className="min-w-0 flex-1">
@@ -368,7 +368,7 @@ export function MobileAppHome({ semesters = [], isLoadingSemesters }: MobileAppH
       {/* Quick Access 2x2 Grid */}
       <section className="space-y-2.5">
         <h2 className="text-[15px] font-bold text-foreground">Quick access</h2>
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 md:gap-3.5">
           <Link
             to="/syllabus"
             className="flex items-center gap-3 rounded-lg border border-border bg-card px-3.5 py-3 min-h-[64px] text-xs font-semibold text-foreground hover:border-primary/40 active:scale-[0.98] transition-all"

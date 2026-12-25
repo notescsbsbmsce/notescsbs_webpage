@@ -233,7 +233,7 @@ export default function Syllabus() {
         />
 
         <header className="sticky top-0 z-40 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)]">
-          <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
+          <div className="mx-auto flex h-14 max-w-2xl md:max-w-4xl lg:max-w-5xl items-center justify-between px-4 sm:px-6 lg:px-8">
             <button
               type="button"
               onClick={() => navigate(-1)}
@@ -246,7 +246,7 @@ export default function Syllabus() {
           </div>
         </header>
 
-        <main className="flex-1 mx-auto w-full max-w-2xl px-5 pt-5 pb-16 space-y-6">
+        <main className="flex-1 mx-auto w-full max-w-2xl md:max-w-4xl lg:max-w-5xl px-4 sm:px-6 lg:px-8 pt-5 pb-16 space-y-6">
           <div className="space-y-1">
             <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
               Curriculum &amp; Scheme

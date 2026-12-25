@@ -3,6 +3,7 @@ import { init } from "pptx-preview";
 import type { PPTXPreviewer } from "pptx-preview/dist/previewer/PPTXPreviewer";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Download, ExternalLink, Loader2 } from "@/components/icons";
+import { openExternalUrl } from "@/components/subject/types";
 
 interface PptxViewerProps {
   url: string;
@@ -146,7 +147,7 @@ export default function PptxViewer({ url, title = "Presentation" }: PptxViewerPr
               variant="outline"
               size="sm"
               className="h-8 text-xs gap-1.5"
-              onClick={() => window.open(url, "_blank", "noopener,noreferrer")}
+              onClick={() => void openExternalUrl(url)}
             >
               <Download className="h-3.5 w-3.5" />
               Download PPTX
@@ -156,6 +157,7 @@ export default function PptxViewer({ url, title = "Presentation" }: PptxViewerPr
         <iframe
           src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`}
           className="w-full flex-1 border-0 bg-white"
+          sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
           title={title}
         />
       </div>

@@ -143,7 +143,7 @@ export function UniversalFileViewer({ url, title = "Resource" }: UniversalFileVi
   const [pdfEngine, setPdfEngine] = useState<"google" | "native">(isMobile ? "google" : "native");
   const [officeEngine, setOfficeEngine] = useState<"office" | "google">("office");
 
-  const isLocalBlob = url.startsWith("blob:") || url.startsWith("data:");
+  const isLocalBlob = url.startsWith("blob:");
   if (!isLocalBlob && !isSafeHttpUrl(url)) {
     return (
       <div className="flex flex-col items-center justify-center h-full p-8 text-center gap-3">
@@ -174,6 +174,7 @@ export function UniversalFileViewer({ url, title = "Resource" }: UniversalFileVi
         src={optimizeDriveUrl(url)}
         className="w-full h-full border-0 bg-white"
         allow="autoplay; encrypted-media; fullscreen"
+        sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
         title={title}
         loading="lazy"
       />
@@ -235,7 +236,13 @@ export function UniversalFileViewer({ url, title = "Resource" }: UniversalFileVi
             </Button>
           </div>
         </div>
-        <iframe key={src} src={src} className="w-full flex-1 border-0 bg-white" title={title} />
+        <iframe
+          key={src}
+          src={src}
+          className="w-full flex-1 border-0 bg-white"
+          sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+          title={title}
+        />
       </div>
     );
   }
@@ -262,7 +269,13 @@ export function UniversalFileViewer({ url, title = "Resource" }: UniversalFileVi
             {pdfEngine === "google" ? "Try Direct PDF" : "Use Mobile Viewer"}
           </Button>
         </div>
-        <iframe key={src} src={src} className="w-full flex-1 border-0 bg-white" title={title} />
+        <iframe
+          key={src}
+          src={src}
+          className="w-full flex-1 border-0 bg-white"
+          sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+          title={title}
+        />
       </div>
     );
   }
@@ -308,6 +321,7 @@ export function UniversalFileViewer({ url, title = "Resource" }: UniversalFileVi
       <iframe
         src={`https://docs.google.com/gview?url=${encodeURIComponent(url)}&embedded=true`}
         className="w-full flex-1 border-0 bg-white"
+        sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
         title={title}
       />
     </div>

@@ -249,7 +249,7 @@ export function MobileNav() {
         aria-label="App navigation"
         className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card safe-area-inset-bottom"
       >
-        <div className="mx-auto flex h-16 max-w-2xl items-stretch justify-around px-2">
+        <div className="mx-auto flex h-16 max-w-2xl md:max-w-4xl lg:max-w-5xl items-stretch justify-around px-2 sm:px-6">
           {companionItems.map((item) => {
             const isActive = item.href === "/"
               ? location.pathname === "/"

@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Capacitor } from "@capacitor/core";
 import { useToast } from "@/hooks/use-toast";
+import { isSafeInternalPath } from "@/lib/app-mode";
 import {
   fetchPublicNotices,
   fetchPublicNotifications,
@@ -48,11 +49,12 @@ export function CapacitorAppBridge() {
     let removeBackListener: (() => Promise<void>) | undefined;
     let removeNotifListener: (() => Promise<void>) | undefined;
     let removeStateListener: (() => Promise<void>) | undefined;
+    let removeUrlListener: (() => Promise<void>) | undefined;
     let themeObserver: MutationObserver | undefined;
 
     const handleNativeNavigateEvent = (ev: Event) => {
       const detail = (ev as CustomEvent<{ url?: string }>).detail;
-      if (detail?.url && detail.url.startsWith("/")) {
+      if (isSafeInternalPath(detail?.url)) {
         navigate(detail.url);
       }
     };
@@ -66,7 +68,7 @@ export function CapacitorAppBridge() {
         }
       ).NotesCsbsNative;
       const pendingRoute = nativeBridge?.consumePendingRoute?.();
-      if (pendingRoute && pendingRoute.startsWith("/")) {
+      if (isSafeInternalPath(pendingRoute)) {
         navigate(pendingRoute);
       }
     } catch {
@@ -206,12 +208,27 @@ export function CapacitorAppBridge() {
           "localNotificationActionPerformed",
           (action) => {
             const url = action.notification?.extra?.url as string | undefined;
-            if (url && url.startsWith("/")) {
+            if (isSafeInternalPath(url)) {
               navigate(url);
             }
           }
         );
         removeNotifListener = () => notifHandle.remove();
+
+        const urlHandle = await App.addListener("appUrlOpen", ({ url }) => {
+          try {
+            const parsed = new URL(url);
+            if (parsed.hostname === "notescsbs.vercel.app") {
+              const target = `${parsed.pathname}${parsed.search}${parsed.hash}`;
+              if (isSafeInternalPath(target)) {
+                navigate(target);
+              }
+            }
+          } catch {
+            // Ignore malformed external deep links
+          }
+        });
+        removeUrlListener = () => urlHandle.remove();
       } catch {
         // Ignore bridge errors in unsupported runtimes
       }
@@ -225,6 +242,7 @@ export function CapacitorAppBridge() {
       void removeBackListener?.();
       void removeStateListener?.();
       void removeNotifListener?.();
+      void removeUrlListener?.();
     };
   }, [navigate, queryClient, toast]);
 

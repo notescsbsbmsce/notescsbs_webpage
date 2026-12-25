@@ -33,7 +33,7 @@ export function useAnalytics() {
         return;
       }
       const category = pathname.split("/")[1];
-      const known = ["", "semester", "subject", "courses", "saved", "notices", "contributors", "keywords", "hub"];
+      const known = ["", "semester", "subject", "courses", "saved", "notices", "contributors", "keywords", "hub", "search", "planner", "syllabus", "blog", "connect", "privacy"];
       if (!known.includes(category)) return;
       const previous = sessionStorage.getItem(session);
       const id = previous || crypto.randomUUID();

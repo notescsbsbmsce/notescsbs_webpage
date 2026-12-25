@@ -129,7 +129,7 @@ export default function CoursesExplorer() {
     return (
       <section className="space-y-2">
         <h2 className="text-[14px] font-bold text-foreground px-0.5">{title}</h2>
-        <div className="rounded-md border border-border bg-card divide-y divide-border overflow-hidden">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 md:gap-3 rounded-md border border-border bg-card divide-y divide-border md:border-0 md:bg-transparent md:divide-y-0 overflow-hidden md:overflow-visible">
           {items.map((sub) => {
             const semOrder = semesters.find((s) => s.id === sub.semester_id)?.order;
             const desc =
@@ -144,7 +144,7 @@ export default function CoursesExplorer() {
               <Link
                 key={sub.id}
                 to={`/subject/${sub.id}`}
-                className="flex items-center gap-3.5 px-3.5 py-3 min-h-[64px] hover:bg-muted/50 active:bg-muted transition-colors"
+                className="flex items-center gap-3.5 px-3.5 py-3 min-h-[64px] md:rounded-md md:border md:border-border md:bg-card hover:bg-muted/50 active:bg-muted transition-colors"
               >
                 <SubjectEmblem name={sub.name} code={sub.code} mode={mode} size="sm" />
                 <div className="min-w-0 flex-1">
@@ -174,7 +174,7 @@ export default function CoursesExplorer() {
       />
       <Header />
 
-      <main className="flex-1 mx-auto w-full max-w-2xl px-5 pt-5 pb-24 space-y-5">
+      <main className="flex-1 mx-auto w-full max-w-2xl md:max-w-4xl lg:max-w-5xl px-4 sm:px-6 lg:px-8 pt-5 pb-24 space-y-5">
         {/* Top Row: Course catalog + Title + Semester Switcher Pill */}
         <div className="flex items-start justify-between gap-3">
           <div>

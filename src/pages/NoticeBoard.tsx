@@ -169,7 +169,7 @@ const NoticeBoard = () => {
 
       {appMode ? (
         <header className="sticky top-0 z-40 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)]">
-          <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
+          <div className="mx-auto flex h-14 max-w-2xl md:max-w-4xl lg:max-w-5xl items-center justify-between px-4 sm:px-6 lg:px-8">
             <button
               type="button"
               onClick={() => navigate(-1)}
@@ -197,7 +197,7 @@ const NoticeBoard = () => {
         <Header />
       )}
 
-      <main className="flex-1 mx-auto w-full max-w-2xl px-5 pt-5 pb-24 space-y-5">
+      <main className="flex-1 mx-auto w-full max-w-2xl md:max-w-4xl lg:max-w-5xl px-4 sm:px-6 lg:px-8 pt-5 pb-24 space-y-5">
         {/* Pull-to-refresh feedback */}
         {(pullDistance > 0 || isPullRefreshing) && (
           <div

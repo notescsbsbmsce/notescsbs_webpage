@@ -40,7 +40,7 @@ export function SubjectHeader({
   return (
     <div className="bg-background border-b border-border pt-[env(safe-area-inset-top,0px)]">
       {/* Slim Top Navigation Bar */}
-      <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
+      <div className="mx-auto flex h-14 max-w-2xl md:max-w-4xl lg:max-w-5xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <button
           type="button"
           onClick={onBack}
@@ -67,7 +67,7 @@ export function SubjectHeader({
       </div>
 
       {/* Subject Identity + Underline Tabs */}
-      <div className="mx-auto max-w-2xl px-5 pt-2 space-y-3.5">
+      <div className="mx-auto max-w-2xl md:max-w-4xl lg:max-w-5xl px-4 sm:px-6 lg:px-8 pt-2 space-y-3.5">
         <div className="flex items-center gap-3">
           <SubjectEmblem name={name} code={code} mode={mode} size="lg" />
           <div className="flex flex-wrap items-center gap-2">
