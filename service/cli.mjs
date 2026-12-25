@@ -13,7 +13,7 @@ async function check(){
     await client.connect(transport);
     const {tools}=await client.listTools();
     console.log('Connected:',tools.map(t=>t.name).join(', '));
-    if(tools.length!==4||!tools.every(t=>t.annotations?.readOnlyHint))throw Error('Unexpected tool list');
+    if(tools.length!==5||!tools.every(t=>t.annotations?.readOnlyHint))throw Error('Unexpected tool list');
     const call=async(name,args)=>{
       const result=await client.callTool({name,arguments:args});
       if(result.isError)throw Error('Tool failed: '+name);
@@ -29,6 +29,14 @@ async function check(){
       if(!size||size<300)throw Error('No usable text for '+type);
       console.log(paper.title, paper.year, size, 'characters');
     }
+    const see=await call('find_papers',{query:'DBMS',semester:4,exam:'see',year:2025});
+    const scan=see.results.find(r=>r.type==='see'&&r.code==='21CS41');
+    if(!scan)throw Error('Missing DBMS SEE');
+    const paper=await call('fetch',{id:scan.id});
+    if(!paper.pages?.some(p=>p.text.length>100))throw Error('Unreadable SEE scan');
+    console.log('DBMS SEE',paper.pages.length,'pages',paper.pages.filter(p=>p.ocr).length,'OCR');
+    const pyqs=await call('find_papers',{query:'21CS42',year:2026});
+    if(!pyqs.results.some(r=>r.type==='see'&&r.year===2026))throw Error('Missing 2026 SEE');
     const subjects=await call('list_subjects',{semester:4});
     if(!subjects.some(s=>s.code==='21CS41'))throw Error('Semester lookup failed');
     for(const [query,type,keyword,unit] of [

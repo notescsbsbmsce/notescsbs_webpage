@@ -7,13 +7,14 @@ import { Copy, ExternalLink, Search, FileText } from "@/components/icons";
 
 type Paper = {id:string;title:string;subject:string;code:string;type:string;unit:string|null;categories:string[];year:number|null;url:string};
 type Result = {message?:string;results:Paper[]; missingTypes:string[]; nextOffset:number|null};
-type Document = Paper & {location?:string;error?:string; nextPage?:number; pages?:{page:number;text:string;truncated:boolean;needsOCR:boolean}[]};
+type Document = Paper & {location?:string;error?:string; nextPage?:number; pages?:{page:number;text:string;truncated:boolean;needsOCR:boolean;ocr?:{confidence:number}}[]};
 const endpoint = window.location.origin + "/api/mcp";
 
 const groups = {
   "All materials":undefined, "Notes":["notes"], "Lab manuals and programs":["lab"], "Syllabus":["syllabus"],
   "Slides":["slides"], "Books":["book"], "Question banks":["question_bank"],
-  "CIE 1, 2 and 3":["cie1","cie2","cie3"], "SEE":["see"]
+  "All previous papers (CIE and SEE)":["cie1","cie2","cie3","see"],
+  "SEE papers":["see"], "CIE 1, 2 and 3":["cie1","cie2","cie3"]
 };
 async function request(method:string,params:object){
   const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json, text/event-stream"},
@@ -73,7 +74,7 @@ export default function StudyChat(){
         if(doc.error)failures.push(item.title+": "+doc.error);
         const pages=doc.pages?.map(p=>{
           if(p.text.trim())readable++;
-          return (doc.location||"Page")+" "+p.page+(p.truncated?" (partial)":"")+"\n"+(p.text.trim()||"No embedded text. OCR may be needed.");
+          return (doc.location||"Page")+" "+p.page+(p.ocr?" (OCR, verify with the original)":"")+(p.truncated?" (partial)":"")+"\n"+(p.text.trim()||"No embedded text. OCR may be needed.");
         });
         parts.push([item.subject+" ("+item.code+") | "+item.title+" | "+item.type.toUpperCase()+" "+(item.year||""),item.url,
           ...(pages||[doc.error||"Unavailable"]),doc.nextPage?"Partial selection. Continue at "+doc.nextPage+".":""].join("\n"));
@@ -104,10 +105,10 @@ export default function StudyChat(){
       <ChatSetup name={chat} choose={setChat}/>
       <section id="resources" className="scroll-mt-24 rounded-2xl bg-card border p-4 sm:p-6 space-y-4">
         <h2 className="text-xl font-semibold">Prepare a question for {chat}</h2>
-        <p className="text-sm text-muted-foreground">Search by subject or semester. Select up to four public files and read five pages, slides or text blocks per file. Scans may require OCR.</p>
+        <p className="text-sm text-muted-foreground">Search by subject or semester. Select up to four public files and read five pages, slides or text blocks per file. Scanned PDFs use automatic text recognition. Check marks, formulas and code against the original.</p>
         <form onSubmit={e=>{e.preventDefault();find()}}>
           <fieldset disabled={busy} className="grid sm:grid-cols-2 gap-3 text-sm">
-            <label className="grid gap-1">Subject or code<input placeholder="ERP or 21CS41" maxLength={90} className={field} value={query} onChange={e=>{clear();setQuery(e.target.value)}}/></label>
+            <label className="grid gap-1">Subject or code<input placeholder="ERP, DBMS SEE or 21CS41" maxLength={90} className={field} value={query} onChange={e=>{clear();setQuery(e.target.value)}}/></label>
             <label className="grid gap-1">Material<select className={field} value={group} onChange={e=>{clear();setGroup(e.target.value as keyof typeof groups)}}>{Object.keys(groups).map(g=><option key={g}>{g}</option>)}</select></label>
             <label className="grid gap-1">Semester (optional)<input className={field} type="number" min="1" max="8" placeholder="All semesters" value={semester} onChange={e=>{clear();setSemester(e.target.value)}}/></label>
             <label className="grid gap-1">Unit (optional)<input className={field} type="number" min="1" max="99" placeholder="All units" value={unit} onChange={e=>{clear();setUnit(e.target.value)}}/></label>
@@ -117,8 +118,8 @@ export default function StudyChat(){
           </fieldset>
         </form>
         {result&&<div className="divide-y">
-          {!result.results.length&&<p>No matches. Try a course code or another year.</p>}
-          {!!result.missingTypes?.length&&<p className="py-2">No matches for {result.missingTypes.join(", ").toUpperCase()}.</p>}
+          {!result.results.length&&!result.message&&<p>No matches. Try a course code or another year.</p>}
+          {!result.message&&!!result.missingTypes?.length&&<p className="py-2">No matches for {result.missingTypes.join(", ").toUpperCase()}.</p>}
           {result.results.map(p=><div key={p.id} className="flex gap-3 items-center py-3">
             <label className="flex items-center gap-3 flex-1 text-sm"><input type="checkbox" className="w-5 h-5 shrink-0" checked={selected.includes(p.id)} disabled={busy||(!selected.includes(p.id)&&selected.length>=4)} onChange={()=>{setPacket("");setMessage("");setSelected(old=>old.includes(p.id)?old.filter(v=>v!==p.id):[...old,p.id])}}/>
             <span><b>{p.title} {p.year}</b><br/>{p.subject} · {p.code} {p.unit} · {p.categories.join(" / ").replace(/_/g," ")}</span></label>

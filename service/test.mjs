@@ -3,12 +3,17 @@ import {createServer} from 'node:http';
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import handler from '../api/mcp.mjs';
-import {publicFile} from './library.mjs';
+import {publicFile,search,read} from './library.mjs';
 const server=createServer(handler);
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const address=new URL(process.env.MCP_TEST_URL || 'http://127.0.0.1:'+server.address().port+'/api/mcp');
-const client=new Client({name:'smoke-test',version:'1.1.0'});
+const client=new Client({name:'smoke-test',version:'1.3.0'});
 try{
+  const demo={subjects:async()=>[],syllabi:async()=>[{id:'scheme-5-9',title:'Syllabus',categories:['syllabus'],type:'syllabus',file_url:'https://example.org/file.pdf'}]};
+  const scheme=await search({semester:5,types:['syllabus']},demo);
+  assert.equal(scheme.results[0].id,'scheme-5-9');
+  assert.ok(!('file_url' in scheme.results[0]));
+  assert.ok((await read({id:'scheme-5-9'},demo)).error);
   assert.equal(publicFile('https://drive.google.com.example.com/file/d/1234567890/view'),null);
   assert.equal((await fetch(address)).status,405);
   assert.equal((await fetch(address,{method:'POST',headers:{Origin:'https://untrusted.example'}})).status,403);
@@ -33,6 +38,14 @@ try{
     console.log(type,data.pages?.[0]?.text.length,data.error);
     assert.ok(data.pages[0].text.length>300);
   }
+    const see=await call('find_papers',{query:'DBMS',semester:4,exam:'see',year:2025});
+    const scan=see.results.find(r=>r.type==='see'&&r.code==='21CS41');
+    if(!scan)throw Error('Missing DBMS SEE');
+    const paper=await call('fetch',{id:scan.id});
+    if(!paper.pages?.some(p=>p.text.length>100))throw Error('Unreadable SEE scan');
+    console.log('DBMS SEE',paper.pages.length,'pages',paper.pages.filter(p=>p.ocr).length,'OCR');
+    const pyqs=await call('find_papers',{query:'21CS42',year:2026});
+    if(!pyqs.results.some(r=>r.type==='see'&&r.year===2026))throw Error('Missing 2026 SEE');
     const subjects=await call('list_subjects',{semester:4});
     if(!subjects.some(s=>s.code==='21CS41'))throw Error('Semester lookup failed');
     for(const [query,type,keyword,unit] of [

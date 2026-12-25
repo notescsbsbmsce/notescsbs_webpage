@@ -2,7 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { tools } from './library.mjs';
 
 export function createNotesServer(catalogue) {
-  const server=new McpServer({name:'mcpnotescsbs', title:'Notes CSBS', version:'1.2.0',
+  const server=new McpServer({name:'mcpnotescsbs', title:'Notes CSBS', version:'1.3.0',
     websiteUrl:'https://notescsbs.vercel.app/connect',
     description:'Search and read public CSBS course materials and notices.',
     icons:[{src:'https://notescsbs.vercel.app/logo-mark.png',mimeType:'image/png'}]});

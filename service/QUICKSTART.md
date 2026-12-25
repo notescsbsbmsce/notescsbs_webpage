@@ -22,10 +22,10 @@ If your chat cannot connect directly, use Prepare text, check the excerpts and p
 
 ## Install on a student's computer
 
-Use Node.js 24 LTS and npm. Save notes-csbs-mcp-1.2.0.tgz in a permanent folder. Open a terminal in that folder. No Supabase credentials or AI API key are required.
+Use Node.js 24 LTS and npm. Save notes-csbs-mcp-1.3.0.tgz in a permanent folder. Open a terminal in that folder. No Supabase credentials or AI API key are required.
 
 ```sh
-npm install --ignore-scripts --no-audit --no-fund ./notes-csbs-mcp-1.2.0.tgz
+npm install --ignore-scripts --no-audit --no-fund ./notes-csbs-mcp-1.3.0.tgz
 npx --no-install notes-csbs-mcp --test
 npx --no-install notes-csbs-mcp --config
 ```
@@ -74,7 +74,11 @@ In Claude web, open Connectors, choose Add, Custom, Web. Name it Notes CSBS. Ent
 - Read the question bank for 21MBA563. Group the questions by topic.
 - Find books for 21CS31. Use the first chapter to create a revision guide.
 
-The four tools are list_subjects, search, fetch and latest_notices. Search accepts a subject query or semester, optional unit number, keyword in the title, year, offset and types. Leave types out for all materials. Values include notes, lab, syllabus, slides, book, question_bank, cie1, cie2, cie3 and see. A syllabus originally filed as notes can match both categories. Always check the original when slide order, formulas or diagrams matter. Plain text and DOCX results use text blocks. Old PowerPoint text order is approximate.
+Use find_papers with a course code or semester. Set exam to see, cie, cie1, cie2, cie3 or all. Fetch each matched ID and cite the original. Missing papers are reported separately.
+
+> Find Semester 4 DBMS SEE papers from 2025. Read each paper, list questions by unit and mark uncertain OCR.
+
+The five tools are list_subjects, find_papers, search, fetch and latest_notices. Search accepts a subject query or semester, optional unit number, keyword in the title, year, offset and types. Leave types out for all materials. Values include notes, lab, syllabus, slides, book, question_bank, cie1, cie2, cie3 and see. A syllabus originally filed as notes can match both categories. Always check the original when slide order, formulas or diagrams matter. Plain text and DOCX results use text blocks. Old PowerPoint text order is approximate.
 
 ## Try this
 
@@ -88,7 +92,7 @@ The four tools are list_subjects, search, fetch and latest_notices. Search accep
 
 ## Data and limits
 
-The connector searches public course resources on the website, including hosted files, Google Drive PDFs and Google Docs and Slides exports. Files are transferred into memory for text extraction. No manual PDF download is required. The desktop process does not need the site's environment file. Your chosen assistant receives tool results, so use only material you may share. The hosted service can also read approved Supabase public storage paths. Both versions limit PDFs to 16 MiB, read five pages at a time and cap text per page at 6,000 characters. Request nextPage to continue. Scans without text require OCR. Check formulas and tables against the originals.
+The connector searches public course resources on the website, including hosted files, Google Drive PDFs and Google Docs and Slides exports. Files are transferred into memory for text extraction. No manual PDF download is required. The desktop process does not need the site's environment file. Your chosen assistant receives tool results, so use only material you may share. The hosted service can also read approved Supabase public storage paths. Both versions limit PDFs to 16 MiB, read five pages at a time and cap text per page at 6,000 characters. Request nextPage to continue. Scanned PDFs use local English OCR. Verify OCR text against the original. Check formulas and tables against the originals.
 
 ## References
 

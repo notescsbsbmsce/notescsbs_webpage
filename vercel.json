@@ -1,6 +1,6 @@
 {
   "functions": {
-    "api/mcp.mjs": { "includeFiles": "node_modules/unpdf/dist/**/*.mjs" }
+    "api/mcp.mjs": { "includeFiles": "node_modules/{unpdf/dist/**/*.mjs,tesseract.js/src/**,tesseract.js-core/**,@tesseract.js-data/eng/4.0.0_best_int/**,@napi-rs/canvas-linux-x64-gnu/**}", "maxDuration": 60 }
   },
   "headers": [
     {

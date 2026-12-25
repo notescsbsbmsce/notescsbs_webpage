@@ -7,6 +7,23 @@ async function get(params){
 }
 let cache;
 export const website={
+  async syllabi(semester){
+    const [semesters,files,notices]=await Promise.all([
+      get({type:'semesters'}),get({type:'syllabi'}),get({type:'notices'})
+    ]);
+    const sem=semesters.find(s=>s.order===semester);
+    if(!sem)return [];
+    return [
+      ...files.filter(f=>f.semester_id===sem.id).map(f=>({...f,origin:'scheme'})),
+      ...notices.filter(n=>n.type?.trim().toLowerCase()==='syllabus' &&
+        new RegExp('sem(?:ester)?\\s*'+semester+'\\b','i').test(n.title+' '+(n.description||'')))
+        .map(n=>({...n,origin:'notice'}))
+    ].filter(f=>f.file_url).map(f=>({
+      id:f.origin+'-'+semester+'-'+f.id, title:f.title, subject:sem.name, code:f.scheme||'CSBS',
+      semester,type:'syllabus',categories:['syllabus'],year:null,unit:null,file_url:f.file_url,
+      url:'https://notescsbs.vercel.app/'+(f.origin==='scheme'?'syllabus':'notices?notice='+f.id)
+    }));
+  },
   async subjects(){
     if(cache?.until>Date.now()) return cache.data;
     const semesters=await get({type:'semesters'});
