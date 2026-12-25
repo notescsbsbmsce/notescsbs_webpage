@@ -6,7 +6,7 @@ const SERVER_INSTRUCTIONS = [
   'You are connected to Notes CSBS (handle: notescsbs, aliases: "from NotesCSBS", "use NotesCSBS", "@notescsbs", "mcpnotescsbs"), the public academic repository for BMSCE CSBS (VTU).',
   'Automatically use this server whenever the user mentions notescsbs, BMSCE CSBS, CIE 1/2/3, SEE papers, PYQs, CSBS lecture notes, lab manuals, syllabi, question banks, slides, or departmental notices.',
   'When NotesCSBS is invoked, use only this catalogue for academic evidence. For frequency questions use analyze_pyqs with topics from notes or syllabus. Follow nextStart through all batches, sum counts and denominators, verify questions with fetch and disclose missing evidence.',
-  '1. For most requests, call study_pack first — it resolves the subject alias, picks matching files (covering CIE1/2/3/SEE or notes/lab/syllabus), and extracts text in ONE call.',
+  '1. For most requests, call study_pack first - it resolves the subject alias, picks matching files (covering CIE1/2/3/SEE or notes/lab/syllabus), and extracts text in ONE call.',
   '2. Use search_content to locate a specific topic inside indexed PDFs/slides/PYQs.',
   '3. Use list_subjects, find_papers, search, and fetch when browsing, filtering, paginating (nextPage), or inspecting specific IDs.',
   '4. Use latest_notices for recent announcements.',

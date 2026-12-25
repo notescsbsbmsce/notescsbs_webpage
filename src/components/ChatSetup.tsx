@@ -79,7 +79,7 @@ export function OpenChat({ name }: { name: ChatName }) {
 }
 
 const TEST_PROMPT =
-  "Compare ERP CIE 1, 2 and 3 from notescsbs. Cite each paper, page and URL, and flag anything unreadable.";
+  "@notescsbs get all Computer Networks question papers and notes. Show a Frequency Table of repeated topics with paper names, question numbers, and source URLs.";
 
 export function ChatSetup({ name, choose }: { name: ConnectorName; choose: (value: ConnectorName) => void }) {
   const [status, setStatus] = useState("");

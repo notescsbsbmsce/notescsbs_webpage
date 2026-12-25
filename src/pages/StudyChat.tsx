@@ -132,7 +132,7 @@ export default function StudyChat() {
       <main className="study-hub">
         <StudyShortcut chat={chat} choose={chooseChat}/>
         <details>
-          <summary>Advanced setup for MCP connectors and coding tools</summary>
+          <summary>For developers: Cursor, VS Code, Claude Code, Codex &amp; Gemini CLI</summary>
           <ChatSetup name={connector} choose={setConnector} />
         </details>
 
