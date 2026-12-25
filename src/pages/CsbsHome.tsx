@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { WebHeader } from "@/components/Header";
-import { ArrowRight, Bell, Search } from "@/components/icons";
+import { ArrowRight, Search, BookOpen } from "@/components/icons";
 import { fetchPublicNotices, type Semester } from "@/lib/public-rest";
 import "./CsbsHome.css";
 
@@ -79,7 +79,7 @@ export default function CsbsHome({semesters=[], loading, failed, children}: {chi
           <div className="cs-actions">
             <a href="#semesters">Browse semesters <ArrowRight size={19}/></a>
             <Link onPointerEnter={preloadSubjects} onFocus={preloadSubjects} to="/courses"><Search size={18}/> Find a subject</Link>
-            <Link to="/notices"><Bell size={18}/> Notice board</Link>
+            <Link to="/connect"><BookOpen size={18}/> Study with AI</Link>
           </div>
         </div>
         <Processor business={new URLSearchParams(window.location.search).get("business") !== "off"}/>

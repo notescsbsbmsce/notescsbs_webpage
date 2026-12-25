@@ -2,15 +2,7 @@ import { createNotesServer } from '../service/server.mjs';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { limited } from '../service/library.mjs';
 
-const clients=new Map();
-function allow(req){
-  const ip=req.headers['x-vercel-forwarded-for']||req.socket.remoteAddress;
-  const now=Date.now();
-  if(clients.size>2000)clients.clear();
-  let item=clients.get(ip);
-  if(!item||item.until<now)clients.set(ip,item={until:now+60000,count:0});
-  return ++item.count<=60;
-}
+import {allow} from '../service/limit.mjs';
 export default async function handler(req,res){
   const reply=(code,data)=>{
     res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});

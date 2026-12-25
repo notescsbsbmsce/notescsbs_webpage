@@ -1,6 +1,7 @@
 {
   "functions": {
-    "api/mcp.mjs": { "includeFiles": "node_modules/{unpdf/dist/**/*.mjs,tesseract.js/src/**,tesseract.js-core/**,@tesseract.js-data/eng/4.0.0_best_int/**,@napi-rs/canvas-linux-x64-gnu/**}", "maxDuration": 60 }
+    "api/mcp.mjs": { "includeFiles": "node_modules/{unpdf/dist/**/*.mjs,tesseract.js/src/**,tesseract.js-core/**,@tesseract.js-data/eng/4.0.0_best_int/**,@napi-rs/canvas-linux-x64-gnu/**}", "maxDuration": 60 },
+    "api/ask.mjs": { "includeFiles": "node_modules/{unpdf/dist/**/*.mjs,tesseract.js/src/**,tesseract.js-core/**,@tesseract.js-data/eng/4.0.0_best_int/**,@napi-rs/canvas-linux-x64-gnu/**}", "maxDuration": 60 }
   },
   "headers": [
     {
@@ -177,8 +178,11 @@
     }
   ],
   "rewrites": [
+    { "source": "/ask", "destination": "/api/ask" },
+    { "source": "/ask/:course", "destination": "/api/ask?course=:course" },
+    { "source": "/ask/:course/:focus", "destination": "/api/ask?course=:course&focus=:focus" },
     {
-      "source": "/((?!api(?:/|$)|.*\\..*).*)",
+      "source": "/((?!api(?:/|$)|ask(?:/|$)|.*\\..*).*)",
       "destination": "/index.html"
     }
   ]

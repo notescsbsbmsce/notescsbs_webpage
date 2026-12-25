@@ -1,16 +1,16 @@
 import { useState } from "react";
 import { Copy, ExternalLink } from "@/components/icons";
 
-const chats = {
+export const chats = {
   ChatGPT: {
     url: "https://chatgpt.com/",
     help: "https://help.openai.com/en/articles/11487775-connected-apps-in-chatgpt",
     steps: [
-      "Find resources below and select the files you want to study.",
-      "Choose Prepare text, review the excerpts and copy your question.",
-      "Open ChatGPT and paste it into a new chat. No connector is required."
+      "Type a study question above or select specific files.",
+      "Choose Prepare question and review the excerpts.",
+      "Choose Copy & open ChatGPT, then paste and send."
     ],
-    note: "Notes CSBS is awaiting directory submission. Typing @mcpnotescsbs alone won’t connect ChatGPT."
+    note: "Until a Notes CSBS plugin is available on your account, use the copy option or ask a web-enabled chat to read a study link."
   },
   Claude: {
     url: "https://claude.ai/new",
@@ -70,7 +70,7 @@ export function ChatSetup({name,choose}:{name:ChatName;choose:(value:ChatName)=>
     </ol>
     <p className="text-sm text-muted-foreground">{chat.note}</p>
     <div className="flex flex-wrap items-center gap-3">
-      {name==="ChatGPT"?<a href="#resources" className="study-open">Choose resources</a>:<>
+      {name==="ChatGPT"?<OpenChat name={name}/>:<>
         <button className="study-open" onClick={()=>copy(address,"Server address")}><Copy/> Copy server address</button>
         <OpenChat name={name}/>
       </>}
