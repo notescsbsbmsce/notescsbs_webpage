@@ -2,7 +2,7 @@
   "serverInfo": {
     "name": "notescsbs",
     "title": "Notes CSBS",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "description": "Search, bundle, and read public BMSCE CSBS lecture notes, lab manuals, syllabi, slides, books, question banks, PYQs (CIE 1/2/3 & SEE), and notices.",
     "websiteUrl": "https://notescsbs.vercel.app/connect"
   },

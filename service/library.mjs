@@ -1,3 +1,4 @@
+import { analytics } from './analytics.mjs';
 import { otherDocument } from './documents.mjs';
 import { website } from './website.mjs';
 import { subjectMatchesQuery } from './aliases.mjs';
@@ -401,15 +402,17 @@ export async function studyPack(
   }
 
   const picked = pickDiverse(found.results, types, limit);
-  const documents = await Promise.all(
-    picked.map(async (item) => {
+  const documents = [];
+  for (let i = 0; i < picked.length; i += 2) {
+    const batch = await Promise.all(picked.slice(i, i + 2).map(async (item) => {
       const doc = await read({ id: item.id, page: startPage }, catalogue).catch(() => ({
         ...item,
         error: 'Could not read this file right now. Open the source URL directly.',
       }));
       return doc;
-    })
-  );
+    }));
+    documents.push(...batch);
+  }
 
   return {
     subject: matchedSubject,
@@ -814,3 +817,5 @@ async function extract(bytes, start) {
     }
   }
 }
+
+tools.analyze_pyqs = analytics(tools);

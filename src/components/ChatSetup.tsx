@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Check, Copy, ExternalLink, Terminal } from "@/components/icons";
 
+const PAPER_PROMPT = "From NotesCSBS only, use DBMS notes and syllabus to identify topics. Run analyze_pyqs for all CIE and SEE papers, follow every nextStart, and combine the counts. Verify the questions, cite pages, list unreadable papers and make a two-day revision plan.";
 const MCP_URL = "https://notescsbs.vercel.app/api/mcp";
 const OPENAPI_URL = "https://notescsbs.vercel.app/openapi.json";
 const CURSOR_CONFIG_B64 =
@@ -120,6 +121,16 @@ export function ChatSetup({ name, choose }: { name: ConnectorName; choose: (valu
 
       <div className="rounded-xl bg-muted/60 border px-3 py-2.5 flex items-center justify-between gap-2 overflow-x-auto">
         <code className="text-xs sm:text-sm font-mono whitespace-nowrap">{MCP_URL}</code>
+      </div>
+
+      <div className="rounded-xl border p-4 space-y-2">
+        <h3 className="font-semibold">Try a past paper analysis</h3>
+        <p className="text-sm text-muted-foreground">{PAPER_PROMPT}</p>
+        <button type="button" className="inline-flex items-center gap-2 text-sm font-medium text-primary"
+          onClick={() => copy(PAPER_PROMPT, "Analysis prompt", "analysis")}>
+          <Copy size={14} />{copiedKey === "analysis" ? "Copied" : "Copy example"}
+        </button>
+        <p className="text-xs text-muted-foreground">Connect first, then replace DBMS with your subject. Notes CSBS requires no API key. Your chat app controls connector access.</p>
       </div>
 
       <div role="group" aria-label="Choose your AI app" className="grid grid-cols-2 sm:grid-cols-4 p-1 rounded-xl bg-muted gap-1">
