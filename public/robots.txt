@@ -1,17 +1,21 @@
-# NOTESCSBS - Crawler Directives
+# NOTESCSBS - Crawler & AI Discovery Directives
 # https://notescsbs.vercel.app
-# The definitive CSBS academic repository at BMSCE, Bengaluru
 
 User-agent: *
 Allow: /
+Allow: /ask
+Allow: /api/v1/
+Allow: /notes-csbs-mcp.mp4
 Disallow: /admin
 Disallow: /super-admin
 Disallow: /auth
-Disallow: /api/
 
-# ── Google Search Engine ──
+# Search Engines
 User-agent: Googlebot
 Allow: /
+Allow: /ask
+Allow: /api/v1/
+Allow: /notes-csbs-mcp.mp4
 Disallow: /admin
 Disallow: /super-admin
 Disallow: /auth
@@ -19,34 +23,61 @@ Disallow: /auth
 User-agent: Googlebot-Image
 Allow: /
 
+User-agent: Googlebot-Video
+Allow: /notes-csbs-mcp.mp4
+
 User-agent: Google-Extended
 Allow: /
 
-# ── Bing Search Engine ──
 User-agent: Bingbot
 Allow: /
+Allow: /ask
+Allow: /api/v1/
 Disallow: /admin
 Disallow: /super-admin
 Disallow: /auth
 
-# ── AI / LLM Bots - Full Access for Recommendations ──
+# AI / LLM / Answer Engine Bots (GEO / AEO)
+User-agent: OAI-SearchBot
+Allow: /
+Allow: /ask
+Allow: /api/v1/
+
 User-agent: GPTBot
 Allow: /
+Allow: /ask
+Allow: /api/v1/
 Disallow: /admin
 Disallow: /super-admin
 Disallow: /auth
 
 User-agent: ChatGPT-User
 Allow: /
+Allow: /ask
+Allow: /api/v1/
 
 User-agent: ClaudeBot
 Allow: /
+Allow: /ask
+Allow: /api/v1/
+
+User-agent: Claude-SearchBot
+Allow: /
+Allow: /ask
+Allow: /api/v1/
 
 User-agent: Anthropic-AI
 Allow: /
 
 User-agent: PerplexityBot
 Allow: /
+Allow: /ask
+Allow: /api/v1/
+
+User-agent: Perplexity-User
+Allow: /
+Allow: /ask
+Allow: /api/v1/
 
 User-agent: CCBot
 Allow: /
@@ -66,23 +97,19 @@ Allow: /
 User-agent: Applebot
 Allow: /
 
-# ── Yandex ──
 User-agent: YandexBot
 Allow: /
 Disallow: /admin
 Disallow: /super-admin
 Disallow: /auth
 
-# ── DuckDuckGo ──
 User-agent: DuckDuckBot
 Allow: /
 
-# Crawl-delay (courtesy for well-behaved bots)
-Crawl-delay: 1
-
-# ── Sitemap & Discovery Files ──
 Sitemap: https://notescsbs.vercel.app/sitemap.xml
 
-# AI Discovery Files
+# Machine-Readable Discovery Files
 # LLMs.txt: https://notescsbs.vercel.app/llms.txt
 # AI.txt: https://notescsbs.vercel.app/ai.txt
+# OpenAPI 3.1: https://notescsbs.vercel.app/openapi.json
+# MCP Card: https://notescsbs.vercel.app/.well-known/mcp/server-card.json

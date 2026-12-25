@@ -9,10 +9,10 @@
 - **Discovery Card:** `https://notescsbs.vercel.app/.well-known/mcp/server-card.json`
 - **OpenAPI 3.1 Spec (Custom GPTs / REST):** `https://notescsbs.vercel.app/openapi.json`
 - **Setup Guide:** `https://notescsbs.vercel.app/connect`
-- **MCP Tools:** `study_pack` (one-shot subject + file + text bundle), `list_subjects`, `find_papers`, `search`, `search_content`, `fetch`, `latest_notices`
-- **MCP Prompts:** `compare_pyqs`, `explain_unit`, `syllabus_checklist`, `lab_viva`, `exam_plan`
-- **MCP Resources:** `notescsbs://subjects`, `notescsbs://notices`, `notescsbs://subject/{code}`, `notescsbs://syllabus/{semester}`
-- **Known Course Codes (examples):** `21CS31` (DSA), `21CS32` (OS), `21CS33` (COA), `21CSL34` (Unix), `21CS41` (DBMS), `21CS42` (DAA), `21CS43` (FLAT), `21CS51` (SE), `21CS52` (CN), `21CS53` (Java), `21CS54` (FSD), `21AI55` (ERP), `21CS561` (AI), `21AI64` (ML), `21AI651` (GenAI)
+- **MCP Tools:** `study_pack` (one-shot subject + file + text bundle), `analyze_pyqs` (repeated-topic frequency across all PYQs), `list_subjects`, `find_papers`, `search`, `search_content`, `fetch`, `latest_notices`
+- **Demo Video:** `https://notescsbs.vercel.app/notes-csbs-mcp.mp4` (watch on `https://notescsbs.vercel.app/connect#demo-video`)
+- **Android App:** `app.notescsbs` (Notes CSBS: Notes, PYQ & Lab)
+- **Live Course Codes (examples):** `26BS3IPDSA` (DSA), `26BS3PCOPS` (OS), `26BS3IPDCO` (DDCO), `21CSL34` (Unix), `21CS41` (DBMS), `21CS42` (ADA), `21CS43` (FLAT), `23BS5PCSEM` (SE), `23BS5PCCON` (CN), `23BS5PCJAP` (Java), `21CS54` (FSD), `23BS5PCERP` (ERP), `23BS5PEDAI` (AI), `21AI64` (ML), `21AI651` (GenAI)
 
 ## Public study sources
 - [Subject index](https://notescsbs.vercel.app/ask) lists course codes and readable study links.

@@ -1,135 +1,278 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
-        http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 
-  <!-- Core Pages -->
-  <url><loc>https://notescsbs.vercel.app/</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
-  <url><loc>https://notescsbs.vercel.app/contributors</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://notescsbs.vercel.app/privacy</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://notescsbs.vercel.app/blog</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://notescsbs.vercel.app/notices</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <!-- Core Indexable Pages -->
+  <url>
+    <loc>https://notescsbs.vercel.app/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://notescsbs.vercel.app/newlogo.png</image:loc>
+      <image:title>Notes CSBS Academic Repository</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://notescsbs.vercel.app/courses</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://notescsbs.vercel.app/syllabus</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://notescsbs.vercel.app/connect</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+    <video:video>
+      <video:thumbnail_loc>https://notescsbs.vercel.app/newlogo.png</video:thumbnail_loc>
+      <video:title>Connect Notes CSBS MCP to ChatGPT, Claude, Gemini &amp; Perplexity</video:title>
+      <video:description>Step-by-step walkthrough showing how to connect the free Notes CSBS MCP server and API to ChatGPT, Claude, Gemini, Perplexity, Grok, and Copilot to analyze PYQs, repeated topic frequency, and unit notes.</video:description>
+      <video:content_loc>https://notescsbs.vercel.app/notes-csbs-mcp.mp4</video:content_loc>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://notescsbs.vercel.app/notices</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://notescsbs.vercel.app/ask</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://notescsbs.vercel.app/blog</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://notescsbs.vercel.app/search</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://notescsbs.vercel.app/contributors</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://notescsbs.vercel.app/privacy</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
 
-  <!-- Semester Index Pages -->
-  <url><loc>https://notescsbs.vercel.app/semester/1</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://notescsbs.vercel.app/semester/2</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://notescsbs.vercel.app/semester/3</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://notescsbs.vercel.app/semester/4</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://notescsbs.vercel.app/semester/5</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://notescsbs.vercel.app/semester/6</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://notescsbs.vercel.app/semester/7</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://notescsbs.vercel.app/semester/8</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <!-- Live Semester Pages -->
+  <url><loc>https://notescsbs.vercel.app/semester/3</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://notescsbs.vercel.app/semester/4</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://notescsbs.vercel.app/semester/5</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://notescsbs.vercel.app/semester/6</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://notescsbs.vercel.app/semester/7</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://notescsbs.vercel.app/semester/8</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
 
-  <!-- Subject Specific Pages (Main 200 OK Routes) -->
-  <!-- Mathematics I (MA1) -->
-  <url><loc>https://notescsbs.vercel.app/subject/MA1</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Engineering Physics (PHY1) -->
-  <url><loc>https://notescsbs.vercel.app/subject/PHY1</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Elements of Civil Engineering (CIV1) -->
-  <url><loc>https://notescsbs.vercel.app/subject/CIV1</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Elements of Mechanical Engineering (ME1) -->
-  <url><loc>https://notescsbs.vercel.app/subject/ME1</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Basic Electrical Engineering (EE1) -->
-  <url><loc>https://notescsbs.vercel.app/subject/EE1</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Mathematics II (MA2) -->
-  <url><loc>https://notescsbs.vercel.app/subject/MA2</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Engineering Chemistry (CHE2) -->
-  <url><loc>https://notescsbs.vercel.app/subject/CHE2</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Problem Solving with C (PSP) -->
-  <url><loc>https://notescsbs.vercel.app/subject/PSP</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Basic Electronics (EE2) -->
-  <url><loc>https://notescsbs.vercel.app/subject/EE2</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Constitution of India & Professional Ethics (CCP) -->
-  <url><loc>https://notescsbs.vercel.app/subject/CCP</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Mathematics III (MA3) -->
-  <url><loc>https://notescsbs.vercel.app/subject/MA3</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Data Structures and Algorithms (DSA) -->
-  <url><loc>https://notescsbs.vercel.app/subject/DSA</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Object Oriented Programming with C++ (OOP) -->
-  <url><loc>https://notescsbs.vercel.app/subject/OOP</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Digital Electronics (DE) -->
-  <url><loc>https://notescsbs.vercel.app/subject/DE</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Unix Programming (UNIX) -->
-  <url><loc>https://notescsbs.vercel.app/subject/UNIX</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Mathematics IV (MA4) -->
-  <url><loc>https://notescsbs.vercel.app/subject/MA4</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Database Management Systems (DBMS) -->
-  <url><loc>https://notescsbs.vercel.app/subject/DBMS</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Computer Organization and Architecture (COA) -->
-  <url><loc>https://notescsbs.vercel.app/subject/COA</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Operating Systems (OS) -->
-  <url><loc>https://notescsbs.vercel.app/subject/OS</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Financial Accounting & Business Statistics (FABS) -->
-  <url><loc>https://notescsbs.vercel.app/subject/FABS</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Computer Networks (CN) -->
-  <url><loc>https://notescsbs.vercel.app/subject/CN</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Software Engineering (SE) -->
-  <url><loc>https://notescsbs.vercel.app/subject/SE</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Artificial Intelligence (AI) -->
-  <url><loc>https://notescsbs.vercel.app/subject/AI</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Web Technologies (WEB) -->
-  <url><loc>https://notescsbs.vercel.app/subject/WEB</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Business Analytics (BA) -->
-  <url><loc>https://notescsbs.vercel.app/subject/BA</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Machine Learning (ML) -->
-  <url><loc>https://notescsbs.vercel.app/subject/ML</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Cloud Computing (CC) -->
-  <url><loc>https://notescsbs.vercel.app/subject/CC</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Information Security (IS) -->
-  <url><loc>https://notescsbs.vercel.app/subject/IS</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Organizational Behavior (OB) -->
-  <url><loc>https://notescsbs.vercel.app/subject/OB</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Mini Project (MP) -->
-  <url><loc>https://notescsbs.vercel.app/subject/MP</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Big Data Analytics (BD) -->
-  <url><loc>https://notescsbs.vercel.app/subject/BD</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Internet of Things (IOT) -->
-  <url><loc>https://notescsbs.vercel.app/subject/IOT</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Engineering Physics Lab (PHY1L) -->
-  <url><loc>https://notescsbs.vercel.app/subject/PHY1L</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Civil Engineering Lab (CIV1L) -->
-  <url><loc>https://notescsbs.vercel.app/subject/CIV1L</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- C Programming Lab (PSPL) -->
-  <url><loc>https://notescsbs.vercel.app/subject/PSPL</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Chemistry Lab (CHE2L) -->
-  <url><loc>https://notescsbs.vercel.app/subject/CHE2L</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- DSA Lab (DSAL) -->
-  <url><loc>https://notescsbs.vercel.app/subject/DSAL</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- OOP Lab (OOPL) -->
-  <url><loc>https://notescsbs.vercel.app/subject/OOPL</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- DBMS Lab (DBMSL) -->
-  <url><loc>https://notescsbs.vercel.app/subject/DBMSL</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- OS Lab (OSL) -->
-  <url><loc>https://notescsbs.vercel.app/subject/OSL</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- CN Lab (CNL) -->
-  <url><loc>https://notescsbs.vercel.app/subject/CNL</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Web Technologies Lab (WEBL) -->
-  <url><loc>https://notescsbs.vercel.app/subject/WEBL</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- ML Lab (MLL) -->
-  <url><loc>https://notescsbs.vercel.app/subject/MLL</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Professional Elective 1 (PE1) -->
-  <url><loc>https://notescsbs.vercel.app/subject/PE1</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Open Elective 1 (OE1) -->
-  <url><loc>https://notescsbs.vercel.app/subject/OE1</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Project Phase 1 (PRJ) -->
-  <url><loc>https://notescsbs.vercel.app/subject/PRJ</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Professional Elective 2 (PE2) -->
-  <url><loc>https://notescsbs.vercel.app/subject/PE2</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Professional Elective 3 (PE3) -->
-  <url><loc>https://notescsbs.vercel.app/subject/PE3</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Project Phase 2 (PRJF) -->
-  <url><loc>https://notescsbs.vercel.app/subject/PRJF</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Internship (INT) -->
-  <url><loc>https://notescsbs.vercel.app/subject/INT</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <!-- Seminar (SEM) -->
-  <url><loc>https://notescsbs.vercel.app/subject/SEM</loc><lastmod>2026-12-05T00:00:00+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-<url><loc>https://notescsbs.vercel.app/blog/1</loc></url>
-<url><loc>https://notescsbs.vercel.app/blog/2</loc></url>
-<url><loc>https://notescsbs.vercel.app/blog/3</loc></url>
-<url><loc>https://notescsbs.vercel.app/blog/4</loc></url>
-<url><loc>https://notescsbs.vercel.app/blog/5</loc></url>
-<url><loc>https://notescsbs.vercel.app/blog/6</loc></url>
-<url><loc>https://notescsbs.vercel.app/blog/7</loc></url>
-<url><loc>https://notescsbs.vercel.app/blog/8</loc></url>
+  <!-- Live Subject Pages (Exact Numeric IDs, 200 OK) -->
+  <!-- Data Structures &amp; Applications (26BS3IPDSA) -->
+  <url><loc>https://notescsbs.vercel.app/subject/7</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Operating Systems (26BS3PCOPS) -->
+  <url><loc>https://notescsbs.vercel.app/subject/8</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Digital Design and Computer Organization (26BS3IPDCO) -->
+  <url><loc>https://notescsbs.vercel.app/subject/9</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Probability and Statistical Methods for Business Systems (26BS3ASPBS) -->
+  <url><loc>https://notescsbs.vercel.app/subject/10</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Fundamentals of Management (26BS3PCFOM) -->
+  <url><loc>https://notescsbs.vercel.app/subject/12</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Unix Programming Laboratory (21CSL34) -->
+  <url><loc>https://notescsbs.vercel.app/subject/13</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- MATLAB for Probability &amp; Discrete Mathematics (21MATL35) -->
+  <url><loc>https://notescsbs.vercel.app/subject/14</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Business Communication &amp; Value Chain – I (21HS36) -->
+  <url><loc>https://notescsbs.vercel.app/subject/15</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Database Management Systems (21CS41) -->
+  <url><loc>https://notescsbs.vercel.app/subject/16</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Analysis &amp; Design of Algorithms (21CS42) -->
+  <url><loc>https://notescsbs.vercel.app/subject/17</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Formal Language &amp; Automata Theory (21CS43) -->
+  <url><loc>https://notescsbs.vercel.app/subject/18</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Foundations of Algebra for Business Systems (21MAT41) -->
+  <url><loc>https://notescsbs.vercel.app/subject/19</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Statistical Modeling for Business Systems (21MAT42) -->
+  <url><loc>https://notescsbs.vercel.app/subject/20</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Financial Management (21MBA41) -->
+  <url><loc>https://notescsbs.vercel.app/subject/21</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Competitive Programming (C/C++) (21CSL44) -->
+  <url><loc>https://notescsbs.vercel.app/subject/22</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Universal Human Values (21HS45) -->
+  <url><loc>https://notescsbs.vercel.app/subject/23</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Software Engineering &amp; Methodologies (23BS5PCSEM) -->
+  <url><loc>https://notescsbs.vercel.app/subject/24</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Computer Networks (23BS5PCCON) -->
+  <url><loc>https://notescsbs.vercel.app/subject/25</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Java Programming (23BS5PCJAP) -->
+  <url><loc>https://notescsbs.vercel.app/subject/26</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Full Stack Development (21CS54) -->
+  <url><loc>https://notescsbs.vercel.app/subject/27</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Enterprise Resource Planning with AI (23BS5PCERP) -->
+  <url><loc>https://notescsbs.vercel.app/subject/28</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Artificial Intelligence (23BS5PEDAI) -->
+  <url><loc>https://notescsbs.vercel.app/subject/29</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Product &amp; Service Management (23CS5PEPSI) -->
+  <url><loc>https://notescsbs.vercel.app/subject/31</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Bio-Informatics (21BT57) -->
+  <url><loc>https://notescsbs.vercel.app/subject/32</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Business Research Methods (23BS5AEBRM) -->
+  <url><loc>https://notescsbs.vercel.app/subject/33</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Environmental Studies &amp; E-Waste Management (21HS59) -->
+  <url><loc>https://notescsbs.vercel.app/subject/34</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Cloud, Microservices &amp; Applications (21CS61) -->
+  <url><loc>https://notescsbs.vercel.app/subject/35</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Cryptography &amp; Network Security (21CS62) -->
+  <url><loc>https://notescsbs.vercel.app/subject/36</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- IT Project Management (21CS63) -->
+  <url><loc>https://notescsbs.vercel.app/subject/37</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Machine Learning with Python (21AI64) -->
+  <url><loc>https://notescsbs.vercel.app/subject/38</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Generative AI (21AI651) -->
+  <url><loc>https://notescsbs.vercel.app/subject/39</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Robotic Process Automation (21AI652) -->
+  <url><loc>https://notescsbs.vercel.app/subject/40</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Digital &amp; Social Media Marketing (21MBA653) -->
+  <url><loc>https://notescsbs.vercel.app/subject/41</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- DevOps (21CSL66) -->
+  <url><loc>https://notescsbs.vercel.app/subject/42</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Open Elective (21OE67) -->
+  <url><loc>https://notescsbs.vercel.app/subject/43</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Project Work – I (21CSP68) -->
+  <url><loc>https://notescsbs.vercel.app/subject/44</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Internship / Industry Training (21INT71) -->
+  <url><loc>https://notescsbs.vercel.app/subject/45</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Project Work – II (21CSP72) -->
+  <url><loc>https://notescsbs.vercel.app/subject/46</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Program Elective – I (21PE73) -->
+  <url><loc>https://notescsbs.vercel.app/subject/47</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Program Elective – II (21PE74) -->
+  <url><loc>https://notescsbs.vercel.app/subject/48</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Open Elective – II (21OE75) -->
+  <url><loc>https://notescsbs.vercel.app/subject/49</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Placement Preparation (21PLC76) -->
+  <url><loc>https://notescsbs.vercel.app/subject/50</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Major Project (21CSP81) -->
+  <url><loc>https://notescsbs.vercel.app/subject/51</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Internship / Industry Project (21INT82) -->
+  <url><loc>https://notescsbs.vercel.app/subject/52</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Technical Seminar (21SEM83) -->
+  <url><loc>https://notescsbs.vercel.app/subject/53</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Placement Preparation Material (21PLC84) -->
+  <url><loc>https://notescsbs.vercel.app/subject/54</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Project / Internship Reports (21REP85) -->
+  <url><loc>https://notescsbs.vercel.app/subject/55</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+
+  <!-- Plain-HTML AI & Search Readable Study Indexes (/ask) -->
+  <url><loc>https://notescsbs.vercel.app/ask/26bs3ipdsa</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/26bs3ipdsa/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/26bs3pcops</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/26bs3pcops/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/26bs3ipdco</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/26bs3ipdco/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/26bs3aspbs</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/26bs3aspbs/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/26bs3pcfom</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/26bs3pcfom/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21csl34</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21csl34/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21matl35</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21matl35/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21hs36</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21hs36/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21cs41</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21cs41/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21cs42</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21cs42/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21cs43</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21cs43/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21mat41</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21mat41/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21mat42</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21mat42/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21mba41</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21mba41/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21csl44</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21csl44/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21hs45</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21hs45/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/23bs5pcsem</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/23bs5pcsem/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/23bs5pccon</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/23bs5pccon/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/23bs5pcjap</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/23bs5pcjap/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21cs54</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21cs54/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/23bs5pcerp</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/23bs5pcerp/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/23bs5pedai</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/23bs5pedai/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/23cs5pepsi</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/23cs5pepsi/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21bt57</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21bt57/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/23bs5aebrm</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/23bs5aebrm/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21hs59</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21hs59/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21cs61</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21cs61/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21cs62</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21cs62/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21cs63</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21cs63/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21ai64</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21ai64/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21ai651</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21ai651/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21ai652</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21ai652/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21mba653</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21mba653/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21csl66</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21csl66/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21oe67</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21oe67/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21csp68</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21csp68/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21int71</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21int71/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21csp72</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21csp72/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21pe73</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21pe73/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21pe74</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21pe74/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21oe75</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21oe75/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21plc76</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21plc76/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21csp81</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21csp81/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21int82</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21int82/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21sem83</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21sem83/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21plc84</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21plc84/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21rep85</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://notescsbs.vercel.app/ask/21rep85/pyq</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
 </urlset>
