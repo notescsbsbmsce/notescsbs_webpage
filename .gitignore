@@ -56,3 +56,4 @@ local.properties
 *.njsproj
 *.sln
 *.sw?
+!service/QUICKSTART.md

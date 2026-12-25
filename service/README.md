@@ -11,7 +11,7 @@ Run npm run dev and open /connect on the printed Vite origin. Run node --env-fil
 ## Release checklist
 
 1. Review rights to make public documents available through an anonymous tool. Review Supabase read policies, current hosting eligibility and quotas. Set usage alerts and host rate limits. The 60 requests per minute per client in memory is per process only. Cloud clients can share addresses.
-2. Deploy this repository using the existing Vercel project with the public environment variables configured. Use a Node runtime supporting PDF.js. Include the PDF worker specified in vercel.json. Keep the production MCP endpoint reachable over public HTTPS, outside preview login screens. GET returns 405 by design.
+2. Deploy this repository using the existing Vercel project with the public environment variables configured. Use a Node runtime supporting PDF.js. Keep the unpdf runtime modules included by vercel.json. Keep the production MCP endpoint reachable over public HTTPS, outside preview login screens. GET returns 405 by design.
 3. Run the remote smoke test. Verify /connect on a phone, including copy denial, long papers, unavailable PDF and a missing year. In Claude web add the public endpoint as a custom Web connector using no authentication. Check search, fetch and citations in a new chat.
 4. For ChatGPT Free, use /connect to select documents, prepare text, review it and copy it into chat. No automatic upload takes place. An @ mention depends on the chat provider and account. No AI model is hosted by this project.
 

@@ -13,6 +13,7 @@ try{
   assert.equal((await fetch(address)).status,405);
   assert.equal((await fetch(address,{method:'POST',headers:{Origin:'https://untrusted.example'}})).status,403);
   await client.connect(new StreamableHTTPClientTransport(address));
+  assert.equal(client.getServerVersion()?.name,'mcpnotescsbs');
   const list=await client.listTools();
   console.log(list.tools.map(t=>t.name));
   assert.ok(list.tools.every(t=>t.annotations.readOnlyHint));

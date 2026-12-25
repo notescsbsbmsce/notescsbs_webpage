@@ -7,7 +7,7 @@ import { website } from './website.mjs';
 async function check(){
   const {Client}=await import('@modelcontextprotocol/sdk/client/index.js');
   const {StdioClientTransport}=await import('@modelcontextprotocol/sdk/client/stdio.js');
-  const client=new Client({name:'notes-check',version:'1.1.0'});
+  const client=new Client({name:'notes-check',version:'1.2.0'});
   try{
     const transport=new StdioClientTransport({command:process.execPath,args:[fileURLToPath(import.meta.url)]});
     await client.connect(transport);
@@ -53,7 +53,7 @@ async function check(){
 if(process.argv[2]==='--test'){
   await check();
 }else if(process.argv[2]==='--config'){
-  console.log(JSON.stringify({mcpServers:{'notes-csbs':{command:process.execPath,args:[fileURLToPath(import.meta.url)]}}},null,2));
+  console.log(JSON.stringify({mcpServers:{'mcpnotescsbs':{command:process.execPath,args:[fileURLToPath(import.meta.url)]}}},null,2));
 }else{
   // Reserve stdout for the MCP protocol, even if a PDF parser logs a warning.
   console.log=console.error;

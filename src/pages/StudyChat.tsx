@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ChatSetup, OpenChat, type ChatName } from "@/components/ChatSetup";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
@@ -8,7 +9,7 @@ type Paper = {id:string;title:string;subject:string;code:string;type:string;unit
 type Result = {message?:string;results:Paper[]; missingTypes:string[]; nextOffset:number|null};
 type Document = Paper & {location?:string;error?:string; nextPage?:number; pages?:{page:number;text:string;truncated:boolean;needsOCR:boolean}[]};
 const endpoint = window.location.origin + "/api/mcp";
-const local = window.location.protocol !== "https:";
+
 const groups = {
   "All materials":undefined, "Notes":["notes"], "Lab manuals and programs":["lab"], "Syllabus":["syllabus"],
   "Slides":["slides"], "Books":["book"], "Question banks":["question_bank"],
@@ -30,6 +31,7 @@ async function call<T,>(name:string,args:object):Promise<T>{
 const field="min-h-11 px-3 rounded-xl bg-background text-foreground border border-border min-w-0";
 const action="study-open disabled:opacity-50 disabled:cursor-not-allowed";
 export default function StudyChat(){
+  const [chat,setChat]=useState<ChatName>("ChatGPT");
   const [query,setQuery]=useState("ERP");
   const [group,setGroup]=useState<keyof typeof groups>("All materials");
   const [unit,setUnit]=useState("");
@@ -91,13 +93,17 @@ export default function StudyChat(){
     catch{setMessage("Select and copy the text manually.")}
   }
   return <div className="min-h-screen bg-background text-foreground">
-    <SEOHead title="Study with AI | Notes CSBS" description="Prepare public CSBS study materials for ChatGPT or connect Claude." canonicalPath="/connect"/>
+    <SEOHead title="Study with AI | Notes CSBS" description="Study public CSBS notes, lab programs and past papers with ChatGPT, Claude or Gemini." canonicalPath="/connect"/>
     <Header/>
     <main className="mx-auto max-w-4xl px-4 py-10 space-y-6 pb-32">
-      <h1 className="text-4xl font-bold tracking-tight">Study with AI</h1>
-      <p className="text-muted-foreground">Use ChatGPT or Claude without manually downloading files. You choose what to share.</p>
-      <section className="rounded-2xl bg-card border p-5 space-y-4">
-        <h2 className="text-xl font-semibold">Prepare a question for chat</h2>
+      <div className="space-y-2">
+        <p className="text-sm font-semibold text-primary">Notes CSBS · mcpnotescsbs</p>
+        <h1 className="text-4xl font-bold tracking-tight">Study with AI</h1>
+        <p className="text-muted-foreground">Bring notes, lab programs and past papers into your chat. Use the copy option on any phone or set up a supported connector once.</p>
+      </div>
+      <ChatSetup name={chat} choose={setChat}/>
+      <section id="resources" className="scroll-mt-24 rounded-2xl bg-card border p-4 sm:p-6 space-y-4">
+        <h2 className="text-xl font-semibold">Prepare a question for {chat}</h2>
         <p className="text-sm text-muted-foreground">Search by subject or semester. Select up to four public files and read five pages, slides or text blocks per file. Scans may require OCR.</p>
         <form onSubmit={e=>{e.preventDefault();find()}}>
           <fieldset disabled={busy} className="grid sm:grid-cols-2 gap-3 text-sm">
@@ -125,18 +131,10 @@ export default function StudyChat(){
           <textarea aria-label="Question and source text" className={field+" w-full py-3 text-sm"} rows={10} value={packet} onChange={e=>setPacket(e.target.value)}/>
           <p className="text-sm">Remove personal details before sharing. Paste only material you have permission to share. Your chat provider will process whatever you paste.</p>
           <div className="flex flex-wrap items-center gap-4"><button className={action} onClick={()=>copy(packet)}><Copy/> Copy question and text</button>
-          <a href="https://chatgpt.com/" target="_blank" rel="noreferrer" className="text-primary">Open ChatGPT</a>
-          <a href="https://claude.ai/new" target="_blank" rel="noreferrer" className="text-primary">Open Claude</a></div>
+          <OpenChat name={chat}/></div>
         </>}
       </section>
-      <section className="rounded-2xl bg-card border p-5 space-y-3">
-        <h2 className="text-xl font-semibold">Connect Claude directly</h2>
-        <p>In Claude’s connector settings, add a custom web connector named Notes CSBS. Paste the public URL and enable it in chat. Claude Free allows one custom connector.</p>
-        {local?<p className="text-sm">Local preview only. Claude needs the deployed HTTPS address.</p>:
-        <div className="flex gap-2 flex-wrap"><input aria-label="MCP server address" className={field+" flex-1"} readOnly value={endpoint}/><button className={action} onClick={()=>copy(endpoint)}>Copy MCP URL</button></div>}
-        <blockquote className="border-l-2 border-primary pl-4">Use Notes CSBS to find the syllabus and Unit 1 notes for my subject. Compare them with past questions, cite sources and flag any missing material.</blockquote>
-        <p className="text-sm text-muted-foreground">The connector reads public materials only. ChatGPT Free users can use the copy option above. Chat limits still apply.</p>
-      </section>
+      <p id="support" className="text-sm text-muted-foreground">Need help? <a className="text-primary underline" href="mailto:notescsbsbmsce@gmail.com?subject=Study%20connector">Contact Notes CSBS</a> with the subject code and file title. Leave out account details and private messages.</p>
       <p role="status" className="sticky bottom-20 rounded-lg bg-background text-sm font-medium">{busy?"Working on your request...":message}</p>
     </main>
     <Footer/>
