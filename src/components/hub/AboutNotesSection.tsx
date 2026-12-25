@@ -161,7 +161,7 @@ export function AboutNotesSection() {
           </span>
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">
-          An independent, student-built resource library for Computer Science &amp; Business Systems at BMS College of Engineering, Bengaluru. Organizes lecture notes, lab manuals, PYQs, textbooks, and department notices with no login required.
+          An independent, student-built resource library for Computer Science &amp; Business Systems (CSBS). Organizes lecture notes, lab manuals, PYQs, textbooks, and academic notices with no login required.
         </p>
         <p className="text-xs text-muted-foreground">
           Built by <span className="font-semibold text-foreground">Tushar Jain</span> and student contributors.
@@ -174,7 +174,7 @@ export function AboutNotesSection() {
 
       <div className="px-2 pt-1 pb-2 text-center space-y-1 text-[11px] leading-relaxed text-muted-foreground">
         <p>© {year} NOTESCSBS · Materials belong to their respective owners.</p>
-        <p>Independent student initiative. Not officially affiliated with BMS College of Engineering.</p>
+        <p>Independent student initiative. Not officially affiliated with any college or university.</p>
       </div>
     </div>
   );

@@ -72,7 +72,7 @@ export function MobileOnboarding({ semesters = [], onComplete }: MobileOnboardin
         <div className="flex items-center justify-between pt-2">
           <BrandLockup variant="app" />
           <span className="rounded-full border border-border bg-card px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-            BMSCE · CSBS
+            CSBS Study App
           </span>
         </div>
 
@@ -169,16 +169,16 @@ export function MobileOnboarding({ semesters = [], onComplete }: MobileOnboardin
           </p>
         </div>
 
-        {/* Fixed Institution Card */}
+        {/* Program Card */}
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-foreground">College &amp; branch</p>
+          <p className="text-xs font-semibold text-foreground">Program &amp; branch</p>
           <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-card px-4 py-3.5">
             <div>
               <p className="text-sm font-semibold text-foreground">
-                BMS College of Engineering
+                Computer Science &amp; Business Systems
               </p>
               <p className="text-xs text-muted-foreground">
-                Computer Science &amp; Business Systems
+                Semester-wise notes, PYQs &amp; labs
               </p>
             </div>
             <Check className="h-4 w-4 text-primary shrink-0" />

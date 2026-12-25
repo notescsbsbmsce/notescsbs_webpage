@@ -83,7 +83,7 @@ export const BrandLockup = memo<BrandLockupProps>(({
             NOTES<span className="text-primary">CSBS</span>
           </span>
           <span className="text-[10px] font-semibold text-muted-foreground leading-tight uppercase tracking-[0.16em] mt-1">
-            BMSCE Resources
+            CSBS Resources
           </span>
         </span>
       </span>

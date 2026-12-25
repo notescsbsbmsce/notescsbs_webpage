@@ -228,7 +228,7 @@ export default function Syllabus() {
       <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
         <SEOHead
           title="Syllabus · NOTESCSBS"
-          description="Official semester scheme syllabi and course syllabus PDFs for BMSCE CSBS."
+          description="Semester scheme syllabi and course syllabus PDFs for CSBS students."
           canonicalPath="/syllabus"
         />
 
@@ -463,15 +463,15 @@ export default function Syllabus() {
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <SEOHead
-        title="Syllabus | Notes CSBS BMSCE"
-        description="Official semester schemes and subject-wise syllabi for Computer Science and Business Systems at BMSCE."
+        title="Syllabus | Notes CSBS"
+        description="Semester schemes and subject-wise syllabi for Computer Science and Business Systems."
         canonicalPath="/syllabus"
       />
       <Header />
 
       <main className="cs-shell flex-1 py-10 sm:py-14 space-y-10">
         <div>
-          <p className="cs-label">BMSCE / CSBS</p>
+          <p className="cs-label">CSBS / SYLLABUS</p>
           <h1 className="mt-4 mb-3">Syllabus &amp; Schemes</h1>
           <p className="text-muted-foreground max-w-2xl">
             Official semester scheme booklets and course-wise syllabus outlines organized by semester.

@@ -83,7 +83,7 @@ export default function Privacy() {
           <a className="underline underline-offset-4" href="https://notescsbs.vercel.app" target="_blank" rel="noopener noreferrer" onClick={(e) => handleExternal(e, "https://notescsbs.vercel.app")}>
             https://notescsbs.vercel.app
           </a>
-          , independently maintained by <strong>Tushar Jain and Team NOTESCSBS</strong> for Computer Science &amp; Business Systems students at BMS College of Engineering, Bengaluru. It is not an official college app. You can browse all public notes, papers, and syllabi without creating an account, subscribing by email, or enabling analytics.
+          , independently maintained by <strong>Tushar Jain and Team NOTESCSBS</strong> for Computer Science &amp; Business Systems (CSBS) students. It is an independent student app and is not officially affiliated with any college or university. You can browse all public notes, papers, and syllabi without creating an account, subscribing by email, or enabling analytics.
         </p>
         <div className={appMode ? "mt-6 space-y-6 border-t border-border pt-5" : "mt-10 grid items-start gap-10 border-t pt-8 md:grid-cols-[13rem_1fr]"}>
           <nav

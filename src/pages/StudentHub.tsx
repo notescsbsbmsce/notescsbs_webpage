@@ -280,7 +280,7 @@ export default function StudentHub() {
                     {displayName}
                   </h1>
                   <p className="text-xs text-muted-foreground truncate mt-0.5">
-                    BMSCE · CSBS · {semSubtitle}
+                    CSBS · {semSubtitle}
                   </p>
                 </div>
               </div>
@@ -593,7 +593,7 @@ export default function StudentHub() {
               type="email"
               value={emailInput}
               onChange={(e) => setEmailInput(e.target.value)}
-              placeholder={savedEmail || "yourname@bmsce.ac.in"}
+              placeholder={savedEmail || "you@example.com"}
               className="h-10 rounded-md bg-card"
             />
             <Button
